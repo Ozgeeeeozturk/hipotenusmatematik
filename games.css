@@ -1933,3 +1933,16 @@ button.bd-top{cursor:pointer}
 .od-kontrol a{color:var(--lilac-dark);font-size:9pt;word-break:break-all}
 .od-alt{font-size:10pt!important;margin-top:8px}
 @media print{.od-kapak{min-height:250mm}.od-kontrol a{color:#555;text-decoration:none}}
+.od-takvim td:first-child,.od-olcme td,.od-olcme th{text-align:center}
+.od-takvim td:first-child{width:46px}
+.od-olcme td{height:30px}
+.od-takip td:first-child{white-space:nowrap;font-weight:700;width:90px}
+.od-takip td:nth-child(3){width:96px;font-size:9pt}
+.od-takip td:nth-child(4),.od-takip td:nth-child(5){width:80px}
+.od-veli td{height:34px}
+.od-kontrol tr.od-grup td{background:#EFE9F8;font-weight:700}
+.od-kontrol tr.od-yok td{color:#999}
+.od-kontrol td:nth-child(3){width:150px;font-size:10pt}
+.od-kontrol th,.od-takvim th,.od-olcme th,.od-takip th,.od-veli th,.od-gunler th,.od-subeler th{width:auto}
+.od-kontrol th:first-child,.od-kontrol td.od-kutu{width:30px}
+.od-kontrol td:nth-child(4){width:170px}

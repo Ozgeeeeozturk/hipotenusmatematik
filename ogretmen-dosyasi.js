@@ -15,21 +15,25 @@ initPage();
     { id: 'icindekiler', ad: 'İçindekiler' },
     { id: 'bilgi', ad: 'Öğretmen ve görev bilgileri' },
     { id: 'program', ad: 'Haftalık ders programı' },
+    { id: 'takvim', ad: 'Çalışma takvimi' },
     { id: 'gunler', ad: 'Belirli gün ve haftalar' },
+    { id: 'olcme', ad: 'Ölçme ve değerlendirme planı' },
+    { id: 'takip', ad: 'Öğrenme çıktısı takip çizelgesi', kapali: true },
+    { id: 'veli', ad: 'Veli görüşme kayıt formu', kapali: true },
     { id: 'kontrol', ad: 'Dosya kontrol listesi' },
   ];
 
   let D = { f: {}, program: {}, bolum: {} };
   try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
-  const acik = id => D.bolum[id] !== false;
+  const acik = id => (D.bolum[id] != null ? D.bolum[id] : !(BOLUM.find(b => b.id === id) || {}).kapali);
 
   // Form: ders programı ızgarası ve bölüm seçimi
   $('odProgram').innerHTML = `<table><thead><tr><th></th>${GUNLER.map(g => `<th>${g.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>${
     Array.from({ length: SAAT }, (_, s) => `<tr><th>${s + 1}</th>${GUNLER.map((g, d) => `<td><input data-p="${d}-${s}" maxlength="8" aria-label="${g} ${s + 1}. ders"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
   $('odBolum').innerHTML = BOLUM.map(b => `<label><input type="checkbox" data-b="${b.id}"> ${b.ad}</label>`).join('');
   [...form.elements].forEach(el => {
-    if (el.name && D.f[el.name] != null) el.value = D.f[el.name];
+    if (el.name && D.f[el.name] != null) { if (el.type === 'checkbox') el.checked = D.f[el.name] === '1'; else el.value = D.f[el.name]; }
     if (el.dataset.p) el.value = D.program[el.dataset.p] || '';
     if (el.dataset.b) el.checked = acik(el.dataset.b);
   });
@@ -69,22 +73,90 @@ initPage();
     return liste;
   }
 
+  // Çalışma takvimi: MEB çerçeve planındaki haftalar, tatil ve okul temelli planlama satırlarından
+  const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  function takvim() {
+    const p = KAZANIM_PLAN.find(x => x.sinif === 5), basYil = Number(String(D.f.yil || '2026').slice(0, 4)) || 2026;
+    const yilOf = ay => (AYLAR.indexOf(ay) >= 8 ? basYil : basYil + 1);
+    // "14-18 Eylül" → { bas: '14 Eylül 2026', son: '18 Eylül 2026' }; "29 Mart-02 Nisan" de olur
+    const gun = t => {
+      const m = String(t).match(/^(\d+)\s*([A-Za-zÇĞİÖŞÜçğıöşü]*)\s*-\s*(\d+)\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)$/);
+      if (!m) return { bas: t, son: t };
+      const ay2 = m[4], ay1 = m[2] || ay2;
+      return { bas: `${Number(m[1])} ${ay1} ${yilOf(ay1)}`, son: `${Number(m[3])} ${ay2} ${yilOf(ay2)}` };
+    };
+    const haftalar = p.items.filter(i => !i.ozel), satir = [];
+    satir.push(['Ders yılının başlaması', gun(haftalar[0].tarih).bas]);
+    p.items.forEach((it, i) => {
+      if (!it.ozel) return;
+      const once = p.items.slice(0, i).reverse().find(x => !x.ozel);
+      if (it.ozel === 'tatil') {
+        // "AD: tarih" ya da iki nokta yoksa ilk rakamdan böl ("KURBAN BAYRAMI TATİLİ 15-16-17-18 MAYIS ...")
+        const ik = it.metin.indexOf(':'), rk = it.metin.search(/\d/);
+        const kes = ik > -1 ? ik : rk > -1 ? rk : it.metin.length;
+        const ad = it.metin.slice(0, kes).trim(), tarih = it.metin.slice(ik > -1 ? kes + 1 : kes).trim();
+        const temiz = s => s.toLocaleLowerCase('tr').replace(/(^|[\s(-])(\S)/g, (a, b, c) => b + c.toLocaleUpperCase('tr')).replace(/ Ve /g, ' ve ');
+        satir.push([temiz(ad), tarih ? (/[a-zçğıöşü]/.test(tarih) ? tarih : temiz(tarih)) : '']);
+        if (/YARIYIL/i.test(it.metin) && once) satir.push(['Birinci dönemin sona ermesi', gun(once.tarih).son]);
+      } else if (once) satir.push(['Okul temelli planlama', `${once.tarih} haftasının ardından`]);
+    });
+    satir.push(['Ders yılının sona ermesi', gun(haftalar[haftalar.length - 1].tarih).son]);
+    // Yarıyıl tatili satırı birinci dönem sonundan önce gelsin
+    const yi = satir.findIndex(s => /Yarıyıl/i.test(s[0])), di = satir.findIndex(s => /Birinci dönem/.test(s[0]));
+    if (yi > -1 && di > yi) satir.splice(yi, 0, satir.splice(di, 1)[0]);
+    return { satir, hafta: haftalar.length };
+  }
+
+  // Kontrol listesi: [belge, ne zaman gerekir, Hipotenüs bağlantısı, görev koşulu]
   const KONTROL = [
-    ['Yıllık planlar (girilen tüm sınıf düzeyleri)', 'yillik-plan.html'],
-    ['Haftalık ders programı', ''],
-    ['Sene başı zümre öğretmenler kurulu tutanağı', 'zumre-tutanaklari.html'],
-    ['1. dönem sonu zümre tutanağı', 'zumre-tutanaklari.html'],
-    ['2. dönem başı zümre tutanağı', 'zumre-tutanaklari.html'],
-    ['Sene sonu zümre tutanağı', 'zumre-tutanaklari.html'],
-    ['Şube öğretmenler kurulu (ŞÖK) toplantı tutanakları', 'sok-raporu.html'],
-    ['Veli toplantısı tutanakları', 'veli-toplantisi.html'],
-    ['Belirli gün ve haftalar çalışmaları', ''],
-    ['Sınav ve ölçme-değerlendirme sonuçları, analizler', ''],
-    ['Kulüp çalışmaları (planı, faaliyetleri)', ''],
-    ['Nöbet görev bilgisi', ''],
-    ['Destekleme ve yetiştirme kursu belgeleri (varsa)', ''],
-    ['Sınıf rehberlik çalışmaları (sınıf rehber öğretmeniysen)', ''],
+    ['Genel bilgiler', [
+      ['Dosya kapağı ve içindekiler', 'Her dosyada', ''],
+      ['Haftalık ders programı', 'Ders görevi olan herkes', ''],
+      ['Girilen sınıf ve şubeler, ders saatleri', 'Her dosyada', ''],
+      ['Eğitim-öğretim yılı çalışma takvimi', 'Her dosyada', ''],
+      ['Nöbet görev çizelgesi', 'Nöbet görevi varsa', '', 'nobet'],
+    ]],
+    ['Planlar', [
+      ['Yıllık planlar (girilen tüm sınıf düzeyleri)', 'Her dosyada', 'yillik-plan.html'],
+      ['Günlük ders planları', 'Okul ve mevzuat uygulamasına göre', ''],
+      ['Güncel öğretim programı (başvuru kaynağı)', 'Her dosyada', 'kazanimlar.html'],
+      ['Öğrenme çıktısı / kazanım takip çizelgesi', 'Önerilir', ''],
+    ]],
+    ['Zümre çalışmaları', [
+      ['Sene başı zümre öğretmenler kurulu tutanağı', 'Eylül', 'zumre-tutanaklari.html'],
+      ['1. dönem sonu zümre tutanağı', 'Ocak', 'zumre-tutanaklari.html'],
+      ['2. dönem başı zümre tutanağı', 'Şubat', 'zumre-tutanaklari.html'],
+      ['Sene sonu zümre tutanağı', 'Haziran', 'zumre-tutanaklari.html'],
+      ['Zümre kararlarının uygulanma takibi', 'Yıl boyunca', ''],
+    ]],
+    ['Ölçme ve değerlendirme', [
+      ['Sınav takvimi ve ölçme-değerlendirme planı', 'Her dosyada', ''],
+      ['Sınav soruları, cevap anahtarları, konu-soru dağılım tabloları', 'Her sınavdan sonra', ''],
+      ['Ortak sınav belgeleri', 'Ortak sınav yapılıyorsa', ''],
+      ['Sonuç analizleri', 'Her sınavdan sonra', ''],
+      ['Performans görevi / proje değerlendirme formları ve dereceli puanlama anahtarları', 'Uygulandıkça', ''],
+    ]],
+    ['Rehberlik ve veli iletişimi', [
+      ['Sınıf rehberlik planı ve etkinlik kayıtları', 'Sınıf rehber öğretmeniysen', '', 'rehber'],
+      ['Veli toplantısı tutanakları', 'Toplantı yapıldıkça', 'veli-toplantisi.html'],
+      ['Veli görüşme kayıtları', 'Görüşme yapıldıkça', ''],
+    ]],
+    ['Sosyal kulüp', [
+      ['Kulüp yıllık çalışma planı, toplantı tutanakları, etkinlik kayıtları, yıl sonu değerlendirmesi', 'Kulüp danışmanıysan', '', 'kulup'],
+    ]],
+    ['Özel eğitim (BEP)', [
+      ['BEP belgeleri, gelişim izleme formları, BEP birimi toplantı kayıtları', 'BEP hazırlanan öğrenci varsa', '', 'bep'],
+    ]],
+    ['Kurullar ve diğer görevler', [
+      ['Şube öğretmenler kurulu (ŞÖK) tutanakları', 'Her dönem', 'sok-raporu.html'],
+      ['Öğretmenler kurulu belgeleri', 'Toplantı yapıldıkça', ''],
+      ['Komisyon görevlendirmeleri ve çalışma belgeleri', 'Görev varsa', '', 'komisyon'],
+      ['Belirli gün ve haftalar çalışmaları', 'Yıl boyunca', ''],
+      ['Destekleme ve yetiştirme kursu belgeleri', 'Kurs görevi varsa', ''],
+    ]],
   ];
+  // Göreve bağlı maddeler: görev yazılmamışsa "görev yok" diye işaretlenir
+  const gorevVar = k => !k || (k === 'nobet' ? !!(D.f.nobetGun || D.f.nobetYer) : k === 'bep' ? D.f.bep === '1' : !!String(D.f[k] || '').trim());
 
   function belgeCiz() {
     const f = D.f, yil = h(f.yil || '2026-2027'), brans = h(f.brans || 'Matematik');
@@ -112,7 +184,8 @@ initPage();
           <tr><th>Görev Yeri</th><td>${f.okul ? h(f.okul) : B('Okul adı')}${f.ilce || f.il ? ` · ${h([f.ilce, f.il].filter(Boolean).join(' / '))}` : ''}</td></tr>
           <tr><th>Sınıf Rehber Öğretmenliği</th><td>${f.rehber ? h(f.rehber) : '—'}</td></tr>
           <tr><th>Nöbet Görevi</th><td>${f.nobetGun || f.nobetYer ? h([f.nobetGun, f.nobetYer].filter(Boolean).join(' · ')) : B('Gün · Yer')}</td></tr>
-          <tr><th>Kulüp</th><td>${f.kulup ? h(f.kulup) : '—'}</td></tr>
+          <tr><th>Kulüp Danışmanlığı</th><td>${f.kulup ? h(f.kulup) : '—'}</td></tr>
+          <tr><th>Kurul ve Komisyon Görevleri</th><td>${String(f.komisyon || '').trim() ? String(f.komisyon).split('\n').map(s => s.trim()).filter(Boolean).map(h).join('<br>') : '—'}</td></tr>
         </table>
         <h4>Girilen Sınıflar ve Haftalık Ders Saatleri</h4>
         <table class="zt-bilgi od-subeler"><thead><tr><th>Sıra</th><th>Sınıf / Şube</th><th>Ders</th><th>Haftalık Saat</th></tr></thead><tbody>${
@@ -131,10 +204,43 @@ initPage();
             l.map(x => `<tr><td>${x.hafta}.</td><td>${h(x.tarih)}</td><td>${x.gunler.map(h).join('<br>')}</td><td></td></tr>`).join('')
           }</tbody></table>`);
       },
-      kontrol: () => sayfa('kontrol', `${baslik('kontrol', 'DOSYA KONTROL LİSTESİ')}
-        <table class="zt-bilgi od-kontrol"><thead><tr><th>✓</th><th>Belge</th><th>Hipotenüs’te hazırla</th></tr></thead><tbody>${
-          KONTROL.map(([ad, url]) => `<tr><td class="od-kutu">☐</td><td>${ad}</td><td>${url ? `<a href="${url}">hipotenusmatematik.com/${url}</a>` : ''}</td></tr>`).join('')
+      takvim: () => {
+        const t = takvim();
+        return sayfa('takvim', `${baslik('takvim', 'ÇALIŞMA TAKVİMİ')}
+          <table class="zt-bilgi od-takvim"><thead><tr><th>Sıra</th><th>Konu</th><th>Tarih</th></tr></thead><tbody>${
+            t.satir.map((s, i) => `<tr><td>${i + 1}</td><td>${h(s[0])}</td><td>${h(s[1])}</td></tr>`).join('')
+          }</tbody></table>
+          <p class="od-alt">Ders yılı ${t.hafta} haftadır. Tarihler MEB ${yil} çerçeve yıllık planından alınmıştır; il ve ilçe kararlarına göre değişiklikleri işle.</p>`);
+      },
+      olcme: () => sayfa('olcme', `${baslik('olcme', 'ÖLÇME VE DEĞERLENDİRME PLANI')}
+        <table class="zt-bilgi od-olcme"><thead><tr><th rowspan="2">Şube</th><th colspan="2">1. Dönem</th><th colspan="2">2. Dönem</th><th rowspan="2">Performans Görevi</th><th rowspan="2">Proje</th></tr>
+          <tr><th>1. Sınav</th><th>2. Sınav</th><th>1. Sınav</th><th>2. Sınav</th></tr></thead><tbody>${
+          (sb.length ? sb : [{ sube: '' }, { sube: '' }, { sube: '' }]).map(s => `<tr><td>${s.sube ? h(s.sube) : ''}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')
         }</tbody></table>
+        <p class="od-alt">Sınav tarihlerini zümre ve okul kararlarına göre yaz. Sınav sayısı ve türü ölçme-değerlendirme yönetmeliğine ve dersin haftalık saatine göre değişebilir. Her sınavdan sonra soru-konu dağılım tablosu ve sonuç analizini dosyaya ekle.</p>`),
+      takip: () => {
+        const sec = [...new Set(sb.map(s => s.sinif).filter(Boolean))].sort();
+        const planlar = KAZANIM_PLAN.filter(p => (sec.length ? sec : [5, 6, 7, 8]).includes(p.sinif));
+        return sayfa('takip', `${baslik('takip', 'ÖĞRENME ÇIKTISI TAKİP ÇİZELGESİ')}${planlar.map(p => {
+          const ciktilar = []; const gor = new Set();
+          p.items.forEach(it => (it.ciktilar || []).forEach(c => { if (!gor.has(c.kod)) { gor.add(c.kod); ciktilar.push({ ...c, tarih: it.tarih }); } }));
+          return `<h4>${p.sinif}. Sınıf</h4><table class="zt-bilgi od-takip"><thead><tr><th>Kod</th><th>Öğrenme Çıktısı / Kazanım</th><th>Planlanan</th><th>İşlendiği Tarih</th><th>Not</th></tr></thead><tbody>${
+            ciktilar.map(c => `<tr><td>${h(c.kod)}</td><td>${h(c.metin)}</td><td>${h(c.tarih)}</td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+        }).join('')}`);
+      },
+      veli: () => sayfa('veli', `${baslik('veli', 'VELİ GÖRÜŞME KAYIT FORMU')}
+        <table class="zt-bilgi od-veli"><thead><tr><th>Tarih</th><th>Öğrenci / Şube</th><th>Görüşülen Veli</th><th>Görüşme Konusu</th><th>Alınan Karar / Sonuç</th></tr></thead><tbody>${
+          Array.from({ length: 12 }, () => '<tr><td></td><td></td><td></td><td></td><td></td></tr>').join('')
+        }</tbody></table>
+        <p class="od-alt">🔒 Öğrenci ve velilere ait bilgiler kişisel veridir. Bu formu yalnızca yetkili kişilerin erişebileceği şekilde sakla.</p>`),
+      kontrol: () => sayfa('kontrol', `${baslik('kontrol', 'DOSYA KONTROL LİSTESİ')}
+        <table class="zt-bilgi od-kontrol"><thead><tr><th>✓</th><th>Belge</th><th>Ne Zaman / Kimde</th><th>Hipotenüs’te hazırla</th></tr></thead><tbody>${
+          KONTROL.map(([grup, maddeler]) => `<tr class="od-grup"><td colspan="4">${grup}</td></tr>${maddeler.map(([ad, ne, url, kosul]) => {
+            const yok = !gorevVar(kosul);
+            return `<tr${yok ? ' class="od-yok"' : ''}><td class="od-kutu">${yok ? '–' : '☐'}</td><td>${ad}</td><td>${yok ? `${ne} · <i>görev yok</i>` : ne}</td><td>${url ? `<a href="${url}">hipotenusmatematik.com/${url}</a>` : ''}</td></tr>`;
+          }).join('')}`).join('')
+        }</tbody></table>
+        <p class="od-alt">Dosya içeriği okul türüne, branşa ve görevlere göre değişebilir; okulunun uygulamasına ve güncel mevzuata göre uyarla. Belgelerin bir kısmı yıl içinde eklenir.</p>
         <div class="zt-imzalar zt-iki-imza"><div>${ogr}<br><span class="zt-imza">${brans} Öğretmeni</span></div><div>${f.mudur ? h(f.mudur) : B('Ad Soyad')}<br><span class="zt-imza">Okul Müdürü</span></div></div>`),
     };
     belge.innerHTML = bolumler.map(b => parca[b.id]()).join('') || '<p>En az bir bölüm seç.</p>';
@@ -142,7 +248,7 @@ initPage();
 
   form.addEventListener('input', e => {
     const el = e.target;
-    if (el.name) D.f[el.name] = el.value;
+    if (el.name) D.f[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
     else if (el.dataset.p) D.program[el.dataset.p] = el.value.trim();
     else if (el.dataset.b) D.bolum[el.dataset.b] = el.checked;
     kaydet(); belgeCiz();
