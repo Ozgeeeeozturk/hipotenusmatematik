@@ -1879,3 +1879,29 @@ button.bd-top{cursor:pointer}
 .uye-etiket{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 .uye-etiket span{background:#F1EAFB;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.8rem;white-space:nowrap}
 @media (max-width:640px){.uye-ozet{grid-template-columns:repeat(3,1fr)}.uye-etiket{display:none}}
+
+/* ---- Yıllık Plan ---- */
+.yp-sutunlar{display:grid;gap:4px;background:#fff;border-radius:12px;padding:8px 10px}
+.yp-sutunlar label{display:flex!important;gap:8px;align-items:center;font-weight:700;font-size:.84rem}
+.yp-sutunlar input{accent-color:var(--lilac-dark);width:17px;height:17px;flex-shrink:0}
+.yp-kaydir{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.yp-belge{min-width:860px;padding:30px 28px;font-size:10pt}
+.yp-belge .zt-baslik{margin:8px 0 12px}
+.yp-tablo{width:100%;border-collapse:collapse;font:9pt/1.35 'Times New Roman',Times,serif}
+.yp-tablo th,.yp-tablo td{border:1px solid #333;padding:4px 5px;text-align:left;vertical-align:top}
+.yp-tablo th{background:#EFE9F8;text-align:center;font-weight:700}
+.yp-tablo td.yp-ay{text-align:center;vertical-align:middle;font-weight:700;width:28px}
+.yp-tablo td.yp-ay span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.yp-tablo td.yp-tarih{white-space:nowrap;width:74px}
+.yp-tablo td.yp-saat{text-align:center;width:34px}
+.yp-tablo td.yp-tema{width:90px;font-weight:700}
+.yp-tablo tr.yp-ozel td{text-align:center;font-weight:700;background:#F4F4F4}
+.yp-tablo tr.yp-ozel.tatil td{background:#FFF4C7}
+.yp-tablo thead{display:table-header-group}
+.yp-tablo tr{break-inside:avoid}
+.yp-not{font-size:9pt!important;margin-top:10px}
+.yp-belge .zt-imzalar{grid-template-columns:repeat(4,1fr)}
+@media print{
+  .yp-belge{min-width:0;font-size:9pt}
+  .yp-kaydir{overflow:visible}
+}

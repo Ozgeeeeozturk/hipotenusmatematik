@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Matematik Yıllık Planı (5-8. Sınıf) Oluştur ve İndir | Hipotenüs</title>
+<link rel="canonical" href="https://hipotenusmatematik.com/yillik-plan.html">
+<meta name="description" content="2026-2027 ortaokul matematik dersi yıllık planı: 5, 6, 7 ve 8. sınıf, MEB çerçeve yıllık planına göre haftalık tablo. Okul ve öğretmen bilgilerini yaz, yazdır ya da Word olarak indir.">
+<meta name="theme-color" content="#2E9E78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games.css">
+<style media="print">@page{size:A4 landscape;margin:12mm}.site-header,.bottom-nav,.page-head,.zt-turler,.zt-form,.zt-arac,.zt-ipucu,.toast{display:none!important}.zt-duzen{display:block!important}.yp-belge{position:static!important;visibility:visible}.yp-belge *{visibility:visible}main.wrap{padding:0!important;margin:0!important;max-width:none!important}.yp-belge{padding:0!important;box-shadow:none!important}.yp-tablo{font-size:8pt!important}.yp-tablo th,.yp-tablo td{padding:2px 4px!important}</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <a href="index.html" class="logo" aria-label="Hipotenüs ana sayfa">
+      <svg viewBox="0 0 745 745" aria-hidden="true">
+        <rect width="745" height="745" rx="168" fill="#6E58BD"/>
+        <rect x="176" y="145" width="112" height="475" rx="32" fill="#fff"/>
+        <rect x="461" y="145" width="112" height="475" rx="32" fill="#fff"/>
+        <polygon points="461,346 461,485 322,485" fill="#8FDDC6"/>
+        <rect x="404" y="435" width="57" height="50" fill="#6E58BD"/>
+        <rect x="422" y="453" width="39" height="32" fill="#8FDDC6"/>
+        <line x1="489" y1="277" x2="260" y2="503" stroke="#FFD453" stroke-width="74" stroke-linecap="round"/>
+      </svg>
+      <span>Hipoten<b>ü</b>s</span>
+    </a>
+    <div class="bar-actions">
+      <a class="btn-login btn-ghost" href="index.html"><span aria-hidden="true">🏠</span><span class="lbl">Ana Sayfa</span></a>
+      <div id="userArea"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap zt yp" style="padding-bottom:48px">
+  <div class="page-head">
+    <div><h1>📅 Yıllık Plan</h1><p>Matematik dersi yıllık planını sınıfını seçip okul bilgilerini yazarak oluştur; yazdır ya da Word olarak indir.</p></div>
+    <div class="kz-evrak"><a class="kz-mini" href="kazanimlar.html">🗓️ Kazanım Takvimi</a><a class="kz-mini" href="zumre-tutanaklari.html">📄 Zümre</a><a class="kz-mini" href="sok-raporu.html">📊 ŞÖK</a><a class="kz-mini" href="veli-toplantisi.html">👨‍👩‍👧 Veli Toplantısı</a></div>
+  </div>
+
+  <div class="zt-turler" id="ypSinif" role="group" aria-label="Sınıf">
+    <button class="chip" data-s="5" aria-pressed="true">5. Sınıf<small>Maarif Modeli</small></button>
+    <button class="chip" data-s="6" aria-pressed="false">6. Sınıf<small>Maarif Modeli</small></button>
+    <button class="chip" data-s="7" aria-pressed="false">7. Sınıf<small>Maarif Modeli</small></button>
+    <button class="chip" data-s="8" aria-pressed="false">8. Sınıf<small>2018 Programı</small></button>
+  </div>
+
+  <div class="zt-duzen">
+    <form class="zt-form" id="ypForm" autocomplete="off" onsubmit="return false">
+      <h2>1 · Okul</h2>
+      <label>Okul adı<input name="okul" placeholder="Örn. Atatürk Ortaokulu"></label>
+      <div class="zt-iki">
+        <label>İl<input name="il" placeholder="Örn. İzmir"></label>
+        <label>İlçe<input name="ilce" placeholder="Örn. Karşıyaka"></label>
+      </div>
+      <label>Eğitim-öğretim yılı<input name="yil" value="2026-2027"></label>
+
+      <h2>2 · İmzalar</h2>
+      <label>Ders öğretmeni / öğretmenleri <small>(her satıra bir isim)</small><textarea name="ogretmenler" rows="3" placeholder="Ad Soyad&#10;Ad Soyad"></textarea></label>
+      <label>Okul müdürü<input name="mudur" placeholder="Ad Soyad"></label>
+      <label>Onay tarihi<input name="onay" type="date" value="2026-09-14"></label>
+
+      <h2>3 · Sütunlar</h2>
+      <p class="zt-ipucu">Planda görünmesini istediğin sütunları seç.</p>
+      <div class="yp-sutunlar" id="ypSutun"></div>
+
+      <p class="zt-ipucu">🔒 Bilgilerin yalnızca bu cihazda saklanır, hiçbir yere gönderilmez.</p>
+      <button type="button" class="kz-mini" id="ypTemizle">↺ Formu temizle</button>
+    </form>
+
+    <section class="zt-onizleme">
+      <div class="zt-arac">
+        <button class="kz-mini web-only" id="ypYazdir">🖨️ Yazdır / PDF</button>
+        <button class="kz-mini web-only" id="ypWord">📝 Word olarak indir</button>
+      </div>
+      <p class="zt-ipucu app-only">🖨️ Yazdırmak ya da Word olarak indirmek için bu sayfayı bilgisayardan <b>hipotenusmatematik.com</b> adresinde aç.</p>
+      <p class="zt-ipucu">✏️ Belgenin üzerine tıklayıp istediğin yeri değiştirebilirsin. Formu ya da sınıfı değiştirince belge yeniden oluşur; elle düzeltmeleri en son yap. Plan yatay A4 sayfaya göre hazırlanır.</p>
+      <div class="yp-kaydir"><article class="zt-belge yp-belge" id="ypBelge" contenteditable="true" spellcheck="false"></article></div>
+      <p class="zt-ipucu">ℹ️ Haftalar, temalar, öğrenme çıktıları ve belirli gün/haftalar <b>MEB Talim ve Terbiye Kurulu Başkanlığının 2026-2027 Matematik Dersi Çerçeve Yıllık Planları</b>ndan (tymm.meb.gov.tr) alınmıştır. Okul temelli planlama haftalarını okulunun kararına göre düzenle.</p>
+    </section>
+  </div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="games.js"></script>
+<script src="kazanimlar-veri.js"></script>
+<script src="yillik-plan.js"></script>
+</body>
+</html>
