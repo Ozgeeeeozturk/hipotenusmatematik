@@ -764,6 +764,21 @@ textarea.input{resize:vertical;min-height:64px;font-family:inherit}
 .tk-badge.mid{background:var(--yellow);color:var(--ink)}
 .tk-badge.no{background:#FBE3E8;color:var(--danger)}
 .tk-score{font:800 1.2rem 'Baloo 2',cursive;color:var(--mint-dark);flex-shrink:0}
+.tk-s.yl{color:var(--danger)}
+.tk-yl{margin-top:4px}
+.tk-row:has(.tk-yl){align-items:flex-start}
+.tk-yl summary{cursor:pointer;font-weight:800;font-size:.88rem;color:var(--danger);width:max-content;max-width:100%;padding:3px 10px;border-radius:999px;background:#FBE3E8;list-style:none}
+.tk-yl summary::-webkit-details-marker{display:none}
+.tk-yl summary::after{content:' ▾'}
+.tk-yl[open] summary::after{content:' ▴'}
+.tk-yl ol,.tk-zor ol{margin:8px 0 2px;padding-left:22px;display:grid;gap:8px}
+.tk-yl li,.tk-zor li{background:#fff;border-radius:10px;padding:7px 10px;display:grid;gap:4px;font-weight:600}
+.tk-yl-s{overflow-wrap:anywhere;line-height:1.35}
+.tk-yl-c{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem}
+.tk-yl-c em{font-style:normal;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
+.tk-yl-c em.no{color:var(--danger)}.tk-yl-c em.ok{color:#1F7A5C}
+.tk-zor{background:#FFF4E5;border:2px solid #F5C98B;border-radius:14px;padding:10px 12px}
+.tk-zor h4{font-family:'Baloo 2',cursive;font-size:1.1rem}
 .tk-row .avatar{flex-shrink:0}
 .tk-danger{display:flex;justify-content:flex-end;border-top:2px dashed var(--lilac-light);padding-top:10px}
 .link-btn.danger{color:var(--danger)}

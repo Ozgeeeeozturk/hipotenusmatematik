@@ -351,6 +351,11 @@ function trackPlays() {
   // Öğretmen etkinliklerinde başlık sunucudan gelince yazılır; kısa bir gecikmeyle kaydet
   setTimeout(open, 1500);
   const seen = new WeakSet();
+  const yanlis = Yanlislar(stage);
+  // Oyun bitmeden sayfadan çıkılırsa o ana kadarki yanlışlar da öğretmene ulaşsın
+  const yarimKaydet = () => { if (!Auth.current()) return; const d = yanlis.al(); if (d.length) Classes.track(game, title(), 'acti', NaN, NaN, d); };
+  addEventListener('pagehide', yarimKaydet);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') yarimKaydet(); });
   new MutationObserver(() => {
     stage.querySelectorAll('.g-result').forEach(r => {
       if (seen.has(r)) return;
@@ -359,11 +364,95 @@ function trackPlays() {
       const score = b ? Number(b.textContent.replace(/\D/g, '')) : NaN;
       const total = s ? Number((s.textContent.match(/\d+/) || [])[0]) : NaN;
       open();
-      Classes.track(game, title(), 'bitirdi', score, total);
+      Classes.track(game, title(), 'bitirdi', score, total, yanlis.al());
       const yildiz = r.querySelectorAll('.g-stars .on').length || (total ? Math.min(3, Math.round(3 * score / total)) : 1);
       Seri.kaydet(game, yildiz);
     });
   }).observe(stage, { childList: true, subtree: true });
+}
+
+// ---- Yanlış cevap toplayıcı (öğretmen takibi) ----
+// Oyunlar yanlışı .wrong / .pg-fb.no / .bad / .g-timeout ile gösterir. Hangi soruda, öğrencinin ne cevap verdiği
+// ve (ekranda görünüyorsa) doğru cevap kaydedilir. Aynı soruda tekrar yanlış → deneme sayısı (n) artar.
+function Yanlislar(stage) {
+  const SORU = '.yn-adim, .qbox, .fy-qbox, .g-question, .g-q, .pg-step, .cb-soru, .pz-soru';
+  const YANLIS = '.wrong, .pg-fb.no, .bad, .g-timeout';
+  const MAX = 20, UZ = 140;
+  let liste = [], bu = new Set();
+  const temiz = (t, n = UZ) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  // Şık düğmelerindeki "A", "B" harf etiketlerini at
+  const yazi = el => (el ? temiz(el.innerText || el.textContent).replace(/^[A-F]\s(?=\S)/, el.matches('.g-opt, .yn-opt') ? '' : '$&') : '');
+  // Yanlış öğesinden yukarı çıkıp soru metnini içeren en yakın kapsayıcıyı bul
+  function kapsam(el) {
+    const adim = el.closest('.yn-adim');
+    if (adim) return { kap: adim, soru: adim };
+    for (let x = el; x && x !== stage.parentElement; x = x.parentElement) {
+      if (x.matches(SORU)) return { kap: x.parentElement || x, soru: x };
+      const q = x.querySelector(SORU);
+      if (q) return { kap: x, soru: q };
+    }
+    return null;
+  }
+  function soruMetni(soru) {
+    if (!soru.classList.contains('yn-adim')) return temiz(yazi(soru).replace(/^\d+\. ?Soru\s*/, ''), 200);
+    // "3. Soru · Başlık → Adım 2: adım sorusu"
+    const bas = stage.querySelector('.yn-soru-bas'), no = soru.querySelector('.yn-adim-no');
+    return temiz(`${bas ? yazi(bas) + ' → ' : ''}${no ? `Adım ${yazi(no)}: ` : ''}${yazi(soru.querySelector('.yn-adim-s') || soru)}`, 200);
+  }
+  const dogruCevap = fb => { const m = yazi(fb).match(/doğru(?:su)?(?: cevap)?\s*[:：]?\s*(.+)$/i); return m ? temiz(m[1].split(/\.\s+/)[0].replace(/\.$/, '')) : ''; };
+  function ekle(s, v, d) {
+    const e = liste.find(x => x.s === s);
+    if (bu.has(s)) { if (e) { if (!e.v && v) e.v = v; if (!e.d && d) e.d = d; } return; }
+    bu.add(s);
+    if (e) { e.n++; if (v) e.v = v; if (d) e.d = d; return; }
+    if (liste.length < MAX) liste.push({ s, v, d, n: 1 });
+  }
+  function kaydet(el) {
+    if (el.closest('.g-result')) return; // bitiş ekranındaki özetler yeni hata değildir
+    // Aynı tıklamadaki geri bildirim, az önce kaydedilen hataya aittir: yalnızca doğru cevabı tamamla
+    if (el.classList.contains('pg-fb') && bu.size) {
+      const e = liste.find(x => bu.has(x.s));
+      if (e && !e.d) e.d = dogruCevap(el);
+      return;
+    }
+    // Eşleştirme: soldaki kart soru, sağdaki yanlış kart öğrencinin seçimi
+    if (el.classList.contains('g-tile')) {
+      if (!el.classList.contains('L')) return;
+      const kol = el.closest('.g-match');
+      return ekle(temiz('Eşleştir: ' + yazi(el), 200), yazi(kol.querySelector('.g-tile.R.wrong')), yazi(kol.querySelector(`.g-tile.R[data-k="${el.dataset.k}"]`)));
+    }
+    const k = kapsam(el);
+    if (!k) return;
+    const s = soruMetni(k.soru);
+    if (!s) return;
+    let v = '';
+    if (el.matches('input, select, textarea')) v = el.value;
+    else if (el.classList.contains('g-timeout')) v = '⏰ Süre doldu';
+    else if (!el.classList.contains('pg-fb')) v = yazi(el);
+    if (!v) {
+      const btn = k.kap.querySelector('.wrong:not(.pg-fb)'), inp = k.kap.querySelector('input.bad, input:not([type=hidden]), select');
+      v = btn ? yazi(btn) : inp ? inp.value : '';
+    }
+    const sag = k.kap.querySelector('.right:not(.wrong)'), fb = k.kap.querySelector('.pg-fb.no');
+    ekle(s, temiz(v), sag ? yazi(sag) : fb ? dogruCevap(fb) : '');
+  }
+  new MutationObserver(ms => {
+    bu = new Set();
+    const adaylar = new Set();
+    for (const m of ms) {
+      if (m.type === 'attributes') {
+        const el = m.target, once = (m.oldValue || '').split(/\s+/);
+        if (el.matches(YANLIS) && !once.some(c => c === 'wrong' || c === 'no' || c === 'bad')) adaylar.add(el);
+      } else m.addedNodes.forEach(n => {
+        if (n.nodeType !== 1) return;
+        if (n.matches(YANLIS)) adaylar.add(n);
+        n.querySelectorAll(YANLIS).forEach(x => adaylar.add(x));
+      });
+    }
+    // Önce düğmeler (öğrencinin cevabı), sonra geri bildirim (doğru cevabı tamamlar)
+    [...adaylar].sort((a, b) => a.classList.contains('pg-fb') - b.classList.contains('pg-fb')).forEach(el => { try { kaydet(el); } catch (e) {} });
+  }).observe(stage, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  return { al() { const d = liste; liste = []; return d; } };
 }
 
 // ---- 🔥 Seri ve ⭐ yıldızlar (yalnızca bu cihazda tutulur) ----

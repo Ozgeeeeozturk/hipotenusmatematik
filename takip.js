@@ -45,8 +45,15 @@
     const by = {};
     for (const p of plays) {
       const k = `${p.user_id}|${p.game}`;
-      const s = by[k] || (by[k] = { status: 'acti', times: 0, best: null, last: p.created_at, title: p.title });
+      const s = by[k] || (by[k] = { status: 'acti', times: 0, best: null, last: p.created_at, title: p.title, yanlis: [] });
       if (p.created_at > s.last) s.last = p.created_at;
+      // Kayıtlar yeniden eskiye gelir: aynı soru tekrar ise deneme sayısı birikir, cevap en yenisi kalır
+      if (Array.isArray(p.detay)) for (const y of p.detay) {
+        if (!y || !y.s) continue;
+        const e = s.yanlis.find(x => x.s === y.s);
+        if (e) { e.n += y.n || 1; if (!e.d && y.d) e.d = y.d; }
+        else s.yanlis.push({ s: String(y.s), v: String(y.v || ''), d: String(y.d || ''), n: y.n || 1, at: p.created_at });
+      }
       if (p.event === 'bitirdi') {
         s.status = 'bitirdi'; s.times++;
         if (p.total && (!s.best || p.score / p.total > s.best.score / s.best.total)) s.best = { score: p.score, total: p.total };
@@ -56,6 +63,13 @@
   }
   const cell = (by, uid, game) => by[`${uid}|${game}`] || { status: 'yok' };
   const scoreTxt = s => (s.best ? `${s.best.score}/${s.best.total}` : '');
+  const yanlisSay = s => (s.yanlis ? s.yanlis.length : 0);
+  // Öğrencinin bu oyunda yanlış yaptığı sorular (açılır liste)
+  function yanlisListe(s) {
+    if (!yanlisSay(s)) return '';
+    return `<details class="tk-yl"><summary>❌ ${s.yanlis.length} soruda yanlış</summary><ol>${s.yanlis.map(y => `
+      <li><span class="tk-yl-s">${esc(y.s)}</span><span class="tk-yl-c"><em class="no">✗ ${y.v ? esc(y.v) : 'cevap okunamadı'}</em>${y.d ? `<em class="ok">✓ ${esc(y.d)}</em>` : ''}${y.n > 1 ? `<em>${y.n} deneme</em>` : ''}</span></li>`).join('')}</ol></details>`;
+  }
 
   function gameList(cls) {
     const titles = {};
@@ -110,16 +124,17 @@
     const n = members.length;
     const rows = gameList(cls).map(g => {
       const c = { bitirdi: 0, acti: 0, yok: 0 };
-      members.forEach(m => c[cell(by, m.student_id, g.id).status]++);
-      return { ...g, c };
+      let yl = 0;
+      members.forEach(m => { const x = cell(by, m.student_id, g.id); c[x.status]++; yl += yanlisSay(x); });
+      return { ...g, c, yl };
     }).sort((a, b) => (b.c.bitirdi + b.c.acti) - (a.c.bitirdi + a.c.acti) || a.title.localeCompare(b.title, 'tr'));
-    return `<p class="tk-note">Bir oyuna dokun: kimin oynadığını, kimin oynamadığını gör.</p>
+    return `<p class="tk-note">Bir oyuna dokun: kimin oynadığını, kimin oynamadığını ve hangi soruda yanlış yaptığını gör.</p>
       <div class="tk-list">${rows.map(g => `
         <button class="tk-row" data-game="${esc(g.id)}">
           <span class="tk-ic" aria-hidden="true">${g.icon}</span>
           <span class="tk-main"><b>${esc(g.title)}</b>
             <span class="tk-bar" aria-hidden="true"><i class="ok" style="width:${g.c.bitirdi / n * 100}%"></i><i class="mid" style="width:${g.c.acti / n * 100}%"></i></span>
-            <small><span class="tk-s ok">✓ ${g.c.bitirdi} bitirdi</span><span class="tk-s mid">◐ ${g.c.acti} açtı</span><span class="tk-s no">✗ ${g.c.yok} oynamadı</span></small>
+            <small><span class="tk-s ok">✓ ${g.c.bitirdi} bitirdi</span><span class="tk-s mid">◐ ${g.c.acti} açtı</span><span class="tk-s no">✗ ${g.c.yok} oynamadı</span>${g.yl ? `<span class="tk-s yl">❌ ${g.yl} yanlış cevap</span>` : ''}</small>
           </span>
           <span class="tk-go" aria-hidden="true">›</span>
         </button>`).join('')}</div>`;
@@ -130,13 +145,19 @@
     const order = { bitirdi: 0, acti: 1, yok: 2 };
     const rows = members.map(m => ({ m, s: cell(by, m.student_id, detail) }))
       .sort((a, b) => order[a.s.status] - order[b.s.status] || a.m.student_name.localeCompare(b.m.student_name, 'tr'));
+    // Aynı soruda birden çok öğrenci yanıldıysa sınıfça zorlanılan soru olarak öne çıkar
+    const ortak = {};
+    rows.forEach(({ m, s }) => (s.yanlis || []).forEach(y => { (ortak[y.s] || (ortak[y.s] = { s: y.s, d: y.d, kim: [] })).kim.push(m.student_name); }));
+    const zor = Object.values(ortak).filter(x => x.kim.length > 1).sort((a, b) => b.kim.length - a.kim.length).slice(0, 5);
+    const zorHtml = zor.length ? `<div class="tk-zor"><h4>🔎 Sınıfın en çok zorlandığı sorular</h4><ol>${zor.map(x => `
+        <li><span class="tk-yl-s">${esc(x.s)}</span><span class="tk-yl-c"><em class="no">${x.kim.length} öğrenci yanıldı</em>${x.d ? `<em class="ok">✓ ${esc(x.d)}</em>` : ''}<em>${x.kim.map(esc).join(', ')}</em></span></li>`).join('')}</ol></div>` : '';
     return `<button class="link-btn" id="back">‹ Tüm oyunlar</button>
-      <h3 class="tk-h3">${g.icon} ${esc(g.title)}</h3>
+      <h3 class="tk-h3">${g.icon} ${esc(g.title)}</h3>${zorHtml}
       <div class="tk-list">${rows.map(({ m, s }) => `
         <div class="tk-row static">
           <span class="tk-badge ${STATUS[s.status].cls}" aria-hidden="true">${STATUS[s.status].ic}</span>
           <span class="tk-main"><b>${esc(m.student_name)}</b>
-            <small>${STATUS[s.status].txt}${s.times > 1 ? ` · ${s.times} kez` : ''}${s.last ? ` · ${fmtDate(s.last)}` : ''}</small></span>
+            <small>${STATUS[s.status].txt}${s.times > 1 ? ` · ${s.times} kez` : ''}${s.last ? ` · ${fmtDate(s.last)}` : ''}</small>${yanlisListe(s)}</span>
           ${s.best ? `<span class="tk-score">${scoreTxt(s)}</span>` : ''}
         </div>`).join('')}</div>`;
   }
@@ -146,14 +167,15 @@
     const rows = members.map(m => {
       const mine = plays.filter(p => p.user_id === m.student_id);
       const done = games.filter(g => cell(by, m.student_id, g.id).status === 'bitirdi').length;
-      return { m, done, last: mine.length ? mine[0].created_at : null };
+      const yl = games.reduce((t, g) => t + yanlisSay(cell(by, m.student_id, g.id)), 0);
+      return { m, done, yl, last: mine.length ? mine[0].created_at : null };
     }).sort((a, b) => a.m.student_name.localeCompare(b.m.student_name, 'tr'));
-    return `<p class="tk-note">Bir öğrenciye dokun: hangi oyunları oynadığını ve puanlarını gör.</p>
+    return `<p class="tk-note">Bir öğrenciye dokun: hangi oyunları oynadığını, puanlarını ve yanlış yaptığı soruları gör.</p>
       <div class="tk-list">${rows.map(r => `
         <button class="tk-row" data-student="${r.m.student_id}">
           <span class="avatar" aria-hidden="true">${esc(r.m.student_name[0].toLocaleUpperCase('tr'))}</span>
           <span class="tk-main"><b>${esc(r.m.student_name)}</b>
-            <small>${r.done ? `✓ ${r.done} oyun bitirdi` : 'Henüz oyun bitirmedi'} · ${r.last ? `son: ${fmtDate(r.last)}` : 'hiç oynamadı'}</small></span>
+            <small>${r.done ? `✓ ${r.done} oyun bitirdi` : 'Henüz oyun bitirmedi'} · ${r.last ? `son: ${fmtDate(r.last)}` : 'hiç oynamadı'}${r.yl ? ` · <span class="tk-s yl">❌ ${r.yl} yanlış cevap</span>` : ''}</small></span>
           <span class="tk-go" aria-hidden="true">›</span>
         </button>`).join('')}</div>`;
   }
@@ -171,7 +193,7 @@
         <div class="tk-row static">
           <span class="tk-badge ${STATUS[s.status].cls}" aria-hidden="true">${STATUS[s.status].ic}</span>
           <span class="tk-main"><b>${g.icon} ${esc(g.title)}</b>
-            <small>${STATUS[s.status].txt}${s.times > 1 ? ` · ${s.times} kez` : ''}${s.last ? ` · ${fmtDate(s.last)}` : ''}</small></span>
+            <small>${STATUS[s.status].txt}${s.times > 1 ? ` · ${s.times} kez` : ''}${s.last ? ` · ${fmtDate(s.last)}` : ''}</small>${yanlisListe(s)}</span>
           ${s.best ? `<span class="tk-score">${scoreTxt(s)}</span>` : ''}
         </div>`).join('')}</div>
       <div class="tk-danger"><button class="link-btn danger" id="kick">Öğrenciyi sınıftan çıkar</button></div>`;

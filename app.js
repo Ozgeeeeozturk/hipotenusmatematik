@@ -190,7 +190,10 @@ const Classes = {
   // Kurallar gereği yalnızca öğrencinin sınıfa katıldıktan sonraki kayıtları döner
   plays(userIds) {
     if (!userIds.length) return Promise.resolve([]);
-    return this._q(sb.from('plays').select('user_id,game,title,event,score,total,created_at').in('user_id', userIds).order('created_at', { ascending: false }).limit(5000));
+    const q = cols => sb.from('plays').select(cols).in('user_id', userIds).order('created_at', { ascending: false }).limit(5000);
+    const base = 'user_id,game,title,event,score,total,created_at';
+    // "detay" sütunu (oyun-detay.sql) henüz eklenmemişse eski sorguya dön
+    return this._q(q(base + ',detay')).catch(() => this._q(q(base)));
   },
   // Öğrenci
   async join(code) {
@@ -205,11 +208,16 @@ const Classes = {
   joined() { return this._q(sb.from('class_members').select('class_id,joined_at,classes(name,grade)').eq('student_id', Auth.current().id)); },
   leave(classId) { return this._q(sb.from('class_members').delete().eq('class_id', classId).eq('student_id', Auth.current().id)); },
   // Oyun kaydı: hata olursa oyunu bölmeden sessizce geçer
-  track(game, title, event, score, total) {
+  // detay: yanlış yapılan sorular [{s, v, d, n}] (öğretmen takibi için)
+  track(game, title, event, score, total, detay) {
     if (!sb || !Auth.current()) return;
     const row = { game: String(game).slice(0, 80), title: String(title || '').trim().slice(0, 120), event };
     if (event === 'bitirdi' && Number.isFinite(score) && Number.isFinite(total) && total > 0) Object.assign(row, { score: Math.max(0, Math.round(score)), total: Math.round(total) });
-    sb.from('plays').insert(row).then(() => {}, () => {});
+    if (Array.isArray(detay) && detay.length) row.detay = detay;
+    sb.from('plays').insert(row).then(({ error }) => {
+      // "detay" sütunu henüz yoksa kaydı onsuz yine de yaz
+      if (error && row.detay) { delete row.detay; sb.from('plays').insert(row).then(() => {}, () => {}); }
+    }, () => {});
   },
 };
 
