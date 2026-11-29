@@ -192,8 +192,8 @@ const Classes = {
     if (!userIds.length) return Promise.resolve([]);
     const q = cols => sb.from('plays').select(cols).in('user_id', userIds).order('created_at', { ascending: false }).limit(5000);
     const base = 'user_id,game,title,event,score,total,created_at';
-    // "detay" sütunu (oyun-detay.sql) henüz eklenmemişse eski sorguya dön
-    return this._q(q(base + ',detay')).catch(() => this._q(q(base)));
+    // "detay" (oyun-detay.sql) ya da "yildiz" (odevler.sql) sütunu henüz yoksa daha sade sorguya dön
+    return this._q(q(base + ',detay,yildiz')).catch(() => this._q(q(base + ',detay'))).catch(() => this._q(q(base)));
   },
   // Öğrenci
   async join(code) {
@@ -209,17 +209,58 @@ const Classes = {
   leave(classId) { return this._q(sb.from('class_members').delete().eq('class_id', classId).eq('student_id', Auth.current().id)); },
   // Oyun kaydı: hata olursa oyunu bölmeden sessizce geçer
   // detay: yanlış yapılan sorular [{s, v, d, n}] (öğretmen takibi için)
-  track(game, title, event, score, total, detay) {
-    if (!sb || !Auth.current()) return;
+  // yildiz: bitişte kazanılan yıldız (0-3), ödev ölçütü için
+  track(game, title, event, score, total, detay, yildiz) {
+    if (!sb || !Auth.current()) return Promise.resolve();
     const row = { game: String(game).slice(0, 80), title: String(title || '').trim().slice(0, 120), event };
     if (event === 'bitirdi' && Number.isFinite(score) && Number.isFinite(total) && total > 0) Object.assign(row, { score: Math.max(0, Math.round(score)), total: Math.round(total) });
     if (Array.isArray(detay) && detay.length) row.detay = detay;
-    sb.from('plays').insert(row).then(({ error }) => {
-      // "detay" sütunu henüz yoksa kaydı onsuz yine de yaz
-      if (error && row.detay) { delete row.detay; sb.from('plays').insert(row).then(() => {}, () => {}); }
+    if (event === 'bitirdi' && Number.isFinite(yildiz)) row.yildiz = Math.max(0, Math.min(3, Math.round(yildiz)));
+    return sb.from('plays').insert(row).then(({ error }) => {
+      // Yeni sütunlar (detay, yildiz) henüz yoksa kaydı onlarsız yine de yaz
+      if (error && (row.detay || row.yildiz != null)) { delete row.detay; delete row.yildiz; return sb.from('plays').insert(row).then(() => {}, () => {}); }
     }, () => {});
   },
 };
+
+// ---- Ödevler (kurallar: supabase/odevler.sql). Tamamlanma, öğrencinin oyun kayıtlarından hesaplanır. ----
+const Odev = {
+  _q(p) { return Classes._q(p); },
+  // Öğretmen
+  ofClass(classId) { return this._q(sb.from('odevler').select('*').eq('class_id', classId).order('created_at', { ascending: false })); },
+  create(row) { return this._q(sb.from('odevler').insert(row).select().single()); },
+  remove(id) { return this._q(sb.from('odevler').delete().eq('id', id)); },
+  // Öğrenci: kendisine ya da tüm sınıfına verilen ödevler ve kendi bitirdiği oyunlar
+  mine() { return this._q(sb.from('odevler').select('*,classes(name)').order('son_tarih')); },
+  myPlays(since) {
+    const q = cols => sb.from('plays').select(cols).eq('user_id', Auth.current().id).eq('event', 'bitirdi').gte('created_at', since).order('created_at', { ascending: false }).limit(1000);
+    return this._q(q('game,score,total,yildiz,created_at')).catch(() => this._q(q('game,score,total,created_at')));
+  },
+};
+// Yıldız kaydı olmayan eski kayıtlarda puandan tahmin
+const oyunYildizi = p => (p.yildiz != null ? p.yildiz : p.total ? Math.min(3, Math.round(3 * p.score / p.total)) : 1);
+// Bir öğrencinin bir ödevdeki ilerlemesi (plays: o öğrencinin kayıtları)
+function odevIlerleme(o, plays) {
+  const oyun = {};
+  for (const g of o.oyunlar) oyun[g] = { bitti: false, acti: false, enIyi: null, at: null };
+  for (const p of plays) {
+    const s = oyun[p.game];
+    if (!s || p.created_at < o.created_at) continue;
+    if (p.event === 'acti') { s.acti = true; continue; }
+    s.acti = true;
+    const y = oyunYildizi(p);
+    if (!s.enIyi || y > s.enIyi.yildiz || (y === s.enIyi.yildiz && p.total && p.score / p.total > (s.enIyi.score || 0) / (s.enIyi.total || 1))) s.enIyi = { yildiz: y, score: p.score, total: p.total };
+    if (y >= o.min_yildiz && (!s.at || p.created_at < s.at)) { s.bitti = true; s.at = p.created_at; }
+  }
+  const liste = Object.values(oyun), biten = liste.filter(s => s.bitti).length;
+  const tamam = biten === liste.length;
+  const tamamAt = tamam ? liste.reduce((m, s) => (s.at > m ? s.at : m), '') : null;
+  const sonGun = new Date(o.son_tarih + 'T23:59:59');
+  return { oyun, biten, toplam: liste.length, tamam, tamamAt, basladi: liste.some(s => s.acti),
+    gec: tamam ? new Date(tamamAt) > sonGun : Date.now() > sonGun };
+}
+const odevOlcut = o => (o.min_yildiz ? `en az ${o.min_yildiz} yıldızla bitir` : 'oyunu bitir');
+const tarihKisa = d => new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
 
 // ---- Öğrenci: sınıfa katılma penceresi ----
 function openJoinClass() {
@@ -312,7 +353,7 @@ function renderUserArea() {
           ? '<a class="pop-link" href="takip.html">📊 Öğrenci Takibi</a>'
           : u.role === 'ogretmen'
             ? '<p class="pop-not">⏳ Öğretmen hesabın onaylandığında sınıf açma ve öğretmen araçları burada görünecek.</p>'
-            : '<button class="pop-join" id="joinBtn">🏫 Sınıfa Katıl</button>'}
+            : '<a class="pop-link" href="odevlerim.html">📚 Ödevlerim</a><button class="pop-join" id="joinBtn">🏫 Sınıfa Katıl</button>'}
         ${u.yonetici ? '<a class="pop-link" href="ogretmen-onaylari.html">🛡 Öğretmen Onayları</a>' : ''}
         <button id="logoutBtn">↩ Çıkış Yap</button>
         <a class="pop-link" href="gizlilik.html">🔒 Gizlilik Politikası</a>
@@ -381,6 +422,30 @@ function renderPersonal() {
   if (!u) { w.hidden = true; return; }
   w.hidden = false;
   w.innerHTML = `<span class="avatar">${esc(u.name[0].toLocaleUpperCase('tr'))}</span> Hoş geldin, ${esc(u.name.split(' ')[0])}!`;
+  odevBandi(w);
+}
+
+// Ana sayfada öğrenciye "Bugünkü görevim": bekleyen ödev sayısı ve en yakın son tarih
+async function odevBandi(after) {
+  document.querySelectorAll('.odev-bant').forEach(x => x.remove());
+  const u = Auth.current();
+  if (!u || u.role === 'ogretmen' || !sb) return;
+  try {
+    const odevler = await Odev.mine();
+    if (!odevler.length) return;
+    const ilk = odevler.reduce((m, o) => (o.created_at < m ? o.created_at : m), odevler[0].created_at);
+    const plays = (await Odev.myPlays(ilk)).map(p => ({ ...p, event: 'bitirdi' }));
+    const bekleyen = odevler.filter(o => !odevIlerleme(o, plays).tamam).sort((a, b) => a.son_tarih.localeCompare(b.son_tarih));
+    if (!bekleyen.length || (Auth.current() || {}).id !== u.id) return;
+    const o = bekleyen[0], kalan = Math.round((new Date(o.son_tarih + 'T12:00:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5);
+    const ne = kalan < 0 ? 'süresi geçti' : kalan === 0 ? 'bugün son gün!' : kalan === 1 ? 'yarın son gün' : `${kalan} gün kaldı`;
+    const a = document.createElement('a');
+    a.className = 'odev-bant'; a.href = 'odevlerim.html';
+    a.innerHTML = `<span class="odev-bant-ik" aria-hidden="true">📚</span><span><b>Bugünkü görevin: ${bekleyen.length} ödev bekliyor</b><small>${esc(o.baslik)} · ${ne}</small></span><span class="oa-giris-ok" aria-hidden="true">›</span>`;
+    document.querySelectorAll('.odev-bant').forEach(x => x.remove());
+    const ada = document.querySelector('.oa-giris');
+    if (ada) ada.insertAdjacentElement('beforebegin', a); else after.insertAdjacentElement('afterend', a);
+  } catch (e) { /* ödev tablosu yoksa ya da bağlantı yoksa sessizce geç */ }
 }
 
 // ---- 10 Kasım anma görseli ----

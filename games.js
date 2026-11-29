@@ -365,11 +365,34 @@ function trackPlays() {
       const score = b ? Number(b.textContent.replace(/\D/g, '')) : NaN;
       const total = s ? Number((s.textContent.match(/\d+/) || [])[0]) : NaN;
       open();
-      Classes.track(game, title(), 'bitirdi', score, total, yanlis.al());
       const yildiz = r.querySelectorAll('.g-stars .on').length || (total ? Math.min(3, Math.round(3 * score / total)) : 1);
+      const kayit = Classes.track(game, title(), 'bitirdi', score, total, yanlis.al(), yildiz);
       Seri.kaydet(game, yildiz);
+      if (kayit) kayit.then(() => odevKontrol(game));
     });
   }).observe(stage, { childList: true, subtree: true });
+}
+
+// Öğrenci bir oyunu bitirince: bu oyun bir ödevdeyse ilerlemeyi bildir
+async function odevKontrol(game) {
+  const u = Auth.current();
+  if (!u || u.role === 'ogretmen' || typeof Odev === 'undefined') return;
+  try {
+    const odevler = (await Odev.mine()).filter(o => o.oyunlar.includes(game));
+    if (!odevler.length) return;
+    const ilk = odevler.reduce((m, o) => (o.created_at < m ? o.created_at : m), odevler[0].created_at);
+    const plays = (await Odev.myPlays(ilk)).map(p => ({ ...p, event: 'bitirdi' }));
+    for (const o of odevler) {
+      const d = odevIlerleme(o, plays), s = d.oyun[game];
+      if (!s.bitti || Date.now() - new Date(s.at) > 120000) continue; // bu oyun şimdi tamamlanmadıysa geç
+      if (d.tamam) { toast(`📚 <b>Ödev tamamlandı!</b> ${esc(o.baslik)} 🎉`, 5000); confetti(); }
+      else toast(`📚 Ödevden bir oyun tamam: <b>${d.biten}/${d.toplam}</b> · ${esc(o.baslik)}`, 4500);
+      return;
+    }
+    // Bitirdi ama yıldız ölçütü tutmadıysa haber ver
+    const eksik = odevler.find(o => o.min_yildiz && !odevIlerleme(o, plays).oyun[game].bitti);
+    if (eksik) toast(`📚 Bu oyun ödevinde: <b>en az ${eksik.min_yildiz} yıldız</b> gerekiyor. Bir daha dene!`, 4500);
+  } catch (e) { /* ödev kontrolü oyunu bölmesin */ }
 }
 
 // ---- Yanlış cevap toplayıcı (öğretmen takibi) ----
