@@ -300,6 +300,7 @@ const BUILTIN_GAMES = [
   { href: 'yeni-nesil-veri.html', icon: '📈', type: 'Adım Adım Problem', title: 'Yeni Nesil Problemler: Veri Analizi', text: 'Daire ve sütun grafiklerini birlikte yorumla; takılınca 💬 yol gösterici baloncuğu aç', grades: [8], unit: 'Veri Analizi', color: 'l' },
   { href: 'ondalik-market.html', icon: '🛒', type: 'Market Oyunu', title: 'Ondalık Market: Toplama ve Çıkarma', text: 'Virgülleri hizala, kasada topla, para üstü ver, hedef sepeti tuttur', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'm' },
   { href: 'geometri-sovu.html', icon: '🎤', type: 'Bilgi Yarışması', title: 'Geometri Şovu: Doğrular ve Açılar', text: 'Süreli turlar, jokerler, sürpriz kutular: ışın, doğru, açı ve açıölçer', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
+  { href: 'kareler-sovu.html', icon: '🟩', type: 'Bilgi Yarışması', title: 'Kareler Şovu: 1²’den 25²’ye', text: 'Tam kare sayıları ve karekökleri ezberle: süreli turlar, jokerler, sürpriz kutular', grades: [7, 8], unit: 'Kareköklü İfadeler', color: 'm' },
   { href: 'carpim-merdiveni.html', icon: '✖️', type: 'Hız Oyunu', title: 'Çarpım Tablosu Oyunu', text: '10 seviye zihinden çarpma, 100 puana ulaş', grades: [5, 6, 7, 8], color: 'y' },
 ];
 const gRange = gs => (gs.length < 2 ? `${gs[0]}` : gs.every((x, i) => !i || x === gs[i - 1] + 1) ? `${gs[0]}–${gs[gs.length - 1]}` : gs.join(', '));

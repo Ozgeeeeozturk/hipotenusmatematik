@@ -1,18 +1,19 @@
 /* Bilgi Şovu: yarışma tarzı test motoru (Hipotenüs).
    3 tur × 4 soru. Her turun süresi ve puan çarpanı farklı; hızlı cevap ve üst üste doğru (seri) ek puan getirir.
    Jokerler (her biri bir kez): ✂️ Yarı Yarıya, ⏱️ Ek Süre, ✖️2 Çift Puan. Tur aralarında 🎁 sürpriz kutu.
-   cfg: { key, baslik, aciklama, ikon, ada (geri dönüş bağlantısı), tur(i) → 4 soru }
+   cfg: { key, baslik, aciklama, ikon, ada (geri dönüş bağlantısı), tur(i) → ADET soru,
+          adet? (tur başına soru, varsayılan 4), turlar? (tur ad/süre/çarpan/not), girisEk? (girişe ek html), girisBagla?(stage) }
    Soru: { q: html, gorsel?: svg, o: [şık html], d: doğru şık sırası, a: açıklama } */
 function bilgiSovu(cfg) {
   initPage();
   const stage = document.getElementById('stage');
-  const TURLAR = [
+  const TURLAR = cfg.turlar || [
     { ad: 'Isınma Turu', ikon: '🌱', sure: 30, carpan: 1, not: 'Her soru için 30 saniye. Acele etme, şekle dikkatle bak.' },
     { ad: 'Hız Turu', ikon: '⚡', sure: 15, carpan: 1.5, not: 'Süre 15 saniyeye iniyor ama puanlar ×1,5!' },
     { ad: 'Büyük Final', ikon: '👑', sure: 30, carpan: 2, not: 'En zor sorular burada. Puanlar ×2!' },
   ];
   const HARF = 'ABCD';
-  const ADET = 4, TOPLAM = TURLAR.length * ADET;
+  const ADET = cfg.adet || 4, TOPLAM = TURLAR.length * ADET;
   const KEY = 'hp-sov-' + cfg.key;
   const rekorOku = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } };
   const rekorYaz = v => { try { localStorage.setItem(KEY, String(v)); } catch (e) {} };
@@ -31,10 +32,12 @@ function bilgiSovu(cfg) {
           <li><span aria-hidden="true">🃏</span><span>Jokerlerin: <b>✂️ Yarı Yarıya</b>, <b>⏱️ Ek Süre</b>, <b>✖️2 Çift Puan</b>. Her biri bir kez.</span></li>
           <li><span aria-hidden="true">🎁</span><span>Tur aralarında sürpriz kutu seni bekliyor.</span></li>
         </ul>
+        ${cfg.girisEk || ''}
         ${rekor ? `<p class="sv-rekor">🏆 Rekorun: <b>${sayiFmt(rekor)}</b> puan</p>` : ''}
         <button class="btn btn-yellow sv-basla" id="svBasla">🎤 Yarışmaya Başla</button>
       </div>`;
     stage.querySelector('#svBasla').addEventListener('click', basla);
+    if (cfg.girisBagla) cfg.girisBagla(stage);
   }
 
   function basla() {

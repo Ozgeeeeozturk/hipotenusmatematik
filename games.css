@@ -1840,3 +1840,16 @@ button.bd-top{cursor:pointer}
 .od-biten{margin-top:18px}
 .od-biten summary{cursor:pointer;font:800 1.15rem 'Baloo 2',cursive;color:#1F7A5C;margin-bottom:10px}
 @media (max-width:560px){.od-ozet-kutu b{font-size:1.4rem}}
+
+/* ---- Kareler Şovu ---- */
+.kr-buyuk{display:block;font:800 2.6rem/1.1 'Baloo 2',cursive;color:var(--lilac-dark);margin:6px 0}
+.kr-buyuk sup,.sv-q sup{font-size:.55em}
+.sv-svg .kr-et{font:800 20px 'Baloo 2',cursive;fill:#2E9E78}
+.kr-tablo{width:100%;max-width:560px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 12px;text-align:left}
+.kr-tablo summary{cursor:pointer;font-weight:800;color:#FFD453}
+.kr-izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.kr-izgara span{display:grid;justify-items:center;background:#fff;color:var(--ink);border-radius:10px;padding:5px 2px}
+.kr-izgara small{font-weight:800;color:var(--muted);font-size:.78rem}
+.kr-izgara b{font:800 1.2rem/1.1 'Baloo 2',cursive;color:var(--lilac-dark)}
+.kr-izgara span:nth-child(5n){background:#FFF4C7}
+.kr-ipucu{margin-top:10px;font-size:.9rem;opacity:1!important}
