@@ -1854,3 +1854,28 @@ button.bd-top{cursor:pointer}
 .kr-izgara span:nth-child(5n){background:#FFF4C7}
 .kr-ipucu{margin-top:10px;font-size:.9rem;opacity:1!important}
 .yeni-rozet{display:inline-block;background:#E85A71;color:#fff;border-radius:999px;padding:1px 7px;font-size:.7rem;letter-spacing:.5px;margin-right:2px;animation:svNabiz 1.6s ease-in-out infinite}
+
+/* ---- Üyeler (yönetici) ---- */
+.uye-ozet{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.uye-ozet div{display:grid;justify-items:center;background:#fff;border-radius:18px;padding:12px 6px;box-shadow:var(--shadow)}
+.uye-ozet div.on{background:linear-gradient(160deg,#FFE07A,#FFC9D6)}
+.uye-ozet b{font:800 1.8rem/1 'Baloo 2',cursive;color:var(--lilac-dark)}
+.uye-ozet small{font-weight:700;color:var(--muted);text-align:center}
+.uye-yeni-not{background:#FFF4C7;border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+.uye-sinif{display:grid;gap:6px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:12px}
+.uye-sinif div{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;font-weight:700}
+.uye-sinif i{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--mint-dark),var(--mint));min-width:4px}
+.uye-sinif b{text-align:right}
+.uye-filtre{align-items:center}
+.uye-filtre .input{flex:1;min-width:180px;max-width:320px}
+.uye-liste{display:grid;gap:8px;margin-top:10px}
+.uye-satir{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);border-left:6px solid transparent}
+.uye-satir.yeni{border-left-color:#E85A71;background:#FFF8FA}
+.uye-satir .avatar{flex-shrink:0}
+.uye-kim{flex:1;min-width:0;display:grid;gap:2px}
+.uye-kim span{color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.uye-kim small{color:var(--muted);font-weight:700;font-size:.8rem}
+.uye-uyari{font-style:normal;color:#C47F1A}
+.uye-etiket{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.uye-etiket span{background:#F1EAFB;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.8rem;white-space:nowrap}
+@media (max-width:640px){.uye-ozet{grid-template-columns:repeat(3,1fr)}.uye-etiket{display:none}}

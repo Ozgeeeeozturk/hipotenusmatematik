@@ -329,6 +329,22 @@ function toast(html, ms = 3200) {
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
 }
 
+// ---- Yönetici: yeni üye haberi (Üyeler sayfasına son bakıştan sonra kaç kişi kaydoldu) ----
+function uyeSonBakis(yeni) {
+  try { if (yeni) localStorage.setItem('hp-uye-son-bakis', yeni); return localStorage.getItem('hp-uye-son-bakis'); } catch (e) { return null; }
+}
+async function yeniUyeRozeti(chip) {
+  // Hiç bakılmadıysa son 7 günü say
+  const son = uyeSonBakis() || new Date(Date.now() - 7 * 864e5).toISOString();
+  try {
+    const { data, error } = await sb.rpc('yeni_uye_sayisi', { p_sonra: son });
+    if (error || !data) return;
+    const s = document.getElementById('uyeSayi');
+    if (s) { s.textContent = data; s.hidden = false; }
+    if (!chip.querySelector('.uye-nokta')) chip.insertAdjacentHTML('beforeend', `<span class="uye-nokta" title="${data} yeni üye">${data > 9 ? '9+' : data}</span>`);
+  } catch (e) { /* uyeler.sql çalışmadıysa sessiz geç */ }
+}
+
 // ---- Üst çubuk: kullanıcı alanı ----
 function renderUserArea() {
   const box = document.getElementById('userArea');
@@ -354,7 +370,7 @@ function renderUserArea() {
           : u.role === 'ogretmen'
             ? '<p class="pop-not">⏳ Öğretmen hesabın onaylandığında sınıf açma ve öğretmen araçları burada görünecek.</p>'
             : '<a class="pop-link" href="odevlerim.html">📚 Ödevlerim</a><button class="pop-join" id="joinBtn">🏫 Sınıfa Katıl</button>'}
-        ${u.yonetici ? '<a class="pop-link" href="ogretmen-onaylari.html">🛡 Öğretmen Onayları</a>' : ''}
+        ${u.yonetici ? '<a class="pop-link" href="uyeler.html">👥 Üyeler <span class="uye-sayi" id="uyeSayi" hidden></span></a><a class="pop-link" href="ogretmen-onaylari.html">🛡 Öğretmen Onayları</a>' : ''}
         <button id="logoutBtn">↩ Çıkış Yap</button>
         <a class="pop-link" href="gizlilik.html">🔒 Gizlilik Politikası</a>
         <button class="danger" id="deleteBtn">🗑 Hesabımı Sil</button>
@@ -370,6 +386,7 @@ function renderUserArea() {
     await Auth.logout(); renderUserArea(); renderPersonal(); toast('Çıkış yapıldı. Görüşmek üzere!');
   });
   document.getElementById('deleteBtn').addEventListener('click', () => { pop.hidden = true; confirmDelete(u); });
+  if (u.yonetici) yeniUyeRozeti(chip);
   const joinBtn = document.getElementById('joinBtn');
   if (joinBtn) joinBtn.addEventListener('click', () => { pop.hidden = true; openJoinClass(); });
 }
