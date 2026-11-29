@@ -1853,3 +1853,4 @@ button.bd-top{cursor:pointer}
 .kr-izgara b{font:800 1.2rem/1.1 'Baloo 2',cursive;color:var(--lilac-dark)}
 .kr-izgara span:nth-child(5n){background:#FFF4C7}
 .kr-ipucu{margin-top:10px;font-size:.9rem;opacity:1!important}
+.yeni-rozet{display:inline-block;background:#E85A71;color:#fff;border-radius:999px;padding:1px 7px;font-size:.7rem;letter-spacing:.5px;margin-right:2px;animation:svNabiz 1.6s ease-in-out infinite}

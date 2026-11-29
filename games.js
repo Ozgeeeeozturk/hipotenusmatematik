@@ -265,6 +265,9 @@ function confetti() {
 
 // ---- Hazır etkileşimli oyunlar ----
 const BUILTIN_GAMES = [
+  // Yeni oyunlar listenin başında ve "YENİ" etiketiyle görünür
+  { href: 'kareler-sovu.html', icon: '🟩', type: 'Yarışma', title: 'Kareler Şovu: 1²’den 25²’ye', text: 'Tam kare sayıları ve karekökleri ezberle: süreli turlar, jokerler, sürpriz kutular', grades: [7, 8], unit: 'Kareköklü İfadeler', color: 'm', yeni: true },
+  { href: 'geometri-sovu.html', icon: '🎤', type: 'Yarışma', title: 'Geometri Şovu: Doğrular ve Açılar', text: 'Süreli turlar, jokerler, sürpriz kutular: ışın, doğru, açı ve açıölçer', grades: [5], unit: 'Geometrik Şekiller', color: 'l', yeni: true },
   { href: 'basamak-degeri.html', icon: '🔢', type: 'Etkinlik + Oyun', title: 'Basamak Değeri ve Çözümleme', text: 'Basamak tablosu, kartlarla çözümleme ve süreli Basamak Avı', grades: [5], unit: 'Sayılar ve Nicelikler (1)', color: 'y' },
   { href: 'aci-ustasi.html', icon: '📐', type: 'Sürükle-Bırak', title: 'Açı Kâşifi: Verilmeyen Açıyı Bul', text: 'Doğru açı ve tam açıda renkli parçalarla', grades: [5], unit: 'Geometrik Şekiller', color: 'y' },
   { href: 'aci-boyama.html', icon: '🎨', type: 'Sürükle-Bırak', title: 'Açı Boyama: Ters, Komşu, Eş Açılar', text: 'Paralel doğrularda açıları yerleştir, ters açılar aynı renkte', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
@@ -299,8 +302,6 @@ const BUILTIN_GAMES = [
   { href: 'yeni-nesil-carpanlar.html', icon: '🧩', type: 'Adım Adım Problem', title: 'Yeni Nesil Problemler: Çarpanlar ve Katlar', text: 'MEB örnek sorularını adım adım çöz; takılınca 💬 yol gösterici baloncuğu aç', grades: [8], unit: 'Çarpanlar ve Katlar', color: 'y' },
   { href: 'yeni-nesil-veri.html', icon: '📈', type: 'Adım Adım Problem', title: 'Yeni Nesil Problemler: Veri Analizi', text: 'Daire ve sütun grafiklerini birlikte yorumla; takılınca 💬 yol gösterici baloncuğu aç', grades: [8], unit: 'Veri Analizi', color: 'l' },
   { href: 'ondalik-market.html', icon: '🛒', type: 'Market Oyunu', title: 'Ondalık Market: Toplama ve Çıkarma', text: 'Virgülleri hizala, kasada topla, para üstü ver, hedef sepeti tuttur', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'm' },
-  { href: 'geometri-sovu.html', icon: '🎤', type: 'Bilgi Yarışması', title: 'Geometri Şovu: Doğrular ve Açılar', text: 'Süreli turlar, jokerler, sürpriz kutular: ışın, doğru, açı ve açıölçer', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
-  { href: 'kareler-sovu.html', icon: '🟩', type: 'Bilgi Yarışması', title: 'Kareler Şovu: 1²’den 25²’ye', text: 'Tam kare sayıları ve karekökleri ezberle: süreli turlar, jokerler, sürpriz kutular', grades: [7, 8], unit: 'Kareköklü İfadeler', color: 'm' },
   { href: 'carpim-merdiveni.html', icon: '✖️', type: 'Hız Oyunu', title: 'Çarpım Tablosu Oyunu', text: '10 seviye zihinden çarpma, 100 puana ulaş', grades: [5, 6, 7, 8], color: 'y' },
 ];
 const gRange = gs => (gs.length < 2 ? `${gs[0]}` : gs.every((x, i) => !i || x === gs[i - 1] + 1) ? `${gs[0]}–${gs[gs.length - 1]}` : gs.join(', '));
@@ -309,7 +310,7 @@ function builtinCard(g, gr) {
   if (typeof gr !== 'number' || !g.grades.includes(gr)) gr = null;
   const unit = gameUnit(g, gr);
   return `<a class="card act-card has-grade ${g.color}" href="${g.href}">
-    <div class="act-top"><span class="act-ic" aria-hidden="true">${g.icon}</span><span class="act-type">${g.type}</span><span class="sinif-kose" aria-label="${gRange(g.grades)}. sınıf"><b>${gRange(g.grades)}.</b>Sınıf</span></div>
+    <div class="act-top"><span class="act-ic" aria-hidden="true">${g.icon}</span><span class="act-type">${g.yeni ? '<b class="yeni-rozet">YENİ</b> ' : ''}${g.type}</span><span class="sinif-kose" aria-label="${gRange(g.grades)}. sınıf"><b>${gRange(g.grades)}.</b>Sınıf</span></div>
     <h3>${g.title}</h3>
     <p>${g.text}</p>
     <div class="act-meta">${unit ? `<span class="tag">${esc(unit)}</span>` : ''}<span class="plays">✨ Yeni</span></div>
