@@ -1946,3 +1946,16 @@ button.bd-top{cursor:pointer}
 .od-kontrol th,.od-takvim th,.od-olcme th,.od-takip th,.od-veli th,.od-gunler th,.od-subeler th{width:auto}
 .od-kontrol th:first-child,.od-kontrol td.od-kutu{width:30px}
 .od-kontrol td:nth-child(4){width:170px}
+
+/* ---- Günlük Plan ---- */
+.gp-ok{display:flex;gap:8px}
+.gp-ok .kz-mini{flex:1;justify-content:center}
+.gp-belge{font-size:10.5pt}
+.gp-belge .zt-baslik{font-size:11.5pt;margin:0 0 10px}
+.gp-b{background:#EFE9F8;padding:3px 8px;border-radius:3px;font:700 11pt 'Times New Roman',Times,serif;margin:14px 0 6px!important}
+.gp-tablo th{width:26%!important;font-size:9.5pt;vertical-align:top}
+.gp-tablo td{font-size:10pt;line-height:1.4}
+.gp-tablo td p{margin:0 0 4px;text-align:left}
+.gp-belge .zt-imzalar{margin-top:24px}
+.gp-plan + .gp-plan{border-top:2px dashed #C9BFE0;margin-top:26px;padding-top:26px}
+@media print{.gp-plan + .gp-plan{border:0;margin:0;padding:0}.gp-tablo tr{break-inside:avoid}}

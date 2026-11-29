@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Matematik Günlük Planı (5-8. Sınıf) Oluştur ve İndir | Hipotenüs</title>
+<link rel="canonical" href="https://hipotenusmatematik.com/gunluk-plan.html">
+<meta name="description" content="2026-2027 ortaokul matematik günlük planları: 5, 6, 7 ve 8. sınıf, haftalık, MEB öğretim programı ve çerçeve yıllık planına göre 5 bölümlü günlük plan. Yazdır ya da Word olarak indir.">
+<meta name="theme-color" content="#2E9E78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games.css">
+<style media="print">@page{size:A4;margin:14mm}.site-header,.bottom-nav,.page-head,.zt-turler,.zt-form,.zt-arac,.zt-ipucu,.toast{display:none!important}.zt-duzen{display:block!important}.gp-belge{position:static!important;visibility:visible;padding:0!important;box-shadow:none!important}.gp-belge *{visibility:visible}main.wrap{padding:0!important;margin:0!important;max-width:none!important}.gp-plan{break-before:page}.gp-plan:first-child{break-before:auto}</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <a href="index.html" class="logo" aria-label="Hipotenüs ana sayfa">
+      <svg viewBox="0 0 745 745" aria-hidden="true">
+        <rect width="745" height="745" rx="168" fill="#6E58BD"/>
+        <rect x="176" y="145" width="112" height="475" rx="32" fill="#fff"/>
+        <rect x="461" y="145" width="112" height="475" rx="32" fill="#fff"/>
+        <polygon points="461,346 461,485 322,485" fill="#8FDDC6"/>
+        <rect x="404" y="435" width="57" height="50" fill="#6E58BD"/>
+        <rect x="422" y="453" width="39" height="32" fill="#8FDDC6"/>
+        <line x1="489" y1="277" x2="260" y2="503" stroke="#FFD453" stroke-width="74" stroke-linecap="round"/>
+      </svg>
+      <span>Hipoten<b>ü</b>s</span>
+    </a>
+    <div class="bar-actions">
+      <a class="btn-login btn-ghost" href="index.html"><span aria-hidden="true">🏠</span><span class="lbl">Ana Sayfa</span></a>
+      <div id="userArea"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap zt gp" style="padding-bottom:48px">
+  <div class="page-head">
+    <div><h1>🗒️ Günlük Plan</h1><p>Sınıfı ve haftayı seç; MEB öğretim programına göre 5 bölümlü matematik günlük planın hazır gelsin. Yazdır ya da Word olarak indir.</p></div>
+    <div class="kz-evrak"><a class="kz-mini" href="yillik-plan.html">📅 Yıllık Plan</a><a class="kz-mini" href="ogretmen-dosyasi.html">📁 Öğretmen Dosyası</a><a class="kz-mini" href="kazanimlar.html">🗓️ Kazanım Takvimi</a></div>
+  </div>
+
+  <div class="zt-turler" id="gpSinif" role="group" aria-label="Sınıf">
+    <button class="chip" data-s="5" aria-pressed="true">5. Sınıf<small>Maarif Modeli</small></button>
+    <button class="chip" data-s="6" aria-pressed="false">6. Sınıf<small>Maarif Modeli</small></button>
+    <button class="chip" data-s="7" aria-pressed="false">7. Sınıf<small>Maarif Modeli</small></button>
+    <button class="chip" data-s="8" aria-pressed="false">8. Sınıf<small>2018 Programı</small></button>
+  </div>
+
+  <div class="zt-duzen">
+    <form class="zt-form" id="gpForm" autocomplete="off" onsubmit="return false">
+      <h2>1 · Hafta</h2>
+      <label>Hafta<select name="hafta" id="gpHafta"></select></label>
+      <div class="gp-ok"><button type="button" class="kz-mini" id="gpOnceki">‹ Önceki</button><button type="button" class="kz-mini" id="gpSonraki">Sonraki ›</button></div>
+
+      <h2>2 · Okul ve imzalar</h2>
+      <label>Okul adı<input name="okul" placeholder="Örn. Atatürk Ortaokulu"></label>
+      <label>Eğitim-öğretim yılı<input name="yil" value="2026/2027"></label>
+      <label>Ders öğretmeni<input name="ogretmen" placeholder="Ad Soyad"></label>
+      <label>Okul müdürü<input name="mudur" placeholder="Ad Soyad"></label>
+      <label>Plan tarihi <small>(boşsa haftanın ilk günü)</small><input name="tarih" type="date"></label>
+
+      <p class="zt-ipucu">🔒 Bilgilerin yalnızca bu cihazda saklanır, hiçbir yere gönderilmez.</p>
+      <button type="button" class="kz-mini" id="gpTemizle">↺ Formu temizle</button>
+    </form>
+
+    <section class="zt-onizleme">
+      <div class="zt-arac">
+        <button class="kz-mini web-only" id="gpYazdir">🖨️ Yazdır / PDF</button>
+        <button class="kz-mini web-only" id="gpWord">📝 Bu haftayı Word indir</button>
+        <button class="kz-mini web-only" id="gpWordHepsi">📚 Tüm yılı tek Word dosyası</button>
+      </div>
+      <p class="zt-ipucu app-only">🖨️ Yazdırmak ya da Word olarak indirmek için bu sayfayı bilgisayardan <b>hipotenusmatematik.com</b> adresinde aç.</p>
+      <p class="zt-ipucu">✏️ Planın üzerine tıklayıp istediğin yeri değiştirebilirsin. Haftayı değiştirince plan yeniden oluşur; elle düzeltmeleri en son yap.</p>
+      <article class="zt-belge gp-belge" id="gpBelge" contenteditable="true" spellcheck="false"></article>
+      <p class="zt-ipucu" id="gpKaynak"></p>
+    </section>
+  </div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="games.js"></script>
+<script src="kazanimlar-veri.js"></script>
+<script src="gunluk-plan-veri.js"></script>
+<script src="gunluk-plan.js"></script>
+</body>
+</html>
