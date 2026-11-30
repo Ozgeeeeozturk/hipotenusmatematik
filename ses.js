@@ -86,9 +86,16 @@ const Ses = (() => {
       });
       return 0.5;
     },
-    gol(t) {                                                                 // tek, kısa, neşeli yükselen ses
-      nota({ hz: frekans(79), bas: t, sure: 0.5, tur: 'triangle', ses: 0.22, kayma: 1.5, atak: 0.01 });
-      return 0.5;
+    gol(t) {                                                                 // gol düdüğü: tek, uzunca, titreşimli ve hafif yükselen ıslık
+      const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter();
+      o.type = 'square'; o.frequency.setValueAtTime(2600, t); o.frequency.linearRampToValueAtTime(3100, t + 0.55);
+      lfo.frequency.value = 32; lg.gain.value = 120; lfo.connect(lg); lg.connect(o.frequency);
+      f.type = 'bandpass'; f.frequency.value = 2900; f.Q.value = 4;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.03);
+      g.gain.setValueAtTime(0.08, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+      o.connect(f); f.connect(g); g.connect(efektK);
+      o.start(t); lfo.start(t); o.stop(t + 0.65); lfo.stop(t + 0.65);
+      return 0.65;
     },
     kurtaris(t) {                                                            // top kalecide: tok vuruş + tribün "ooo"
       nota({ hz: 110, bas: t, sure: 0.18, tur: 'sine', ses: 0.4, kayma: 0.5 });
