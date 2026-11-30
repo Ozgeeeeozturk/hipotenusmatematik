@@ -94,6 +94,22 @@ initPage();
     const d = a * b, adaylar = shuffle([d + 1, d - 1, a + b, d + 2, d - 2, d + a].filter(x => x > 0 && x !== d));
     return shuffle([d, ...[...new Set(adaylar)].slice(0, 2)]);
   }
+  // Gol: cihazın Türkçe sesi, çocuk sesine benzesin diye tiz ve uzun "Gooool!" der. Türkçe ses yoksa düdük çalar.
+  function golSesi() {
+    if (typeof Ses === 'undefined' || (Ses.acik && !Ses.acik())) return;
+    try {
+      const sesler = 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
+      const tr = sesler.find(v => /^tr/i.test(v.lang));
+      if (!tr) { ses('gol'); return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Goooool!');
+      u.voice = tr; u.lang = 'tr-TR'; u.pitch = 2; u.rate = 0.85; u.volume = 1;
+      speechSynthesis.speak(u);
+    } catch (e) { ses('gol'); }
+  }
+  // Bazı tarayıcılar ses listesini geç yükler
+  try { if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } } catch (e) {}
+
   function macBasla() { st = { s: sorular(), i: 0, gol: 0, rakip: 0 }; soruGoster(); }
 
   const tabela = () => `<div class="gs-tabela"><span class="gs-takim">${esc(F.ad)}</span><b id="gsSkor">${st.gol} – ${st.rakip}</b><span class="gs-takim">Rakip</span><small>${st.i < DEVRE ? '1. Devre' : '2. Devre'} · Soru ${st.i + 1}/${SORU_SAYI}</small></div>`;
@@ -133,7 +149,7 @@ initPage();
       const kose = Math.random() < 0.5 ? 125 : 235;
       k.style.transform = `translateX(${kose < 180 ? 40 : -40}px)`;
       t.style.transform = `translate(${kose}px,40px) scale(.8)`;
-      ses('gol');
+      golSesi();
       yazi.innerHTML = `<b>GOOOL!</b> ${esc(F.ad)} attı! ${a} × ${b} = ${a * b}`;
       yazi.className = 'gs-yazi gol';
     } else {

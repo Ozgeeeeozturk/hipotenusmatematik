@@ -272,7 +272,8 @@ const Ses = (() => {
     });
   }
 
-  return { baslat, cal };
+  // acik(): ses kapalı değilse true (konuşma gibi Web Audio dışı sesler için)
+  return { baslat, cal, acik: () => durum !== 'sessiz' };
 })();
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', Ses.baslat);
