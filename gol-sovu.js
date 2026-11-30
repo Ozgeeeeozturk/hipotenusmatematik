@@ -149,7 +149,7 @@ initPage();
       const kose = Math.random() < 0.5 ? 125 : 235;
       k.style.transform = `translateX(${kose < 180 ? 40 : -40}px)`;
       t.style.transform = `translate(${kose}px,40px) scale(.8)`;
-      golSesi();
+      ses('gol'); // düdük
       yazi.innerHTML = `<b>GOOOL!</b> ${esc(F.ad)} attı! ${a} × ${b} = ${a * b}`;
       yazi.className = 'gs-yazi gol';
     } else {
