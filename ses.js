@@ -72,6 +72,42 @@ const Ses = (() => {
         nota({ hz: frekans(n), bas: t + 0.55 + i * 0.07, sure: 0.25, ses: 0.035 }));
       return 1.8;
     },
+    // ---- Futbol efektleri (Gol Şovu) ----
+    duduk(t) {                                                               // hakem düdüğü: iki kısa titreşimli ıslık
+      [0, 0.22].forEach(d => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+        o.type = 'square'; o.frequency.value = 2900; lfo.frequency.value = 38; lg.gain.value = 140;
+        lfo.connect(lg); lg.connect(o.frequency);
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2900; f.Q.value = 4;
+        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.09, t + d + 0.02);
+        g.gain.setValueAtTime(0.09, t + d + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.19);
+        o.connect(f); f.connect(g); g.connect(efektK);
+        o.start(t + d); lfo.start(t + d); o.stop(t + d + 0.22); lfo.stop(t + d + 0.22);
+      });
+      return 0.5;
+    },
+    gol(t) {                                                                 // yumuşak ve neşeli: hafif top vuruşu + zafer melodisi + hafif alkış
+      nota({ hz: 190, bas: t, sure: 0.12, tur: 'sine', ses: 0.16, kayma: 0.5, atak: 0.004 });          // top ağlara: yumuşak "pof"
+      [79, 84, 88].forEach((n, i) => nota({ hz: frekans(n), bas: t + 0.08 + i * 0.11, sure: 0.22, tur: 'triangle', ses: 0.15 }));   // G5 C6 E6
+      nota({ hz: frekans(91), bas: t + 0.41, sure: 0.7, tur: 'triangle', ses: 0.17 });                 // G6 (uzun)
+      [84, 88, 91].forEach(n => nota({ hz: frekans(n), bas: t + 0.41, sure: 0.9, tur: 'sine', ses: 0.05, atak: 0.03 }));        // yumuşak akor
+      [103, 107, 110, 115].forEach((n, i) => nota({ hz: frekans(n), bas: t + 0.5 + i * 0.07, sure: 0.2, ses: 0.025 }));         // parıltı
+      // Hafif alkış: kısa, kısık, tiz şıklamalar
+      const uz = Math.floor(ctx.sampleRate * 0.03), buf = ctx.createBuffer(1, uz, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < uz; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (uz / 5));
+      for (let k = 0; k < 14; k++) {
+        const z = t + 0.3 + k * 0.075 + Math.random() * 0.04, kay = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        kay.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 900; f.Q.value = 1.2;
+        g.gain.value = 0.05 * (1 - k / 18);
+        kay.connect(f); f.connect(g); g.connect(efektK); kay.start(z);
+      }
+      return 1.4;
+    },
+    kurtaris(t) {                                                            // top kalecide: tok vuruş + tribün "ooo"
+      nota({ hz: 110, bas: t, sure: 0.18, tur: 'sine', ses: 0.4, kayma: 0.5 });
+      nota({ hz: frekans(55), bas: t + 0.15, sure: 0.7, tur: 'triangle', ses: 0.12, suzgec: 700, kayma: 0.8, atak: 0.12 });
+      return 0.9;
+    },
   };
 
   function cal(ad) {

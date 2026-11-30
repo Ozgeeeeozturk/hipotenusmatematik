@@ -266,6 +266,7 @@ function confetti() {
 // ---- Hazır etkileşimli oyunlar ----
 const BUILTIN_GAMES = [
   // Yeni oyunlar listenin başında ve "YENİ" etiketiyle görünür
+  { href: 'gol-sovu.html', icon: '⚽', type: 'Yarışma', title: 'Gol Şovu: 1’ler ve 2’ler', text: 'Kendi futbolcunu yap, çarpım tablosunda doğru cevapla gol at!', grades: [1, 2], unit: 'Çarpım Tablosu', color: 'm', yeni: true },
   { href: 'kareler-sovu.html', icon: '🟩', type: 'Yarışma', title: 'Kareler Şovu: 1²’den 25²’ye', text: 'Tam kare sayıları ve karekökleri ezberle: süreli turlar, jokerler, sürpriz kutular', grades: [7, 8], unit: 'Kareköklü İfadeler', color: 'm', yeni: true },
   { href: 'geometri-sovu.html', icon: '🎤', type: 'Yarışma', title: 'Geometri Şovu: Doğrular ve Açılar', text: 'Süreli turlar, jokerler, sürpriz kutular: ışın, doğru, açı ve açıölçer', grades: [5], unit: 'Geometrik Şekiller', color: 'l', yeni: true },
   { href: 'basamak-degeri.html', icon: '🔢', type: 'Etkinlik + Oyun', title: 'Basamak Değeri ve Çözümleme', text: 'Basamak tablosu, kartlarla çözümleme ve süreli Basamak Avı', grades: [5], unit: 'Sayılar ve Nicelikler (1)', color: 'y' },
