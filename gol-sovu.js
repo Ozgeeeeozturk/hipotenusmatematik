@@ -128,7 +128,7 @@ initPage();
     oyuncu.classList.add('vur');
     await sleep(250);
     if (dogru) {
-      btn.classList.add('right');
+      btn.classList.add('gs-dogru'); // 'right' değil: genel doğru sesi çalmasın, yalnızca gol sesi duyulsun
       st.gol++;
       const kose = Math.random() < 0.5 ? 125 : 235;
       k.style.transform = `translateX(${kose < 180 ? 40 : -40}px)`;
