@@ -42,33 +42,42 @@
   </div>
 </header>
 
-<main class="wrap" style="padding-bottom:48px">
-  <div class="wrap" style="padding-top:14px"><a class="oa-giris" href="oyun-adasi.html"><span class="oa-giris-ik">🏝️</span><span><b>Oyun Adası’nı keşfet!</b><small>Oyunlar adalara ayrıldı · 🔥 serini ve ⭐ yıldızlarını takip et</small></span><span class="oa-giris-ok">›</span></a></div>
-  <div class="page-head">
-    <div><h1>Oyunlar</h1><p>Öğretmenlerin hazırladığı matematik oyunlarını oyna, skor tablosuna adını yazdır.</p></div>
-    <a class="btn btn-yellow" id="newBtn" href="olustur.html" hidden>＋ Yeni Etkinlik</a>
+<main class="wrap oy" style="padding-bottom:48px">
+  <div class="oy-bas">
+    <div><h1>🎲 Oyunlar</h1><p>Sınıfını seç, oynamak istediğin oyuna dokun.</p></div>
+    <div class="oy-bas-sag">
+      <a class="kz-mini" href="oyun-adasi.html">🏝️ Oyun Adası</a>
+      <a class="btn btn-yellow" id="newBtn" href="olustur.html" hidden>＋ Yeni Etkinlik</a>
+    </div>
   </div>
 
-  <div class="filters" role="group" aria-label="Sınıf">
-    <button class="chip" data-grade="" aria-pressed="true">Tüm sınıflar</button>
-    <button class="chip" data-grade="5" aria-pressed="false">5. Sınıf</button>
-    <button class="chip" data-grade="6" aria-pressed="false">6. Sınıf</button>
-    <button class="chip" data-grade="7" aria-pressed="false">7. Sınıf</button>
-    <button class="chip" data-grade="8" aria-pressed="false">8. Sınıf</button>
-    <span class="chip-sep" aria-hidden="true"></span>
-    <button class="chip" data-tpl="" aria-pressed="true">Tüm türler</button>
-    <button class="chip" data-tpl="quiz" aria-pressed="false">📝 Test</button>
-    <button class="chip" data-tpl="match" aria-pressed="false">🔗 Eşleştirme</button>
-    <button class="chip" data-tpl="truefalse" aria-pressed="false">⚡ Doğru/Yanlış</button>
-    <button class="chip" data-tpl="dragdrop" aria-pressed="false">✋ Sürükle-Bırak</button>
-    <button class="chip" id="mineChip" aria-pressed="false" hidden>🍎 Etkinliklerim</button>
+  <div class="oy-siniflar" role="group" aria-label="Sınıf">
+    <button class="oy-sinif" data-grade="5" aria-pressed="false"><b>5.</b>Sınıf</button>
+    <button class="oy-sinif" data-grade="6" aria-pressed="false"><b>6.</b>Sınıf</button>
+    <button class="oy-sinif" data-grade="7" aria-pressed="false"><b>7.</b>Sınıf</button>
+    <button class="oy-sinif" data-grade="8" aria-pressed="false"><b>8.</b>Sınıf</button>
+    <button class="oy-sinif oy-tumu" data-grade="" aria-pressed="false"><b>✦</b>Tümü</button>
   </div>
 
-  <div class="tema-bar" id="temaBar" hidden></div>
-
-  <div class="grid" id="list" aria-live="polite">
-    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  <div class="oy-arac">
+    <label class="oy-ara"><span aria-hidden="true">🔍</span><input id="oyAra" type="search" placeholder="Oyun ara…" autocomplete="off" aria-label="Oyun ara"></label>
   </div>
+  <div class="oy-temalar" id="oyTemalar" role="group" aria-label="Tema"></div>
+
+  <section class="oy-devam" id="oyDevam" hidden></section>
+
+  <div id="list" aria-live="polite"><div class="oy-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>
+
+  <section class="oy-etkinlik" id="oyEtkinlik">
+    <div class="oy-etk-bas">
+      <h2>🍎 Öğretmenlerin hazırladığı etkinlikler</h2>
+      <div class="oy-etk-filtre">
+        <select id="oyTur" aria-label="Etkinlik türü"><option value="">Tüm türler</option><option value="quiz">📝 Test</option><option value="match">🔗 Eşleştirme</option><option value="truefalse">⚡ Doğru/Yanlış</option></select>
+        <button class="chip" id="mineChip" aria-pressed="false" hidden>🍎 Etkinliklerim</button>
+      </div>
+    </div>
+    <div class="oy-grid" id="oyEtkListe"></div>
+  </section>
 </main>
 
 <script src="vendor/supabase.js"></script>
@@ -80,55 +89,132 @@
   initPage();
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const f = { grade: params.get('sinif') || '', template: params.get('tur') || '', unit: params.get('tema') || '', mine: params.get('benim') === '1' };
-
+  const SAKLA = 'hp-oy-sinif';
   const me = await Auth.refresh().catch(() => Auth.current());
   const teacher = isTeacher(me);
-  if (teacher) { $('newBtn').hidden = false; $('mineChip').hidden = false; }
-  else f.mine = false;
-  if (!f.grade && me && me.grade && !params.has('sinif')) f.grade = String(me.grade); // öğrenci kendi sınıfıyla başlar
-
-  const sync = () => {
-    document.querySelectorAll('[data-grade]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.grade === f.grade)));
-    document.querySelectorAll('[data-tpl]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.tpl === f.template)));
-    $('mineChip').setAttribute('aria-pressed', String(f.mine));
-    const q = new URLSearchParams();
-    if (f.grade) q.set('sinif', f.grade); if (f.unit) q.set('tema', f.unit); if (f.template) q.set('tur', f.template); if (f.mine) q.set('benim', '1');
-    const bar = $('temaBar'), units = UNITS[f.grade] || [], ui = units.indexOf(f.unit);
-    if (f.unit && ui < 0) f.unit = '';
-    bar.hidden = !f.unit;
-    if (f.unit) {
-      const no = UNIT_NO[f.grade] ? `${UNIT_NO[f.grade][ui]}. Tema: ` : '';
-      bar.innerHTML = `<span>🔖 <b>${f.grade}. Sınıf</b> · ${no}${esc(unitLabel(f.grade, f.unit))}</span><button class="chip" id="temaClear">✕ Tüm temalar</button>`;
-      $('temaClear').addEventListener('click', () => { f.unit = ''; load(); });
-    }
-    try { history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname); } catch {}
+  let kayitli = ''; try { kayitli = localStorage.getItem(SAKLA) || ''; } catch (e) {}
+  const f = {
+    grade: params.has('sinif') ? params.get('sinif') : kayitli || (me && me.grade ? String(me.grade) : '5'),
+    unit: params.get('tema') || '', template: params.get('tur') || '', mine: params.get('benim') === '1' && teacher, q: '',
   };
+  if (teacher) { $('newBtn').hidden = false; $('mineChip').hidden = false; }
+  $('oyTur').value = f.template;
 
-  let reqNo = 0;
-  async function load() {
-    sync();
-    const my = ++reqNo;
-    const list = $('list');
-    if (!DB.ok()) { list.innerHTML = '<div class="empty"><b>Oyunlar şu an açılamıyor</b><p>Lütfen daha sonra tekrar dene.</p></div>'; return; }
-    list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-    try {
-      const rows = await DB.list({ grade: f.grade ? Number(f.grade) : null, unit: f.unit || null, template: f.template === 'dragdrop' ? '__yok__' : (f.template || null), mine: f.mine ? me.id : null });
-      if (my !== reqNo) return;
-      const built = f.mine || (f.template && f.template !== 'dragdrop') ? [] : BUILTIN_GAMES.filter(g => (!f.grade || g.grades.includes(Number(f.grade))) && (!f.unit || gameUnit(g, Number(f.grade)) === f.unit));
-      if (rows.length || built.length) { list.innerHTML = built.map(x => builtinCard(x, Number(f.grade) || null)).join('') + rows.map(activityCard).join(''); return; }
-      list.innerHTML = f.mine
-        ? '<div class="empty"><b>Henüz etkinlik hazırlamadın</b><p>Bir şablon seç, sorularını yaz; birkaç dakikada öğrencilerin oynamaya başlasın.</p><a class="btn btn-yellow" href="olustur.html">＋ İlk Etkinliğini Oluştur</a></div>'
-        : `<div class="empty"><b>${f.unit ? 'Bu temada henüz oyun yok' : 'Bu seçimde henüz oyun yok'}</b><p>${teacher ? 'İlk oyunu sen hazırlayabilirsin!' : 'Öğretmenler yeni oyunlar ekledikçe burada görünecek. Başka bir sınıf ya da tür seçmeyi dene.'}</p>${teacher ? '<a class="btn btn-yellow" href="olustur.html">＋ Yeni Etkinlik</a>' : ''}</div>`;
-    } catch {
-      if (my === reqNo) list.innerHTML = '<div class="empty"><b>Oyunlar yüklenemedi</b><p>İnternet bağlantını kontrol edip tekrar dene.</p><button class="btn btn-yellow" onclick="location.reload()">Yenile</button></div>';
-    }
+  // Kazanılan yıldızlar (bu cihazda), ödevdeki oyunlar
+  const yildizlar = (() => { try { return Seri.hesap().oyun || {}; } catch (e) { return {}; } })();
+  let odevOyun = new Map(); // oyun → ödev başlığı (bekleyen ödevler)
+  const slug = g => g.href.replace(/\.html$/, '');
+  const norm = s => String(s || '').toLocaleLowerCase('tr');
+
+  function oyunKart(g, ek = '') {
+    const s = slug(g), y = yildizlar[s] || 0, odev = odevOyun.get(s);
+    const rozet = `${odev ? `<span class="oy-rz odev" title="${esc(odev)}">📚 Ödev</span>` : ''}${g.yeni ? '<span class="oy-rz yeni">YENİ</span>' : ''}${y ? `<span class="oy-rz yildiz" aria-label="${y} yıldız">${'★'.repeat(y)}${'☆'.repeat(3 - y)}</span>` : ''}`;
+    return `<a class="oy-kart ${g.color || ''}${ek}" href="${g.href}">
+      <span class="oy-ik" aria-hidden="true">${g.icon}</span>
+      <span class="oy-ic"><b>${esc(g.title)}</b><small>${esc(g.text)}</small>${rozet ? `<span class="oy-rozetler">${rozet}</span>` : ''}</span>
+    </a>`;
+  }
+  function etkKart(a) {
+    const t = TEMPLATES[a.template] || TEMPLATES.quiz;
+    return `<a class="oy-kart ${t.color}" href="oyun.html?id=${encodeURIComponent(a.id)}">
+      <span class="oy-ik" aria-hidden="true">${t.icon}</span>
+      <span class="oy-ic"><b>${esc(a.title)}</b><small>${t.short}${a.grade ? ` · ${a.grade}. sınıf` : ''}${a.unit ? ` · ${esc(a.unit)}` : ''}${a.owner_name ? ` · ${esc(shortName(a.owner_name))}` : ''}</small>
+        <span class="oy-rozetler"><span class="oy-rz">▶ ${a.play_count || 0}</span>${a.is_public === false ? '<span class="oy-rz">Gizli</span>' : ''}</span></span>
+    </a>`;
   }
 
-  document.querySelectorAll('[data-grade]').forEach(c => c.addEventListener('click', () => { f.grade = c.dataset.grade; f.unit = ''; load(); }));
-  document.querySelectorAll('[data-tpl]').forEach(c => c.addEventListener('click', () => { f.template = c.dataset.tpl; load(); }));
-  $('mineChip').addEventListener('click', () => { f.mine = !f.mine; load(); });
-  load();
+  const sinifOyunlari = () => BUILTIN_GAMES.filter(g => !f.grade || g.grades.includes(Number(f.grade)));
+  const temaOf = g => gameUnit(g, Number(f.grade) || null) || 'Diğer';
+
+  function temaCiz() {
+    const units = UNITS[f.grade] || [];
+    const say = {}; sinifOyunlari().forEach(g => { const u = temaOf(g); say[u] = (say[u] || 0) + 1; });
+    if (f.unit && !units.includes(f.unit)) f.unit = '';
+    const bar = $('oyTemalar');
+    bar.hidden = !units.length;
+    bar.innerHTML = units.length ? `<button class="chip" data-unit="" aria-pressed="${!f.unit}">Tüm temalar</button>${units.filter(u => say[u]).map((u, i) =>
+      `<button class="chip" data-unit="${esc(u)}" aria-pressed="${f.unit === u}">${esc(u)} <small>${say[u]}</small></button>`).join('')}` : '';
+    bar.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { f.unit = b.dataset.unit; ciz(); }));
+  }
+
+  function devamCiz() {
+    const sec = $('oyDevam');
+    const odevler = [...odevOyun.keys()].map(s => BUILTIN_GAMES.find(g => slug(g) === s)).filter(Boolean).slice(0, 4);
+    let son = []; try { son = JSON.parse(localStorage.getItem('hp-son-bakilan') || '[]'); } catch (e) {}
+    const sonOyun = son.map(x => BUILTIN_GAMES.find(g => g.href === x.u)).filter(g => g && !odevler.includes(g)).slice(0, 3);
+    if (!odevler.length && !sonOyun.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    sec.innerHTML = `${odevler.length ? `<h2>📚 Ödevlerin <a href="odevlerim.html">Tümü ›</a></h2><div class="oy-kaydir">${odevler.map(g => oyunKart(g, ' mini')).join('')}</div>` : ''}
+      ${sonOyun.length ? `<h2>🕘 Kaldığın yerden devam et</h2><div class="oy-kaydir">${sonOyun.map(g => oyunKart(g, ' mini')).join('')}</div>` : ''}`;
+  }
+
+  function oyunlarCiz() {
+    const q = norm(f.q.trim());
+    let l = sinifOyunlari().filter(g => (!f.unit || temaOf(g) === f.unit) && (!q || norm(`${g.title} ${g.text} ${g.unit || ''}`).includes(q)));
+    const list = $('list');
+    if (!l.length) {
+      list.innerHTML = `<div class="empty"><b>${q ? 'Bu aramada oyun bulunamadı' : 'Bu seçimde henüz oyun yok'}</b><p>${q ? 'Başka bir kelime dene ya da “Tümü”ne bak.' : 'Başka bir tema ya da sınıf seçmeyi dene.'}</p></div>`;
+      return;
+    }
+    const sira = g => (g.yeni ? 0 : 1);
+    // Sınıf seçiliyken ve arama/tema yokken temalara göre grupla (MEB tema sırası)
+    if (f.grade && UNITS[f.grade] && !f.unit && !q) {
+      const units = [...UNITS[f.grade], 'Diğer'];
+      const gruplar = units.map(u => ({ u, oy: l.filter(g => temaOf(g) === u || (u === 'Diğer' && !UNITS[f.grade].includes(temaOf(g)))) })).filter(x => x.oy.length);
+      list.innerHTML = gruplar.map(({ u, oy }) => {
+        const i = UNITS[f.grade].indexOf(u), no = i > -1 && UNIT_NO[f.grade] ? `${UNIT_NO[f.grade][i]}. Tema · ` : i > -1 ? `${i + 1}. Ünite · ` : '';
+        return `<h2 class="oy-tema-h">${no}${esc(u === 'Diğer' ? 'Diğer oyunlar' : unitLabel(f.grade, u))}</h2><div class="oy-grid">${oy.sort((a, b) => sira(a) - sira(b)).map(g => oyunKart(g)).join('')}</div>`;
+      }).join('');
+    } else list.innerHTML = `<div class="oy-grid">${l.sort((a, b) => sira(a) - sira(b)).map(g => oyunKart(g)).join('')}</div>`;
+  }
+
+  let reqNo = 0;
+  async function etkinlikCiz() {
+    const my = ++reqNo, sec = $('oyEtkinlik'), liste = $('oyEtkListe');
+    if (!DB.ok()) { sec.hidden = true; return; }
+    try {
+      const rows = await DB.list({ grade: f.grade ? Number(f.grade) : null, unit: f.unit || null, template: f.template || null, mine: f.mine ? me.id : null });
+      if (my !== reqNo) return;
+      const q = norm(f.q.trim()), r = rows.filter(a => !q || norm(`${a.title} ${a.unit || ''}`).includes(q));
+      sec.hidden = !r.length && !teacher;
+      liste.innerHTML = r.length ? r.map(etkKart).join('')
+        : `<div class="empty"><b>${f.mine ? 'Henüz etkinlik hazırlamadın' : 'Bu seçimde öğretmen etkinliği yok'}</b>${teacher ? '<p>Bir şablon seç, sorularını yaz; birkaç dakikada öğrencilerin oynasın.</p><a class="btn btn-yellow" href="olustur.html">＋ Yeni Etkinlik</a>' : ''}</div>`;
+    } catch (e) { if (my === reqNo) sec.hidden = true; }
+  }
+
+  function adresYaz() {
+    const q = new URLSearchParams();
+    if (f.grade) q.set('sinif', f.grade); if (f.unit) q.set('tema', f.unit); if (f.template) q.set('tur', f.template); if (f.mine) q.set('benim', '1');
+    try { history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname); } catch (e) {}
+  }
+  function ciz() {
+    document.querySelectorAll('.oy-sinif').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.grade === f.grade)));
+    $('mineChip').setAttribute('aria-pressed', String(f.mine));
+    temaCiz(); oyunlarCiz(); etkinlikCiz(); adresYaz();
+  }
+
+  document.querySelectorAll('.oy-sinif').forEach(b => b.addEventListener('click', () => {
+    f.grade = b.dataset.grade; f.unit = ''; try { localStorage.setItem(SAKLA, f.grade); } catch (e) {} ciz();
+  }));
+  let zaman = null;
+  $('oyAra').addEventListener('input', e => { f.q = e.target.value; clearTimeout(zaman); zaman = setTimeout(() => { oyunlarCiz(); etkinlikCiz(); }, 150); });
+  $('oyTur').addEventListener('change', e => { f.template = e.target.value; etkinlikCiz(); adresYaz(); });
+  $('mineChip').addEventListener('click', () => { f.mine = !f.mine; ciz(); });
+
+  ciz(); devamCiz();
+  // Öğrencinin bekleyen ödevlerindeki oyunlar (rozet + "Ödevlerin" satırı)
+  if (me && me.role !== 'ogretmen' && typeof Odev !== 'undefined') {
+    try {
+      const od = await Odev.mine();
+      if (od.length) {
+        const ilk = od.reduce((m, o) => (o.created_at < m ? o.created_at : m), od[0].created_at);
+        const plays = (await Odev.myPlays(ilk)).map(p => ({ ...p, event: 'bitirdi' }));
+        od.filter(o => !odevIlerleme(o, plays).tamam).sort((a, b) => a.son_tarih.localeCompare(b.son_tarih))
+          .forEach(o => { const d = odevIlerleme(o, plays); o.oyunlar.forEach(g => { if (!d.oyun[g].bitti && !odevOyun.has(g)) odevOyun.set(g, o.baslik); }); });
+        if (odevOyun.size) { oyunlarCiz(); devamCiz(); }
+      }
+    } catch (e) { /* ödevler yüklenemezse sayfa yine çalışır */ }
+  }
 })();
 </script>
 </body>
