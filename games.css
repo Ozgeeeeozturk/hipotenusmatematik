@@ -2082,14 +2082,15 @@ button.bd-top{cursor:pointer}
 /* Oyunlar: sınıf düğmeleri site renkleriyle (5 nane, 6 lila, 7 sarı, 8 nane→lila) */
 .oy-sinif[data-grade="5"]{background:var(--mint-light)}
 .oy-sinif[data-grade="5"] b{color:var(--mint-dark)}
-.oy-sinif[data-grade="6"]{background:#F7F1FC}
+.oy-sinif[data-grade="6"]{background:#FBF8FE}
 .oy-sinif[data-grade="6"] b{color:var(--lilac-dark)}
 .oy-sinif[data-grade="7"]{background:var(--yellow-light)}
 .oy-sinif[data-grade="7"] b{color:#B8920F}
 .oy-sinif[data-grade="8"]{background:linear-gradient(135deg,#C4EEDD,#DCC8F0)}
 .oy-sinif[data-grade="8"] b{color:#3F6A8C}
 .oy-sinif[data-grade="5"][aria-pressed="true"]{background:var(--mint);box-shadow:0 4px 0 var(--mint-dark)}
-.oy-sinif[data-grade="6"][aria-pressed="true"]{background:#E2CCF5;box-shadow:0 4px 0 var(--lilac)}
+.oy-sinif[data-grade="6"][aria-pressed="true"]{background:#EFE4FA;box-shadow:0 4px 0 #D6BFEE}
+.oy-sinif[data-grade="6"][aria-pressed="true"] b{color:var(--lilac-dark)}
 .oy-sinif[data-grade="7"][aria-pressed="true"]{background:var(--yellow);box-shadow:0 4px 0 var(--yellow-dark)}
 .oy-sinif[data-grade="8"][aria-pressed="true"]{background:linear-gradient(135deg,#6FD3AE,#A87ED8);box-shadow:0 4px 0 #5E6FA0}
 .oy-sinif[aria-pressed="true"] b{color:var(--ink)}
