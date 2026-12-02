@@ -115,15 +115,22 @@
 <section id="materyaller" class="wrap">
   <div class="sec-title">
     <div class="icon" style="background:var(--lilac)">📐</div>
-    <div><h2>Sınıf İçi Materyaller</h2><p>Çalışma kâğıtları, etkinlikler, kavram yanılgıları, katlama soruları, formül ispatları ve testler.</p></div>
+    <div><h2>Sınıf İçi Materyaller</h2><p>Derste kullanmaya hazır, ücretsiz.</p></div>
   </div>
-  <div class="grid">
-    <a class="card l" href="calisma-kagitlari.html"><div class="emoji">📝</div><h3>Çalışma Kâğıtları</h3><p>Her tema ve ünite için yazdırılabilir alıştırmalar.</p><span class="tag">PDF · Yeni kâğıt eklendi</span></a>
-    <a class="card m" href="etkinlik-setleri.html"><div class="emoji">✂️</div><h3>Etkinlik Setleri</h3><p>Kes-yapıştır ve somut materyal etkinlikleri.</p><span class="tag">PDF · Yeni: Çarpım Çarkları</span></a>
-    <a class="card y" href="kavram-yanilgilari.html"><div class="emoji">🧠</div><h3>Kavram Yanılgıları</h3><p>Öğrencilerin sık düştüğü tuzaklar ve nasıl düzeltileceği.</p><span class="tag">Giderme etkinlikli</span></a>
-    <a class="card m" href="katlama-sorulari.html"><div class="emoji">📄</div><h3>Katlama Soruları</h3><p>Kâğıt katlayarak açı, simetri ve alan soruları.</p><span class="tag">Yeni · Katla, Kes, Aç</span></a>
-    <a class="card y" href="formul-ispatlari.html"><div class="emoji">📐</div><h3>Formül İspatları</h3><p>Formüllerin nereden geldiğini görsel ispatlarla keşfet.</p><span class="tag">3 adım adım ispat</span></a>
-    <a class="card l" href="degerlendirme-testleri.html"><div class="emoji">✅</div><h3>Değerlendirme Testleri</h3><p>Ünite sonu ölçme ve değerlendirme.</p><span class="tag">PDF · Yeni: Açı Türleri</span></a>
+  <a class="mt-yeni" id="mtYeni" hidden></a>
+  <div class="mt-gruplar">
+    <div class="mt-grup">
+      <h3 class="mt-baslik">🖨️ Yazdır, sınıfta kullan <small>PDF</small></h3>
+      <a class="mt-satir y" href="calisma-kagitlari.html"><span class="mt-ik">📝</span><span class="mt-yazi"><b>Çalışma Kâğıtları</b><small>Konu alıştırmaları</small></span><span class="mt-sayi" data-tur="kagit"></span></a>
+      <a class="mt-satir m" href="etkinlik-setleri.html"><span class="mt-ik">✂️</span><span class="mt-yazi"><b>Etkinlik Setleri</b><small>Kes-yapıştır, kart ve çarklar</small></span><span class="mt-sayi" data-tur="set"></span></a>
+      <a class="mt-satir l" href="degerlendirme-testleri.html"><span class="mt-ik">✅</span><span class="mt-yazi"><b>Testler</b><small>Cevap anahtarlı ölçme</small></span><span class="mt-sayi" data-tur="test"></span></a>
+    </div>
+    <div class="mt-grup">
+      <h3 class="mt-baslik">💡 Tahtada / ekranda aç <small>Etkileşimli</small></h3>
+      <a class="mt-satir y" href="formul-ispatlari.html"><span class="mt-ik">📐</span><span class="mt-yazi"><b>Formül İspatları</b><small>Kural nereden geliyor? Adım adım</small></span><span class="mt-ok">›</span></a>
+      <a class="mt-satir m" href="kavram-yanilgilari.html"><span class="mt-ik">🧠</span><span class="mt-yazi"><b>Kavram Yanılgıları</b><small>Sık yapılan hatalar ve giderme</small></span><span class="mt-ok">›</span></a>
+      <a class="mt-satir l" href="katlama-sorulari.html"><span class="mt-ik">📄</span><span class="mt-yazi"><b>Katlama Soruları</b><small>Katla, kes, aç: simetri ve alan</small></span><span class="mt-ok">›</span></a>
+    </div>
   </div>
 </section>
 
@@ -175,6 +182,18 @@ initHome();
     </a>`).join('');
   const sayi = document.getElementById('oyunSayisi');
   if (sayi) sayi.textContent = `Tüm oyunları gör (${BUILTIN_GAMES.length} oyun) →`;
+})();
+// Materyaller: gerçek sayılar ve en son eklenen PDF
+(function () {
+  const W = typeof WORKSHEETS !== 'undefined' ? WORKSHEETS : [];
+  const say = { kagit: W.filter(w => !w.tur).length, set: W.filter(w => w.tur === 'set').length, test: W.filter(w => w.tur === 'test').length };
+  document.querySelectorAll('.mt-sayi').forEach(s => { s.textContent = say[s.dataset.tur] || ''; s.hidden = !say[s.dataset.tur]; });
+  const son = W[W.length - 1], kutu = document.getElementById('mtYeni');
+  if (!son || !kutu) return;
+  const sayfa = { set: 'etkinlik-setleri.html', test: 'degerlendirme-testleri.html' }[son.tur] || 'calisma-kagitlari.html';
+  kutu.href = sayfa;
+  kutu.innerHTML = `<img src="${son.thumb}" alt="" loading="lazy"><span class="mt-yazi"><em>EN YENİ</em><b>${esc(son.title)}</b><small>${gRange(son.grades || [son.grade])}. sınıf · ${esc(son.info || '')}</small></span><span class="mt-ok">›</span>`;
+  kutu.hidden = false;
 })();
 </script>
 </body>
