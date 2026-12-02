@@ -2096,3 +2096,44 @@ button.bd-top{cursor:pointer}
 .oy-sinif[aria-pressed="true"] b{color:var(--ink)}
 .oy-tumu[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:0 4px 0 #000}
 .oy-tumu[aria-pressed="true"] b{color:var(--yellow)}
+
+/* Balonlama Yöntemi */
+.bl-ust{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:800;color:var(--muted);font-size:.9rem}
+.bl-ilk{background:#fff;border:2px solid var(--lilac-light);border-radius:16px;padding:10px 14px;margin-bottom:14px;text-align:center}
+.bl-ilk small,.bl-simdi small,.bl-yol small,.bl-kontrol small{display:block;font-weight:800;color:var(--lilac-dark);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;text-align:left}
+.bl-ilk p{color:var(--muted);font-size:.9rem;margin-top:6px}
+.bl-denklem{font:700 1.15rem/1.2 'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;overflow-x:auto;padding:4px 0}
+.bl-buyuk{font-size:1.45rem}
+.bl-ifade{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bl-kesir{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;margin:0 2px}
+.bl-pay{padding:0 6px 2px;border-bottom:2px solid var(--ink)}
+.bl-payda{padding:2px 4px 0;font-size:.92em}
+.bl-ic i,.bl-denklem i,.bl-soru i,.bl-yol i{font-family:'Baloo 2',cursive;font-style:italic}
+.bl-balon{position:relative;display:inline-flex;align-items:center;justify-content:center;background:rgba(200,162,232,.22);border:2.5px dashed var(--lilac-dark);border-radius:999px;padding:4px 12px;margin:2px 0 10px;transition:transform .35s,opacity .35s}
+.bl-ip{position:absolute;left:50%;bottom:-11px;width:2px;height:10px;background:var(--lilac-dark);border-radius:2px}
+.bl-ip::before{content:'';position:absolute;left:-3px;top:-3px;border:4px solid transparent;border-top-color:var(--lilac-dark)}
+.bl-kapali{min-width:48px;font-size:1.3rem;background:var(--lilac-light);border-style:solid}
+.bl-patla{animation:blPatla .7s ease forwards}
+@keyframes blPatla{40%{transform:scale(1.25)}100%{transform:scale(.2);opacity:0}}
+.bl-mini{display:inline-block;background:var(--yellow-light);border-radius:8px;padding:0 6px;white-space:nowrap}
+.bl-calisma{background:var(--white);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.bl-simdi{background:var(--mint-light);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.bl-soru{margin-bottom:10px}
+.bl-soru .g-question{font-size:1.05rem;line-height:1.5}
+.bl-secenek{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bl-secenek .g-opt{font-size:1.3rem;font-weight:800}
+.bl-alt{margin-top:10px}
+.bl-ipucu{margin-top:8px;background:var(--yellow-light);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:.95rem}
+.bl-yol{margin-top:14px;background:#fff;border-radius:16px;padding:12px 14px;border:2px solid var(--mint-light)}
+.bl-yol ol{padding-left:22px;display:grid;gap:6px}
+.bl-yol li{font-size:.98rem}
+.bl-bitti,.bl-giris{text-align:center;display:grid;gap:12px}
+.bl-bitti .bl-yol,.bl-kontrol,.bl-giris p,.bl-ornek{text-align:left}
+.bl-buyuk-ikon{font-size:2.6rem}
+.bl-bitti h2{font:800 2rem 'Baloo 2',cursive;color:var(--lilac-dark)}
+.bl-kontrol{background:var(--mint-light);border-radius:14px;padding:10px 12px}
+.bl-ornek{background:#fff;border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.bl-ornek ol{padding-left:22px;display:grid;gap:4px;margin-top:6px}
+.bl-not{color:var(--muted);font-size:.9rem}
+.bl-giris .btns,.bl-bitti .btns{justify-content:center}
+@media (max-width:560px){.bl-secenek{grid-template-columns:repeat(2,1fr)}.bl-denklem{font-size:1rem}.bl-buyuk{font-size:1.2rem}}

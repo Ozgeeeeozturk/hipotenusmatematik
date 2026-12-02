@@ -266,6 +266,7 @@ function confetti() {
 // ---- Hazır etkileşimli oyunlar ----
 const BUILTIN_GAMES = [
   // Yeni oyunlar listenin başında ve "YENİ" etiketiyle görünür
+  { href: 'balonlama.html', icon: '🎈', type: 'Adım Adım Çözüm', title: 'Balonlama Yöntemi: İç İçe Kesirler', text: 'Bilinmeyenli kısmı balonla kapat, adım adım x’i bul; ipucu ve çözüm yolu', grades: [7, 8], unit: 'İşlemlerle Cebirsel Düşünme ve Değişimler', units: {'7':'İşlemlerle Cebirsel Düşünme ve Değişimler','8':'Doğrusal Denklemler'}, color: 'l', yeni: true },
   { href: 'gol-sovu.html', icon: '⚽', type: 'Yarışma', title: 'Gol Maçı: 1’ler ve 2’ler', text: 'Kendi futbolcunu yap, çarpım tablosunda doğru cevapla gol at!', grades: [1, 2], unit: 'Çarpım Tablosu', color: 'm', yeni: true },
   { href: 'kareler-sovu.html', icon: '🟩', type: 'Yarışma', title: 'Kareler Yarışması: 1²’den 25²’ye', text: 'Tam kare sayıları ve karekökleri ezberle: süreli turlar, jokerler, sürpriz kutular', grades: [7, 8], unit: 'Kareköklü İfadeler', color: 'm', yeni: true },
   { href: 'geometri-sovu.html', icon: '🎤', type: 'Yarışma', title: 'Geometri Yarışması: Doğrular ve Açılar', text: 'Süreli turlar, jokerler, sürpriz kutular: ışın, doğru, açı ve açıölçer', grades: [5], unit: 'Geometrik Şekiller', color: 'l', yeni: true },
