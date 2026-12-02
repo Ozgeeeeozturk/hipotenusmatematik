@@ -566,15 +566,6 @@ function initHome() {
     if (a && !a.parentElement.classList.contains('has-dd')) setMenu(false);
   });
 
-  // Alt gezinme çubuğunda bulunulan bölümü işaretle
-  const links = [...document.querySelectorAll('.bottom-nav a')];
-  const sections = links.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
-  const mark = () => {
-    let cur = sections[0];
-    for (const s of sections) if (s.getBoundingClientRect().top < window.innerHeight * 0.4) cur = s;
-    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur.id));
-  };
-  addEventListener('scroll', mark, { passive: true }); mark();
 
   // Girişten yeni gelindiyse karşıla
   const flash = sessionStorage.getItem('hip_flash');
@@ -640,4 +631,74 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
   bar.classList.add('has-geri');
   bar.prepend(b);
+})();
+
+// ---- ☰ Çekmece menü (Anton tarzı): sol üstte düğme, soldan kayan menü; son bakılanlar + tüm bölümler ----
+(function cekmece() {
+  const bar = document.querySelector('.site-header .bar');
+  if (!bar) return;
+  const sayfa = location.pathname.split('/').pop() || 'index.html';
+  const KEY = 'hp-son-bakilan';
+  const oku = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  // Bu sayfayı "son bakılanlar"a yaz (ana sayfa ve giriş sayfaları hariç)
+  if (!/^(index|giris|sifre-yenile)\.html$/.test(sayfa)) {
+    const h1 = document.querySelector('.play-head h1, .page-head h1, h1');
+    const ad = ((h1 && h1.textContent) || document.title.split('|')[0]).replace(/\s+/g, ' ').trim().slice(0, 60);
+    const ic = ((document.querySelector('.play-head .act-ic') || {}).textContent || '').trim() || '📄';
+    const u = sayfa + location.search;
+    try { localStorage.setItem(KEY, JSON.stringify([{ u, ad, ic }, ...oku().filter(x => x.u !== u)].slice(0, 6))); } catch (e) {}
+  }
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'geri-btn cekmece-btn'; btn.setAttribute('aria-label', 'Menüyü aç'); btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  bar.classList.add('has-geri');
+  bar.prepend(btn);
+  const arka = document.createElement('div'); arka.className = 'cekmece-arka'; arka.hidden = true;
+  const panel = document.createElement('aside'); panel.className = 'cekmece'; panel.setAttribute('aria-label', 'Menü'); panel.setAttribute('aria-hidden', 'true');
+  document.body.append(arka, panel);
+  const satir = (href, ic, ad, ek = '') => `<a class="ck-satir${ek}" href="${href}"><span class="ck-ic" aria-hidden="true">${ic}</span><span>${ad}</span></a>`;
+  function ciz() {
+    const u = typeof Auth !== 'undefined' ? Auth.current() : null;
+    const ogretmen = u && typeof isTeacher === 'function' && isTeacher(u);
+    const son = oku().filter(x => x.u !== sayfa + location.search).slice(0, 3);
+    panel.innerHTML = `
+      <div class="ck-ust">
+        <a class="ck-logo" href="index.html"><span>Hipoten<b>ü</b>s</span></a>
+        <button type="button" class="ck-kapat" aria-label="Menüyü kapat">✕</button>
+      </div>
+      ${u ? `<div class="ck-kisi"><span class="avatar">${esc((u.name || '?')[0].toLocaleUpperCase('tr'))}</span><span><b>${esc(u.name || '')}</b><small>${u.role === 'ogretmen' ? 'Öğretmen' : u.grade ? `${u.grade}. Sınıf Öğrencisi` : 'Öğrenci'}</small></span></div>`
+        : `<a class="ck-giris" href="giris.html">👤 Giriş Yap / Üye Ol</a>`}
+      ${son.length ? `<p class="ck-baslik">Son bakılanlar</p>${son.map(x => satir(esc(x.u), esc(x.ic), esc(x.ad), ' ck-son')).join('')}<hr>` : ''}
+      ${satir('index.html', '🏠', 'Ana Sayfa')}
+      <p class="ck-baslik">Sınıflar</p>
+      <div class="ck-siniflar">${[5, 6, 7, 8].map(s => `<a href="sinif.html?s=${s}" class="ck-sinif"><b>${s}.</b>Sınıf</a>`).join('')}</div>
+      <hr>
+      ${satir('oyun-adasi.html', '🏝️', 'Oyun Adası')}
+      ${satir('oyunlar.html', '🎲', 'Oyunlar')}
+      ${satir('index.html#materyaller', '📐', 'Sınıf İçi Materyaller')}
+      ${satir('kazanimlar.html', '📋', 'Öğretmen Masası')}
+      ${satir('index.html#videolar', '🎬', 'Matematik Tarihi Videoları')}
+      ${u ? `<hr>${u.role === 'ogretmen'
+        ? (ogretmen ? satir('takip.html', '📊', 'Öğrenci Takibi') : '')
+        : satir('odevlerim.html', '📚', 'Ödevlerim')}${u.yonetici ? satir('uyeler.html', '👥', 'Üyeler') + satir('ogretmen-onaylari.html', '🛡', 'Öğretmen Onayları') : ''}` : ''}
+      <hr>
+      ${satir('gizlilik.html', '🔒', 'Gizlilik Politikası', ' ck-kucuk')}`;
+    panel.querySelector('.ck-kapat').addEventListener('click', () => ac(false));
+  }
+  function ac(acik) {
+    if (acik) ciz();
+    arka.hidden = false;
+    requestAnimationFrame(() => { document.body.classList.toggle('cekmece-acik', acik); });
+    panel.setAttribute('aria-hidden', String(!acik)); btn.setAttribute('aria-expanded', String(acik));
+    if (!acik) setTimeout(() => { if (!document.body.classList.contains('cekmece-acik')) arka.hidden = true; }, 280);
+    else setTimeout(() => { const k = panel.querySelector('.ck-kapat'); if (k) k.focus({ preventScroll: true }); }, 50);
+  }
+  btn.addEventListener('click', () => ac(true));
+  arka.addEventListener('click', () => ac(false));
+  panel.addEventListener('click', e => { if (e.target.closest('a')) ac(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('cekmece-acik')) ac(false); });
+  // Sola kaydırarak kapatma
+  let x0 = null;
+  panel.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  panel.addEventListener('touchend', e => { if (x0 != null && e.changedTouches[0].clientX - x0 < -60) ac(false); x0 = null; }, { passive: true });
 })();
