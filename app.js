@@ -97,12 +97,12 @@ const AVATAR = {
   sacRenk: ['#2B1B12', '#5A3A22', '#A0612E', '#E8C170', '#D2562B', '#6E58BD'],
   kiyafet: ['#6E58BD', '#2E9E78', '#E85A71', '#FFC928', '#3D8FD1', '#333344'],
   sac: ['kisa', 'uzun', 'kivircik', 'topuz', 'atkuyrugu', 'diken', 'kel'],
-  goz: ['normal', 'mutlu', 'buyuk', 'kirpma'],
+  goz: ['mutlu', 'normal', 'buyuk', 'kirpma'],
   agiz: ['gulumse', 'kahkaha', 'dil', 'sasirma'],
   aks: ['yok', 'gozluk', 'sapka', 'toka', 'kedi', 'kulaklik', 'tac', 'kask'],
   // Kazanılınca açılan parçalar: { yildiz: toplam yıldız, seri: en uzun gün serisi }
   kilit: { 'aks:toka': { yildiz: 10 }, 'aks:kedi': { seri: 3 }, 'aks:kulaklik': { yildiz: 30 }, 'aks:tac': { seri: 7 }, 'aks:kask': { yildiz: 60 }, 'arka:6': { seri: 14 } },
-  varsayilan: { arka: 0, ten: 1, sac: 'kisa', sacRenk: 0, goz: 'normal', agiz: 'gulumse', kiyafet: 0, aks: 'yok' },
+  varsayilan: { arka: 0, ten: 1, sac: 'kisa', sacRenk: 0, goz: 'mutlu', agiz: 'gulumse', kiyafet: 0, aks: 'yok' },
 };
 let avatarNo = 0;
 function avatarSvg(a) {
@@ -119,12 +119,14 @@ function avatarSvg(a) {
     diken: `<path d="M27,43 L29,24 L36,31 L41,16 L47,29 L53,15 L58,29 L64,17 L67,31 L73,24 L73,43 Q50,30 27,43Z" fill="${sr}"/>`,
     kel: '',
   }[a.sac] || '';
-  const goz = {
-    normal: `<circle cx="41" cy="47" r="3.2" fill="#2D2440"/><circle cx="59" cy="47" r="3.2" fill="#2D2440"/><circle cx="42" cy="46" r="1" fill="#fff"/><circle cx="60" cy="46" r="1" fill="#fff"/>`,
-    mutlu: `<path d="M37,48 Q41,43 45,48 M55,48 Q59,43 63,48" stroke="#2D2440" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-    buyuk: `<circle cx="41" cy="47" r="5.5" fill="#fff"/><circle cx="59" cy="47" r="5.5" fill="#fff"/><circle cx="41.5" cy="47.5" r="3.2" fill="#2D2440"/><circle cx="59.5" cy="47.5" r="3.2" fill="#2D2440"/><circle cx="42.5" cy="46.3" r="1.1" fill="#fff"/><circle cx="60.5" cy="46.3" r="1.1" fill="#fff"/>`,
-    kirpma: `<circle cx="41" cy="47" r="3.2" fill="#2D2440"/><path d="M55,47 Q59,50 63,47" stroke="#2D2440" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-  }[a.goz] || '';
+  // Gözler: hepsi küçük, yumuşak ve sevimli; yanaklarda hafif pembelik
+  const yanak = `<ellipse cx="36" cy="54" rx="4" ry="2.4" fill="#F7A1AE" opacity=".55"/><ellipse cx="64" cy="54" rx="4" ry="2.4" fill="#F7A1AE" opacity=".55"/>`;
+  const goz = yanak + ({
+    mutlu: `<path d="M37.5,48 Q41,44 44.5,48 M55.5,48 Q59,44 62.5,48" stroke="#2D2440" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    normal: `<ellipse cx="41" cy="47.5" rx="2.4" ry="2.9" fill="#2D2440"/><ellipse cx="59" cy="47.5" rx="2.4" ry="2.9" fill="#2D2440"/><circle cx="41.8" cy="46.5" r=".9" fill="#fff"/><circle cx="59.8" cy="46.5" r=".9" fill="#fff"/>`,
+    buyuk: `<ellipse cx="41" cy="47.5" rx="3" ry="3.6" fill="#2D2440"/><ellipse cx="59" cy="47.5" rx="3" ry="3.6" fill="#2D2440"/><circle cx="42" cy="46.2" r="1.2" fill="#fff"/><circle cx="60" cy="46.2" r="1.2" fill="#fff"/><circle cx="40.2" cy="48.8" r=".5" fill="#fff"/><circle cx="58.2" cy="48.8" r=".5" fill="#fff"/>`,
+    kirpma: `<path d="M37.5,48 Q41,44 44.5,48" stroke="#2D2440" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M55.5,47 Q59,50 62.5,47" stroke="#2D2440" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  }[a.goz] || '');
   const agiz = {
     gulumse: `<path d="M42,57 Q50,64 58,57" stroke="#8A3B2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
     kahkaha: `<path d="M40,56 Q50,70 60,56Z" fill="#8A3B2E"/><path d="M45,62 Q50,66 55,62 Q50,60 45,62Z" fill="#F08A9B"/>`,

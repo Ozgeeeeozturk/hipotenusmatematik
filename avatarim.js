@@ -18,7 +18,7 @@
     { alan: 'sac', ad: '💇 Saç', secenek: AVATAR.sac, ad2: { kisa: 'Kısa', uzun: 'Uzun', kivircik: 'Kıvırcık', topuz: 'Topuz', atkuyrugu: 'At kuyruğu', diken: 'Dikenli', kel: 'Saçsız' } },
     { alan: 'sacRenk', ad: '🎨 Saç rengi', renk: AVATAR.sacRenk },
     { alan: 'ten', ad: '🙂 Ten rengi', renk: AVATAR.ten },
-    { alan: 'goz', ad: '👀 Gözler', secenek: AVATAR.goz, ad2: { normal: 'Normal', mutlu: 'Mutlu', buyuk: 'Kocaman', kirpma: 'Göz kırpma' } },
+    { alan: 'goz', ad: '👀 Gözler', secenek: AVATAR.goz, ad2: { mutlu: 'Gülen', normal: 'Tatlı', buyuk: 'Parıltılı', kirpma: 'Göz kırpma' } },
     { alan: 'agiz', ad: '😄 Ağız', secenek: AVATAR.agiz, ad2: { gulumse: 'Gülümseme', kahkaha: 'Kahkaha', dil: 'Dil', sasirma: 'Şaşkın' } },
     { alan: 'kiyafet', ad: '👕 Kıyafet', renk: AVATAR.kiyafet },
     { alan: 'aks', ad: '✨ Aksesuar', secenek: AVATAR.aks, ad2: { yok: 'Yok', gozluk: 'Gözlük', sapka: 'Şapka', toka: 'Yıldız toka', kedi: 'Kedi kulağı', kulaklik: 'Kulaklık', tac: 'Taç', kask: 'Astronot kaskı' } },
