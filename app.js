@@ -87,7 +87,73 @@ const toProfile = user => user ? {
   name: (user.user_metadata && user.user_metadata.name) || user.email.split('@')[0],
   role: (user.user_metadata && user.user_metadata.role) || 'ogrenci',
   grade: (user.user_metadata && user.user_metadata.grade) || null,
+  avatar: (user.user_metadata && user.user_metadata.avatar) || null,
 } : null;
+
+// ---- 🎨 Avatar: fotoğraf yerine çocuğun kendi yaptığı çizgi karakter (kişisel veri yok) ----
+const AVATAR = {
+  arka: ['#C9B8F0', '#9EE6C9', '#FFE07A', '#FFC9D6', '#A7D8F5', '#F6F3FA', '#F5C542'],
+  ten: ['#FCE3CF', '#F2C29B', '#E0A97C', '#C68A5E', '#8D5A3B'],
+  sacRenk: ['#2B1B12', '#5A3A22', '#A0612E', '#E8C170', '#D2562B', '#6E58BD'],
+  kiyafet: ['#6E58BD', '#2E9E78', '#E85A71', '#FFC928', '#3D8FD1', '#333344'],
+  sac: ['kisa', 'uzun', 'kivircik', 'topuz', 'atkuyrugu', 'diken', 'kel'],
+  goz: ['normal', 'mutlu', 'buyuk', 'kirpma'],
+  agiz: ['gulumse', 'kahkaha', 'dil', 'sasirma'],
+  aks: ['yok', 'gozluk', 'sapka', 'toka', 'kedi', 'kulaklik', 'tac', 'kask'],
+  // Kazanılınca açılan parçalar: { yildiz: toplam yıldız, seri: en uzun gün serisi }
+  kilit: { 'aks:toka': { yildiz: 10 }, 'aks:kedi': { seri: 3 }, 'aks:kulaklik': { yildiz: 30 }, 'aks:tac': { seri: 7 }, 'aks:kask': { yildiz: 60 }, 'arka:6': { seri: 14 } },
+  varsayilan: { arka: 0, ten: 1, sac: 'kisa', sacRenk: 0, goz: 'normal', agiz: 'gulumse', kiyafet: 0, aks: 'yok' },
+};
+let avatarNo = 0;
+function avatarSvg(a) {
+  a = Object.assign({}, AVATAR.varsayilan, a || {});
+  const id = 'av' + (++avatarNo), ten = AVATAR.ten[a.ten] || AVATAR.ten[1], sr = AVATAR.sacRenk[a.sacRenk] || AVATAR.sacRenk[0];
+  const arka = AVATAR.arka[a.arka] || AVATAR.arka[0], kiy = AVATAR.kiyafet[a.kiyafet] || AVATAR.kiyafet[0];
+  const sacArka = { uzun: `<path d="M24,46 Q22,17 50,17 Q78,17 76,46 L79,84 Q50,90 21,84Z" fill="${sr}"/>`, atkuyrugu: `<path d="M68,30 Q92,44 82,76 Q74,60 70,46Z" fill="${sr}"/>`, topuz: `<circle cx="50" cy="15" r="9" fill="${sr}"/>` }[a.sac] || '';
+  const sacOn = {
+    kisa: `<path d="M27,45 Q25,19 50,18 Q75,19 73,45 Q67,30 50,30 Q33,30 27,45Z" fill="${sr}"/>`,
+    uzun: `<path d="M27,44 Q29,21 50,21 Q71,21 73,44 Q61,31 50,32 Q39,31 27,44Z" fill="${sr}"/>`,
+    kivircik: [[30, 34, 9], [38, 25, 9], [50, 22, 10], [62, 25, 9], [70, 34, 9], [27, 44, 6], [73, 44, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${sr}"/>`).join(''),
+    topuz: `<path d="M27,45 Q25,20 50,20 Q75,20 73,45 Q67,31 50,31 Q33,31 27,45Z" fill="${sr}"/>`,
+    atkuyrugu: `<path d="M27,45 Q25,19 50,18 Q75,19 73,45 Q67,30 50,30 Q33,30 27,45Z" fill="${sr}"/>`,
+    diken: `<path d="M27,43 L29,24 L36,31 L41,16 L47,29 L53,15 L58,29 L64,17 L67,31 L73,24 L73,43 Q50,30 27,43Z" fill="${sr}"/>`,
+    kel: '',
+  }[a.sac] || '';
+  const goz = {
+    normal: `<circle cx="41" cy="47" r="3.2" fill="#2D2440"/><circle cx="59" cy="47" r="3.2" fill="#2D2440"/><circle cx="42" cy="46" r="1" fill="#fff"/><circle cx="60" cy="46" r="1" fill="#fff"/>`,
+    mutlu: `<path d="M37,48 Q41,43 45,48 M55,48 Q59,43 63,48" stroke="#2D2440" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    buyuk: `<circle cx="41" cy="47" r="5.5" fill="#fff"/><circle cx="59" cy="47" r="5.5" fill="#fff"/><circle cx="41.5" cy="47.5" r="3.2" fill="#2D2440"/><circle cx="59.5" cy="47.5" r="3.2" fill="#2D2440"/><circle cx="42.5" cy="46.3" r="1.1" fill="#fff"/><circle cx="60.5" cy="46.3" r="1.1" fill="#fff"/>`,
+    kirpma: `<circle cx="41" cy="47" r="3.2" fill="#2D2440"/><path d="M55,47 Q59,50 63,47" stroke="#2D2440" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  }[a.goz] || '';
+  const agiz = {
+    gulumse: `<path d="M42,57 Q50,64 58,57" stroke="#8A3B2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    kahkaha: `<path d="M40,56 Q50,70 60,56Z" fill="#8A3B2E"/><path d="M45,62 Q50,66 55,62 Q50,60 45,62Z" fill="#F08A9B"/>`,
+    dil: `<path d="M42,57 Q50,63 58,57" stroke="#8A3B2E" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="62" rx="3.4" ry="3" fill="#F08A9B"/>`,
+    sasirma: `<ellipse cx="50" cy="60" rx="3.4" ry="4.2" fill="#8A3B2E"/>`,
+  }[a.agiz] || '';
+  const aks = {
+    gozluk: `<g stroke="#2D2440" stroke-width="2" fill="rgba(255,255,255,.25)"><circle cx="41" cy="47" r="7"/><circle cx="59" cy="47" r="7"/></g><path d="M48,47 L52,47" stroke="#2D2440" stroke-width="2"/>`,
+    sapka: `<path d="M26,37 Q27,15 50,15 Q73,15 74,37Z" fill="${kiy}"/><path d="M48,35 L88,37 Q82,42 48,39Z" fill="${kiy}" opacity=".85"/><circle cx="50" cy="16" r="2.5" fill="#fff"/>`,
+    toka: `<path d="M68,22 l2.4,5 5.4,.6 -4,3.7 1.1,5.3 -4.9,-2.7 -4.9,2.7 1.1,-5.3 -4,-3.7 5.4,-.6z" fill="#FFD453" stroke="#E2A400" stroke-width="1"/>`,
+    kedi: `<path d="M27,32 L30,12 L42,25Z M73,32 L70,12 L58,25Z" fill="${sr}"/><path d="M30,27 L31,17 L37,24Z M70,27 L69,17 L63,24Z" fill="#F7B7C6"/>`,
+    kulaklik: `<path d="M24,48 Q24,13 50,13 Q76,13 76,48" stroke="#2D2440" stroke-width="5" fill="none"/><rect x="19" y="42" width="10" height="15" rx="4" fill="#E85A71"/><rect x="71" y="42" width="10" height="15" rx="4" fill="#E85A71"/>`,
+    tac: `<path d="M32,25 L35,9 L43,19 L50,5 L57,19 L65,9 L68,25Z" fill="#FFD453" stroke="#E2A400" stroke-width="1.5"/><circle cx="50" cy="15" r="2.2" fill="#E85A71"/>`,
+    kask: `<circle cx="50" cy="46" r="31" fill="rgba(190,225,255,.28)" stroke="#E6EEF7" stroke-width="5"/><path d="M33,28 Q40,22 47,22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`,
+  }[a.aks] || '';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">
+    <rect width="100" height="100" fill="${arka}"/>${sacArka}
+    <path d="M12,102 Q14,76 50,73 Q86,76 88,102Z" fill="${kiy}"/><rect x="43" y="62" width="14" height="13" rx="4" fill="${ten}"/>
+    <circle cx="28" cy="49" r="5" fill="${ten}"/><circle cx="72" cy="49" r="5" fill="${ten}"/>
+    <ellipse cx="50" cy="47" rx="22" ry="24" fill="${ten}"/>${sacOn}${goz}${agiz}
+    <circle cx="35" cy="55" r="3.6" fill="#F28B9B" opacity=".35"/><circle cx="65" cy="55" r="3.6" fill="#F28B9B" opacity=".35"/>${aks}</g></svg>`;
+}
+// Kullanıcının avatarı: hesapta yoksa bu cihazda kayıtlı olan
+function avatarOf(u) {
+  if (u && u.avatar) return u.avatar;
+  try { return JSON.parse(localStorage.getItem('hp-avatar') || 'null'); } catch (e) { return null; }
+}
+// Avatar varsa çizgi karakter, yoksa baş harf
+const avatarHtml = (u, cls = 'avatar') => { const a = avatarOf(u); return a ? `<span class="${cls} av-svg">${avatarSvg(a)}</span>` : `<span class="${cls}">${esc(((u && u.name) || '?')[0].toLocaleUpperCase('tr'))}</span>`; };
 
 // Onaylı öğretmen mi? (Sunucu tarafı kurallar da aynı onaya bakar; bu yalnızca ekranı ayarlar)
 const isTeacher = u => !!(u && u.role === 'ogretmen' && u.onay === 'onayli');
@@ -361,10 +427,11 @@ function renderUserArea() {
   box.innerHTML = `
     <div class="user-menu">
       <button class="user-chip" id="userChip" aria-haspopup="true" aria-expanded="false">
-        <span class="avatar">${esc(first[0].toLocaleUpperCase('tr'))}</span><span class="lbl">${esc(first)}</span>
+        ${avatarHtml(u)}<span class="lbl">${esc(first)}</span>
       </button>
       <div class="user-pop" id="userPop" hidden>
         <p>${esc(u.name)}</p><small>${roleTxt}</small>
+        <a class="pop-link" href="avatarim.html">🎨 Avatarım</a>
         ${isTeacher(u)
           ? '<a class="pop-link" href="takip.html">📊 Öğrenci Takibi</a>'
           : u.role === 'ogretmen'
@@ -438,7 +505,7 @@ function renderPersonal() {
   if (!w) return;
   if (!u) { w.hidden = true; return; }
   w.hidden = false;
-  w.innerHTML = `<span class="avatar">${esc(u.name[0].toLocaleUpperCase('tr'))}</span> Hoş geldin, ${esc(u.name.split(' ')[0])}!`;
+  w.innerHTML = `${avatarHtml(u)} Hoş geldin, ${esc(u.name.split(' ')[0])}!`;
   odevBandi(w);
 }
 
@@ -666,9 +733,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         <a class="ck-logo" href="index.html"><span>Hipoten<b>ü</b>s</span></a>
         <button type="button" class="ck-kapat" aria-label="Menüyü kapat">✕</button>
       </div>
-      ${u ? `<div class="ck-kisi"><span class="avatar">${esc((u.name || '?')[0].toLocaleUpperCase('tr'))}</span><span><b>${esc(u.name || '')}</b><small>${u.role === 'ogretmen' ? 'Öğretmen' : u.grade ? `${u.grade}. Sınıf Öğrencisi` : 'Öğrenci'}</small></span></div>`
+      ${u ? `<div class="ck-kisi">${avatarHtml(u)}<span><b>${esc(u.name || '')}</b><small>${u.role === 'ogretmen' ? 'Öğretmen' : u.grade ? `${u.grade}. Sınıf Öğrencisi` : 'Öğrenci'}</small></span></div>`
         : `<a class="ck-giris" href="giris.html">👤 Giriş Yap / Üye Ol</a>`}
       ${son.length ? `<p class="ck-baslik">Son bakılanlar</p>${son.map(x => satir(esc(x.u), esc(x.ic), esc(x.ad), ' ck-son')).join('')}<hr>` : ''}
+      ${satir('avatarim.html', '🎨', 'Avatarım')}
       ${satir('index.html', '🏠', 'Ana Sayfa')}
       <p class="ck-baslik">Sınıflar</p>
       <div class="ck-siniflar">${[5, 6, 7, 8].map(s => `<a href="sinif.html?s=${s}" class="ck-sinif"><b>${s}.</b>Sınıf</a>`).join('')}</div>

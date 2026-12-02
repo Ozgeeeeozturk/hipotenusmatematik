@@ -2054,3 +2054,27 @@ button.bd-top{cursor:pointer}
   .oy-kart{min-height:80px;padding:10px}
   .oy-ik{width:50px;height:50px;font-size:1.7rem}
 }
+
+/* ---- Avatarım ---- */
+.av-duzen{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+.av-onizleme{position:sticky;top:calc(var(--header-h) + 10px);display:grid;gap:10px;justify-items:center;background:var(--white);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.av-buyuk{width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 6px var(--yellow),0 10px 24px rgba(45,36,64,.2)}
+.av-buyuk svg{width:100%;height:100%;display:block}
+.av-ilerleme{font-weight:700;color:var(--muted);text-align:center}
+.av-dugmeler{display:flex;gap:8px}
+.av-not{font-size:.8rem;color:var(--muted);font-weight:700;text-align:center}
+.av-bolumler{display:grid;gap:14px}
+.av-bolum{background:var(--white);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
+.av-bolum h2{font:800 1.1rem 'Baloo 2',cursive;color:var(--lilac-dark);margin-bottom:8px}
+.av-secenekler{display:flex;flex-wrap:wrap;gap:8px}
+.av-sec{position:relative;display:grid;justify-items:center;gap:3px;border:3px solid transparent;background:#F6F3FA;border-radius:16px;padding:6px;cursor:pointer;font:700 .72rem 'Nunito',sans-serif;color:var(--ink);min-width:62px}
+.av-sec.on{border-color:var(--yellow-dark);background:#FFF6D6}
+.av-sec:hover:not(.on){border-color:var(--lilac)}
+.av-mini{width:52px;height:52px;display:block}
+.av-mini svg{width:100%;height:100%;display:block}
+.av-renk{width:40px;height:40px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.av-sec.kilitli{opacity:.75}
+.av-sec.kilitli .av-mini,.av-sec.kilitli .av-renk{filter:grayscale(1) opacity(.45)}
+.av-kilit{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1px;font-size:1.2rem}
+.av-kilit i{font-style:normal;font-size:.6rem;font-weight:800;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 4px;line-height:1.15;text-align:center}
+@media (max-width:760px){.av-duzen{grid-template-columns:1fr}.av-onizleme{position:static}.av-buyuk{width:150px;height:150px}}
