@@ -72,7 +72,7 @@ const Ses = (() => {
         nota({ hz: frekans(n), bas: t + 0.55 + i * 0.07, sure: 0.25, ses: 0.035 }));
       return 1.8;
     },
-    // ---- Futbol efektleri (Gol Şovu) ----
+    // ---- Futbol efektleri (Gol Maçı) ----
     duduk(t) {                                                               // hakem düdüğü: iki kısa titreşimli ıslık
       [0, 0.22].forEach(d => {
         const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();

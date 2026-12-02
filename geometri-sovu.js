@@ -1,4 +1,4 @@
-/* Geometri Şovu (5. sınıf · Geometrik Şekiller): temel geometrik çizimler, doğruların durumu, açı ve açı ölçme.
+/* Geometri Yarışması (5. sınıf · Geometrik Şekiller): temel geometrik çizimler, doğruların durumu, açı ve açı ölçme.
    Sorular her yarışmada rastgele üretilir; şekiller SVG ile çizilir. */
 (function () {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -206,7 +206,7 @@
   bilgiSovu({
     key: 'geometri-5',
     ikon: '📐',
-    baslik: 'Geometri Şovu',
+    baslik: 'Geometri Yarışması',
     aciklama: 'Nokta, doğru, ışın, doğru parçası, paralel ve dik doğrular, açılar ve açıölçer. Bakalım geometri yarışmasının şampiyonu olabilecek misin?',
     unvan: 'Geometri şampiyonu!',
     ada: { href: 'oyun-adasi.html?ada=geometri', ad: '🏝️ Geometri Adası' },

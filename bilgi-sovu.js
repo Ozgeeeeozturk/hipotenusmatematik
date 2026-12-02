@@ -1,4 +1,4 @@
-/* Bilgi Şovu: yarışma tarzı test motoru (Hipotenüs).
+/* Bilgi Yarışması: yarışma tarzı test motoru (Hipotenüs).
    3 tur × 4 soru. Her turun süresi ve puan çarpanı farklı; hızlı cevap ve üst üste doğru (seri) ek puan getirir.
    Jokerler (her biri bir kez): ✂️ Yarı Yarıya, ⏱️ Ek Süre, ✖️2 Çift Puan. Tur aralarında 🎁 sürpriz kutu.
    cfg: { key, baslik, aciklama, ikon, ada (geri dönüş bağlantısı), tur(i) → ADET soru,
@@ -203,7 +203,7 @@ function bilgiSovu(cfg) {
     const yildiz = oran >= 0.85 ? 3 : oran >= 0.55 ? 2 : st.dogru ? 1 : 0;
     const eski = rekorOku(), rekor = st.puan > eski;
     if (rekor) rekorYaz(st.puan);
-    const unvan = yildiz === 3 ? (cfg.unvan || 'Şovun yıldızı sensin!') : yildiz === 2 ? 'Harika yarıştın!' : 'İyi deneme, bir tur daha?';
+    const unvan = yildiz === 3 ? (cfg.unvan || 'Yarışmanın yıldızı sensin!') : yildiz === 2 ? 'Harika yarıştın!' : 'İyi deneme, bir tur daha?';
     stage.innerHTML = `
       <div class="g-result">
         <div class="g-stars" aria-label="${yildiz} yıldız">${[1, 2, 3].map(k => `<span class="${k <= yildiz ? 'on' : ''}">★</span>`).join('')}</div>

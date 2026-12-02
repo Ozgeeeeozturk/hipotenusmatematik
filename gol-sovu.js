@@ -1,4 +1,4 @@
-/* Gol Şovu: 1. ve 2. sınıf düzeyinde çarpım tablosu (1'ler ve 2'ler) futbol yarışması.
+/* Gol Maçı: 1. ve 2. sınıf düzeyinde çarpım tablosu (1'ler ve 2'ler) futbol yarışması.
    Çocuk kendi futbolcusunu yapar (ad, numara, forma rengi); doğru cevap = gol, yanlış = kaleci kurtarır, rakip gol atar.
    2 devre × 5 soru. Süre yok. 🔊 soruyu sesli okur, 💡 topları gruplar halinde gösterir. */
 initPage();

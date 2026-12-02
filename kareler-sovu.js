@@ -1,4 +1,4 @@
-/* Kareler Şovu: 1'den 25'e kadar sayıların kareleri (tam kare sayılar) ve karekökleri. Bilgi Şovu motoruyla.
+/* Kareler Yarışması: 1'den 25'e kadar sayıların kareleri (tam kare sayılar) ve karekökleri. yarışma motoruyla (bilgi-sovu.js).
    Sorular her yarışmada rastgele; en sık hata olan "13² = 26" (sayıyı 2 ile çarpmak) şıklarda bilerek yer alır. */
 (function () {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -95,7 +95,7 @@
   bilgiSovu({
     key: 'kareler-1-25',
     ikon: '🟩',
-    baslik: 'Kareler Şovu',
+    baslik: 'Kareler Yarışması',
     aciklama: '1<sup>2</sup>’den 25<sup>2</sup>’ye kadar tam kare sayıları ve kareköklerini ne kadar hızlı hatırlıyorsun? Kareler şampiyonu ol!',
     unvan: 'Kareler şampiyonu!',
     ada: { href: 'oyun-adasi.html?ada=sayilar', ad: '🏝️ Sayılar Adası' },
