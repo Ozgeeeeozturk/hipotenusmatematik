@@ -2078,3 +2078,20 @@ button.bd-top{cursor:pointer}
 .av-kilit{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1px;font-size:1.2rem}
 .av-kilit i{font-style:normal;font-size:.6rem;font-weight:800;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 4px;line-height:1.15;text-align:center}
 @media (max-width:760px){.av-duzen{grid-template-columns:1fr}.av-onizleme{position:static}.av-buyuk{width:150px;height:150px}}
+
+/* Oyunlar: sınıf düğmeleri site renkleriyle (5 nane, 6 lila, 7 sarı, 8 nane→lila) */
+.oy-sinif[data-grade="5"]{background:var(--mint-light)}
+.oy-sinif[data-grade="5"] b{color:var(--mint-dark)}
+.oy-sinif[data-grade="6"]{background:var(--lilac-light)}
+.oy-sinif[data-grade="6"] b{color:var(--lilac-dark)}
+.oy-sinif[data-grade="7"]{background:var(--yellow-light)}
+.oy-sinif[data-grade="7"] b{color:#B8920F}
+.oy-sinif[data-grade="8"]{background:linear-gradient(135deg,var(--mint-light),var(--lilac-light))}
+.oy-sinif[data-grade="8"] b{color:#4F7FA0}
+.oy-sinif[data-grade="5"][aria-pressed="true"]{background:var(--mint);box-shadow:0 4px 0 var(--mint-dark)}
+.oy-sinif[data-grade="6"][aria-pressed="true"]{background:var(--lilac);box-shadow:0 4px 0 var(--lilac-dark)}
+.oy-sinif[data-grade="7"][aria-pressed="true"]{background:var(--yellow);box-shadow:0 4px 0 var(--yellow-dark)}
+.oy-sinif[data-grade="8"][aria-pressed="true"]{background:linear-gradient(135deg,var(--mint),var(--lilac));box-shadow:0 4px 0 #6C7FB0}
+.oy-sinif[aria-pressed="true"] b{color:var(--ink)}
+.oy-tumu[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:0 4px 0 #000}
+.oy-tumu[aria-pressed="true"] b{color:var(--yellow)}
