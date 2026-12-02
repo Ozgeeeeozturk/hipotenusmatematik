@@ -747,3 +747,24 @@ body.cekmece-acik{overflow:hidden}
 /* Avatar (çizgi karakter) */
 .avatar.av-svg{padding:0;overflow:hidden;background:none!important}
 .avatar.av-svg svg{width:100%;height:100%;display:block}
+
+/* ---------- ANA SAYFA KARŞILAMA (sade) ---------- */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.selam{padding-block:26px 22px;display:grid;gap:16px;max-width:760px}
+.selam-kart{display:flex;align-items:center;gap:16px}
+.selam-av{width:76px;height:76px;flex-shrink:0;border-radius:22px;overflow:hidden;display:block}
+.selam-av svg{width:100%;height:100%;display:block}
+.selam-av.kisi{border-radius:50%;box-shadow:0 0 0 4px var(--yellow)}
+.selam-av a{display:block;width:100%;height:100%}
+.selam-baslik{font:800 2rem/1.1 'Baloo 2',cursive;color:var(--ink)}
+.selam-alt{color:var(--muted);font-weight:700;font-size:1.05rem;margin-top:4px}
+.selam-kisayol{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.selam-kisayol a{display:grid;justify-items:center;gap:4px;padding:16px 8px;border-radius:20px;background:var(--white);box-shadow:0 5px 0 var(--lilac-light),var(--shadow);
+  color:var(--ink);text-decoration:none;font-weight:800;text-align:center;transition:transform .15s}
+.selam-kisayol a span{font-size:2rem;line-height:1}
+.selam-kisayol a:hover{transform:translateY(-3px)}
+.selam-kisayol a:nth-child(1){background:#FFF4C7;box-shadow:0 5px 0 #F2D77A,var(--shadow)}
+.selam-kisayol a:nth-child(2){background:#DDF6EC;box-shadow:0 5px 0 #A8E3CB,var(--shadow)}
+.selam-kisayol a:nth-child(3){background:#EFE6FB;box-shadow:0 5px 0 #D3C1EF,var(--shadow)}
+.selam .install-btn{justify-self:start}
+@media (max-width:560px){.selam{padding-block:18px 16px}.selam-av{width:60px;height:60px}.selam-baslik{font-size:1.55rem}.selam-alt{font-size:.95rem}.selam-kisayol{gap:8px}.selam-kisayol a{padding:12px 4px;font-size:.85rem}.selam-kisayol a span{font-size:1.7rem}}

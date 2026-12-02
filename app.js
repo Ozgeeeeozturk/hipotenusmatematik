@@ -502,11 +502,32 @@ function renderPersonal() {
   const w = document.getElementById('welcome');
   const u = Auth.current();
   document.querySelectorAll('.grade-card').forEach(c => c.classList.toggle('mine', !!u && String(u.grade) === c.dataset.grade));
+  selamCiz(u);
   if (!w) return;
-  if (!u) { w.hidden = true; return; }
-  w.hidden = false;
-  w.innerHTML = `${avatarHtml(u)} Hoş geldin, ${esc(u.name.split(' ')[0])}!`;
-  odevBandi(w);
+  w.hidden = true; // eski "Hoş geldin" rozeti yerine karşılama kartı (selamCiz) kullanılıyor
+  if (u) odevBandi(w);
+}
+
+// Ana sayfa karşılaması: avatar + "Merhaba, Ela!" + kişiye göre üçüncü kısayol
+function selamCiz(u) {
+  const av = document.getElementById('selamAv'), bas = document.getElementById('selamBaslik'), alt = document.getElementById('selamAlt'), uc = document.getElementById('selamUcuncu');
+  if (!av || !bas) return;
+  if (!av.dataset.logo) av.dataset.logo = av.innerHTML;
+  if (!u) {
+    av.innerHTML = av.dataset.logo; av.classList.remove('kisi');
+    bas.textContent = 'Merhaba! 👋'; alt.textContent = 'Bugün matematiği oynayarak öğrenelim.';
+    uc.href = 'giris.html'; uc.innerHTML = '<span aria-hidden="true">👤</span>Giriş Yap';
+    return;
+  }
+  av.innerHTML = `<a href="avatarim.html" aria-label="Avatarını düzenle">${avatarSvg(avatarOf(u) || AVATAR.varsayilan)}</a>`; av.classList.add('kisi');
+  bas.textContent = `Merhaba, ${u.name.split(' ')[0]}! 👋`;
+  let seri = 0, bugun = false;
+  try { const h = Seri.hesap(); seri = h.seri; bugun = h.bugunTamam; } catch (e) {}
+  alt.textContent = u.role === 'ogretmen' ? 'Bugün sınıfın için ne hazırlayalım?'
+    : seri && bugun ? `🔥 ${seri} günlük serin var. Harika gidiyorsun!`
+      : seri ? `🔥 ${seri} günlük serini korumak için bugün bir oyun bitir!` : 'Bugün ne öğrenmek istersin?';
+  if (u.role === 'ogretmen') { uc.href = 'kazanimlar.html'; uc.innerHTML = '<span aria-hidden="true">📋</span>Öğretmen Masası'; }
+  else { uc.href = 'odevlerim.html'; uc.innerHTML = '<span aria-hidden="true">📚</span>Ödevlerim'; }
 }
 
 // Ana sayfada öğrenciye "Bugünkü görevim": bekleyen ödev sayısı ve en yakın son tarih
