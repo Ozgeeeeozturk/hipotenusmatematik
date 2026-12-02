@@ -768,23 +768,3 @@ body.cekmece-acik{overflow:hidden}
 .selam-kisayol a:nth-child(3){background:#EFE6FB;box-shadow:0 5px 0 #D3C1EF,var(--shadow)}
 .selam .install-btn{justify-self:start}
 @media (max-width:560px){.selam{padding-block:18px 16px}.selam-av{width:60px;height:60px}.selam-baslik{font-size:1.55rem}.selam-alt{font-size:.95rem}.selam-kisayol{gap:8px}.selam-kisayol a{padding:12px 4px;font-size:.85rem}.selam-kisayol a span{font-size:1.7rem}}
-
-/* Ana sayfa: Sınıf İçi Materyaller (sade, iki grup) */
-.mt-yeni{display:flex;align-items:center;gap:14px;background:var(--white);border:2px solid var(--yellow);border-radius:18px;padding:10px 14px;margin-bottom:16px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s}
-.mt-yeni:hover{transform:translateY(-2px)}
-.mt-yeni img{width:56px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #eee;flex:none;background:#fff}
-.mt-yeni em{font-style:normal;font-size:.7rem;font-weight:800;letter-spacing:.06em;color:var(--yellow-dark)}
-.mt-gruplar{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.mt-grup{background:var(--white);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
-.mt-baslik{font-family:'Baloo 2',cursive;font-size:1.1rem;display:flex;align-items:center;gap:8px;margin:0 2px 4px}
-.mt-baslik small{font-family:inherit;font-size:.72rem;font-weight:700;color:var(--muted);background:#F4F1F8;border-radius:99px;padding:2px 8px;margin-left:auto}
-.mt-satir{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;color:var(--ink);text-decoration:none;transition:background .15s}
-.mt-satir:hover{background:#F8F5FC}
-.mt-ik{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;flex:none}
-.mt-satir.y .mt-ik{background:var(--yellow-light)}.mt-satir.m .mt-ik{background:var(--mint-light)}.mt-satir.l .mt-ik{background:var(--lilac-light)}
-.mt-yazi{display:flex;flex-direction:column;min-width:0;flex:1}
-.mt-yazi b{font-size:1rem}
-.mt-yazi small{color:var(--muted);font-size:.85rem}
-.mt-sayi{min-width:28px;height:28px;border-radius:99px;background:var(--lilac-light);color:var(--lilac-dark);font-weight:800;display:grid;place-items:center;font-size:.9rem;padding:0 8px}
-.mt-ok{color:var(--muted);font-size:1.5rem;line-height:1}
-@media (max-width:720px){.mt-gruplar{grid-template-columns:1fr}}
