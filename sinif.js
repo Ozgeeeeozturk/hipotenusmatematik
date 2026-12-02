@@ -87,7 +87,7 @@
         </div>
       </div>
       <div class="wrap sp-main">
-        ${weekBox()}
+        
         <div class="sp-filter" role="group" aria-label="Tema seç">
           <button class="chip" data-t="" aria-pressed="${!tema}">Tümü</button>
           ${units.map(u => { const n = countFor(u); return `<button class="chip${n ? '' : ' dim'}" data-t="${esc(u)}" aria-pressed="${tema === u}">${esc(u)}${n ? ` <i>${n}</i>` : ''}</button>`; }).join('')}
