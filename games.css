@@ -2137,3 +2137,11 @@ button.bd-top{cursor:pointer}
 .bl-not{color:var(--muted);font-size:.9rem}
 .bl-giris .btns,.bl-bitti .btns{justify-content:center}
 @media (max-width:560px){.bl-secenek{grid-template-columns:repeat(2,1fr)}.bl-denklem{font-size:1rem}.bl-buyuk{font-size:1.2rem}}
+
+/* Oyunlar sayfası kartları: ana sayfadaki lila kutu rengi */
+.oy-kart{background:linear-gradient(150deg,var(--lilac-light) 0%,var(--lilac) 100%);border:0;border-bottom:4px solid var(--lilac-dark);box-shadow:0 8px 22px rgba(45,36,64,.12)}
+.oy-kart:hover{border-color:var(--lilac-dark)}
+.oy-kart .oy-ik,.oy-kart.y .oy-ik,.oy-kart.m .oy-ik,.oy-kart.l .oy-ik{background:#fff;box-shadow:0 4px 12px rgba(45,36,64,.12)}
+.oy-kart .oy-ic small{color:#4E3F66}
+.oy-kart .oy-rz{background:rgba(255,255,255,.75)}
+.oy-kart .oy-rz.yeni{background:#E85A71;color:#fff}
