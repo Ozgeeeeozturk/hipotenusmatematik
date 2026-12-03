@@ -153,6 +153,10 @@ initPage();
           <div class="oa-bilgi"><a href="${o.href}"><b>${o.title}</b></a><small>${o.grades.join(', ')}. sınıf${o.etkinlik ? ' · etkinlik' : ''}</small>${o.etkinlik ? '' : yildizlar(y)}${i === ilkEksik ? `<a class="btn btn-yellow oa-basla" href="${o.href}">▶ Başla</a>` : ''}</div>
         </li>`;
       }).join('')}</ol>` : `<p class="oa-bos">Bu adada ${sinif}. sınıfa uygun oyun henüz yok. <button class="kz-mini" id="oaTum">Tüm sınıfları göster</button></p>`}`;
+    // Oyundan "geri" basılınca bu adanın paneline dönülsün (uygulamada önceki sayfa bilgisi gelmeyebilir)
+    $('oaPanel').querySelectorAll('.oa-patika a[href]').forEach(a => a.addEventListener('click', () => {
+      try { sessionStorage.setItem('hp-geri', JSON.stringify({ sayfa: a.getAttribute('href').split('?')[0], url: 'oyun-adasi.html?ada=' + A.id })); } catch (e) {}
+    }));
     $('oaPanel').querySelector('.oa-kapat').addEventListener('click', () => { acik = null; $('oaPanel').hidden = true; adalarCiz(); });
     const t = $('oaPanel').querySelector('#oaTum'); if (t) t.addEventListener('click', () => { sinif = 0; try { localStorage.setItem('hp-ada-sinif', 0); } catch (e) {} sinifCiz(); panel(A, false); });
     if (kaydir) $('oaPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });

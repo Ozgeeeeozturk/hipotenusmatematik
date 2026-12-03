@@ -714,6 +714,37 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
+// Bu sayfa Oyun Adası'ndan açıldıysa dönülecek ada adresi (yoksa null)
+window.hpGeriAda = function () {
+  try {
+    const g = JSON.parse(sessionStorage.getItem('hp-geri') || 'null');
+    const sayfa = location.pathname.split('/').pop() || 'index.html';
+    return g && g.sayfa === sayfa ? g.url : null;
+  } catch (e) { return null; }
+};
+
+// Oyundan başka bir sayfaya geçilince ada bilgisi unutulur (oyun sonra başka yerden açılırsa adaya gitmesin)
+(function () {
+  try {
+    const g = JSON.parse(sessionStorage.getItem('hp-geri') || 'null');
+    const sayfa = location.pathname.split('/').pop() || 'index.html';
+    if (g && sayfa !== g.sayfa && sayfa !== 'oyun-adasi.html') sessionStorage.removeItem('hp-geri');
+  } catch (e) {}
+})();
+
+// Oyun Adası'ndan açılan oyunun sonuç ekranındaki "Diğer Oyunlar" düğmesi adaya döndürür
+(function adayaDonDugmesi() {
+  const ada = window.hpGeriAda();
+  if (!ada) return;
+  const degistir = () => document.querySelectorAll('a[href="oyunlar.html"]').forEach(a => {
+    if (!/Diğer Oyunlar/.test(a.textContent)) return;
+    a.setAttribute('href', ada);
+    a.textContent = '🏝️ Oyun Adasına Dön';
+  });
+  degistir();
+  new MutationObserver(degistir).observe(document.body, { childList: true, subtree: true });
+})();
+
 // ---- Geri butonu: ana sayfa dışındaki tüm sayfaların üst çubuğunda ----
 // Site içinden gelindiyse önceki sayfaya döner; doğrudan açıldıysa (bağlantı, yer imi, uygulama) mantıklı bir üst sayfaya gider.
 (function geriButonu() {
@@ -729,6 +760,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   b.title = 'Geri';
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   b.addEventListener('click', () => {
+    // Oyun Adası'ndan açılan oyunlar adaya döner
+    const ada = window.hpGeriAda && window.hpGeriAda();
+    if (ada) { location.href = ada; return; }
     let siteIci = false;
     try { siteIci = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
     if (siteIci && history.length > 1) history.back();
