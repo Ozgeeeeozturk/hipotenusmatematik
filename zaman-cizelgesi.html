@@ -29,10 +29,10 @@
   .zc-kaydir.surukle{cursor:grabbing;user-select:none}
   .zc-alan{position:relative}
   .zc-cag{position:absolute;top:0;bottom:0;border-left:3px dashed rgba(123,79,168,.28)}
-  .zc-cag:nth-child(4n+1){background:linear-gradient(180deg,#EADCF8,#F4ECFC)}
-  .zc-cag:nth-child(4n+2){background:linear-gradient(180deg,#D3F3E4,#E9FAF2)}
-  .zc-cag:nth-child(4n+3){background:linear-gradient(180deg,#FFEFB5,#FFF7D9)}
-  .zc-cag:nth-child(4n){background:linear-gradient(180deg,#FFDCCB,#FFEDE4)}
+  .zc-cag:nth-child(4n+1){background:transparent}
+  .zc-cag:nth-child(4n+2){background:transparent}
+  .zc-cag:nth-child(4n+3){background:transparent}
+  .zc-cag:nth-child(4n){background:transparent}
   .zc-cag b{position:absolute;bottom:38px;left:12px;font:800 1.25rem 'Baloo 2',cursive;color:rgba(91,63,142,.55);white-space:nowrap;letter-spacing:.5px;text-shadow:0 2px 0 rgba(255,255,255,.7)}
   .zc-eksen{position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(90deg,var(--lilac-dark),#5B3F8E 50%,var(--mint-dark));z-index:1}
   .zc-eksen span{position:absolute;top:6px;transform:translateX(-50%);font:800 .74rem 'Nunito';color:#fff;white-space:nowrap}
@@ -47,6 +47,8 @@
   /* İsmin altında açılan kısa bilgi kartı */
   .zc-kart{position:absolute;z-index:5;width:290px;background:var(--white);border-radius:18px;padding:12px 14px 12px;box-shadow:0 14px 34px rgba(45,36,64,.22);border-top:5px solid var(--c);display:grid;gap:7px;animation:zcAc .16s ease-out}
   .zc-kart::before{content:'';position:absolute;top:-12px;left:var(--ok,30px);border:7px solid transparent;border-bottom-color:var(--c)}
+  .zc-kart.ustte{border-top:0;border-bottom:5px solid var(--c)}
+  .zc-kart.ustte::before{top:auto;bottom:-14px;border-bottom-color:transparent;border-top-color:var(--c)}
   .zc-kart.yukari{border-top:0;border-bottom:5px solid var(--c)}
   .zc-kart.yukari::before{top:auto;bottom:-12px;border-bottom-color:transparent;border-top-color:var(--c)}
   @keyframes zcAc{from{transform:translateY(-4px)}to{transform:none}}
@@ -169,7 +171,7 @@
     let r = satirSon.findIndex(s => s + 10 < k.x1); if (r < 0) { r = satirSon.length; satirSon.push(0); }
     satirSon[r] = k.x1 + k.w; k.satir = r;
   });
-  const SATIRLAR = satirSon.length, YUKS = UST + SATIRLAR * SATIR + 70 + 150; // alt boşluk: bilgi kartı sığsın
+  const SATIRLAR = satirSon.length, YUKS = UST + SATIRLAR * SATIR + 74; // bilgi kartı alta sığmazsa kişinin üstünde açılır
   const CAGLAR = [[-650, 'İlk Çağ'], [476, 'Orta Çağ'], [1453, 'Yeni Çağ'], [1789, 'Yakın Çağ'], [1945, 'Günümüz']];
   const TIK = [-600, -400, -200, 1, 200, 400, 600, 800, 1000, 1100, 1200, 1300, 1400, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900, 1950, 2000];
   const alan = document.getElementById('alan'), kaydir = document.getElementById('kaydir');
@@ -227,7 +229,9 @@
     const sol = Math.min(Math.max(10, k.x1), GENIS - W - 10);
     kart.style.left = sol + 'px';
     kart.style.setProperty('--ok', Math.min(Math.max(16, k.x1 + 18 - sol), W - 30) + 'px');
-    kart.style.top = (top + 46) + 'px';
+    const H = kart.offsetHeight, ustte = top + 46 + H > YUKS - 34 && top - H - 10 >= 0;
+    kart.classList.toggle('ustte', ustte);
+    kart.style.top = (ustte ? top - H - 10 : top + 46) + 'px';
     kart.querySelector('.kapat').onclick = kartKapat;
     kart.querySelector('.devam').onclick = () => ac(id);
     // görünür alana kaydır
