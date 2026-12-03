@@ -70,6 +70,21 @@ function trError(err) {
 const SITE_URL = /^https?:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.hostname)
   ? location.origin : (CFG.siteUrl || location.origin);
 const IS_APP = !/^https?:$/.test(location.protocol) || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+// Uygulama bu cihazda ilk kez açıldıysa isimsiz tek bir kayıt (rastgele kimlik + platform): öğretmene günlük "yeni cihaz" özeti için.
+// Ad, e-posta ya da cihaz kimliği gönderilmez; site (tarayıcı) ziyaretleri sayılmaz.
+(function ilkAcilis() {
+  const C = window.Capacitor;
+  if (!sb || !C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  try {
+    if (localStorage.getItem('hp-ilk-acilis')) return;
+    const platform = C.getPlatform && C.getPlatform();
+    if (platform !== 'ios' && platform !== 'android') return;
+    const id = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+    sb.from('cihazlar').insert({ id, platform, surum: '1.2' }).then(({ error }) => {
+      if (!error || error.code === '23505') { try { localStorage.setItem('hp-ilk-acilis', id); } catch (e) {} }
+    });
+  } catch (e) {}
+})();
 // Uygulamada yazdırma/indirme desteklenmez: bu düğmeler gizlenir, PDF'ler sitenin canlı adresinden Safari'de açılır (oradan yazdırılıp paylaşılabilir)
 if (IS_APP) {
   document.documentElement.classList.add('is-app');
