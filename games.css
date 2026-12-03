@@ -2100,16 +2100,17 @@ button.bd-top{cursor:pointer}
 /* Balonlama Yöntemi */
 .bl-ust{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:800;color:var(--muted);font-size:.9rem}
 .bl-ilk{background:#fff;border:2px solid var(--lilac-light);border-radius:16px;padding:10px 14px;margin-bottom:14px;text-align:center}
-.bl-ilk small,.bl-simdi small,.bl-yol small,.bl-kontrol small{display:block;font-weight:800;color:var(--lilac-dark);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;text-align:left}
+.bl-ilk small,.bl-ornek small,.bl-simdi small,.bl-yol small,.bl-kontrol small{display:block;font-weight:800;color:var(--lilac-dark);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;text-align:left}
 .bl-ilk p{color:var(--muted);font-size:.9rem;margin-top:6px}
-.bl-denklem{font:700 1.15rem/1.2 'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;overflow-x:auto;padding:4px 0}
+.bl-denklem{font:700 1.15rem/1.2 'Nunito',sans-serif;display:block;text-align:center;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:6px 2px 4px;word-spacing:2px}
 .bl-buyuk{font-size:1.45rem}
-.bl-ifade{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.bl-kesir{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;margin:0 2px}
-.bl-pay{padding:0 6px 2px;border-bottom:2px solid var(--ink)}
-.bl-payda{padding:2px 4px 0;font-size:.92em}
+.bl-ifade{white-space:nowrap}
+/* Kesir çizgisi her zaman = ve − işaretinin hizasında: kesrin taban çizgisi paydaki sayının taban çizgisidir, kesir bu kadar yukarı kaldırılır */
+.bl-kesir{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:var(--bl-kaldir,.6em);margin:0 3px;word-spacing:normal}
+.bl-pay{padding:0 6px 2px;border-bottom:2px solid var(--ink);line-height:1.2}
+.bl-payda{padding:3px 4px 0;line-height:1.2;white-space:nowrap}
 .bl-ic i,.bl-denklem i,.bl-soru i,.bl-yol i{font-family:'Baloo 2',cursive;font-style:italic}
-.bl-balon{position:relative;display:inline-flex;align-items:center;justify-content:center;background:rgba(200,162,232,.22);border:2.5px dashed var(--lilac-dark);border-radius:999px;padding:4px 12px;margin:2px 0 10px;transition:transform .35s,opacity .35s}
+.bl-balon{position:relative;display:inline-block;text-align:center;background:rgba(200,162,232,.22);border:2.5px dashed var(--lilac-dark);border-radius:999px;padding:4px 12px;margin:2px 0 10px;transition:transform .35s,opacity .35s}
 .bl-ip{position:absolute;left:50%;bottom:-11px;width:2px;height:10px;background:var(--lilac-dark);border-radius:2px}
 .bl-ip::before{content:'';position:absolute;left:-3px;top:-3px;border:4px solid transparent;border-top-color:var(--lilac-dark)}
 .bl-kapali{min-width:48px;font-size:1.3rem;background:var(--lilac-light);border-style:solid}

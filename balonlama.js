@@ -1,107 +1,113 @@
 /* Balonlama Yöntemi: iç içe kesirli denklemleri adım adım çözme.
-   Her adımda bilinmeyen içeren kısım bir "balon" ile kapatılır ve tek bir sayı gibi düşünülür:
-   4 + 12/🎈 = 6  →  12/🎈 = 2  →  🎈 = 6. Sonra balon patlar, içindeki ifade yeni denklem olur.
+   Örnek:  15 − 42/(1 + 5/x) = 8
+     1) Kesrin tamamı balona alınır:   15 − 🎈 = 8      → 🎈 = 7
+     2) Payda balona alınır:           42 ÷ 🎈 = 7      → 🎈 = 6
+     3) Balon patlar, içi denklem olur: 1 + 5/x = 6 → 5/x balona alınır: 1 + 🎈 = 6 → 🎈 = 5
+     4) 5 ÷ x = 5 → x = 1
    Sorular içten dışa üretilir, böylece her adımın cevabı tam sayı çıkar. */
 (function () {
   initPage();
   const stage = document.getElementById('stage');
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const SORU_SAYISI = 4;
+  const sec1 = arr => arr[R(0, arr.length - 1)];
+  const KATMANLAR = [2, 2, 2, 3];
+  const X = '<i>x</i>';
 
   // ---- Soru üretimi ----
-  // seviye: { a, op: '+'|'−', b }  →  a op b / (iç) ;  en içte: k·x ± c
+  // Her seviye:  a op b/(iç)   (a === null ise yalnızca b/(iç))
+  // m = b/(iç) kesrinin değeri, d = iç ifadenin değeri, v = seviyenin toplam değeri
+  // En içteki payda doğrudan x'tir.
   function soruUret(katman) {
-    for (let deneme = 0; deneme < 200; deneme++) {
-      const k = Math.random() < 0.75 ? 1 : 2;
-      const x = R(1, 9), c = R(1, 6), arti = Math.random() < 0.7 || k * x - c < 2;
-      const ic = { k, c, arti, x, deger: arti ? k * x + c : k * x - c };
-      if (ic.deger < 2) continue;
-      let d = ic.deger, ok = true;
+    for (let deneme = 0; deneme < 300; deneme++) {
+      const x = R(1, 9);
+      let d = x, ok = true;
       const sev = [];
       for (let i = 0; i < katman; i++) {
-        const secenek = [1, 2, 3, 4, 5].filter(m => d * m <= 60);
-        if (!secenek.length) { ok = false; break; }
-        const m = secenek[R(0, secenek.length - 1)];
-        const eksi = Math.random() < 0.25;
-        const a = eksi ? R(m + 1, m + 8) : R(1, 9);
-        const v = eksi ? a - m : a + m;
-        sev.unshift({ a, op: eksi ? '−' : '+', b: d * m, m, d, v });
+        const enIc = i === 0, enDis = i === katman - 1;
+        const sinir = enIc ? 48 : 72;
+        const ms = [2, 3, 4, 5, 6, 7, 8, 9].filter(m => d * m <= sinir);
+        if (!ms.length) { ok = false; break; }
+        const m = sec1(ms), b = d * m;
+        let a, op, v;
+        if (enDis && katman > 1 && Math.random() < 0.35) { a = null; op = ''; v = m; }
+        else if (enIc) { a = Math.random() < 0.65 ? 1 : R(2, 5); op = '+'; v = a + m; }
+        else if (Math.random() < 0.5) { a = m + R(1, 12); op = '−'; v = a - m; }
+        else { a = R(1, 9); op = '+'; v = a + m; }
+        if (!enDis && v < 2) { ok = false; break; }
+        sev.unshift({ a, op, b, m, d, v });
         d = v;
       }
-      if (ok) return { sev, ic, hedef: d };
+      if (ok) return { sev, x, hedef: d };
     }
-    // Güvenli yedek
-    return { sev: [{ a: 2, op: '+', b: 12, m: 2, d: 6, v: 4 }, { a: 1, op: '+', b: 10, m: 2, d: 5, v: 3 }].slice(0, katman), ic: { k: 1, c: 1, arti: true, x: 4, deger: 5 }, hedef: 4 };
+    return ORNEK;
   }
+  // Öğretmenin örneği: 15 − 42/(1 + 5/x) = 8
+  const ORNEK = { sev: [{ a: 15, op: '−', b: 42, m: 7, d: 6, v: 8 }, { a: 1, op: '+', b: 5, m: 5, d: 1, v: 6 }], x: 1, hedef: 8 };
 
   // ---- Görselleştirme ----
-  const icYaz = ic => `${ic.k > 1 ? ic.k : ''}<i>x</i> ${ic.arti ? '+' : '−'} ${ic.c}`;
   const kesir = (pay, payda) => `<span class="bl-kesir"><span class="bl-pay">${pay}</span><span class="bl-payda">${payda}</span></span>`;
+  const balon = (ic, kapali) => `<span class="bl-balon${kapali ? ' bl-kapali' : ''}">${ic}<span class="bl-ip" aria-hidden="true"></span></span>`;
+  const bas = s => s.a === null ? '' : `${s.a} ${s.op} `;
   // i. seviyeden başlayan ifade
   function ifade(S, i) {
-    if (i >= S.sev.length) return `<span class="bl-ic">${icYaz(S.ic)}</span>`;
+    if (i >= S.sev.length) return X;
     const s = S.sev[i];
-    return `<span class="bl-ifade">${s.a} ${s.op} ${kesir(s.b, ifade(S, i + 1))}</span>`;
+    return `<span class="bl-ifade">${bas(s)}${kesir(s.b, ifade(S, i + 1))}</span>`;
   }
-  // i. seviyede: paydası balonla kapatılmış hali
-  function balonlu(S, i) {
-    const s = S.sev[i];
-    return `<span class="bl-ifade">${s.a} ${s.op} ${kesir(s.b, `<span class="bl-balon" title="Balon">${ifade(S, i + 1)}<span class="bl-ip" aria-hidden="true"></span></span>`)}</span>`;
-  }
+  const BL = '<span class="bl-mini">🎈</span>';
 
   // ---- Oyun durumu ----
   let st;
   function basla() {
-    const katmanlar = [2, 2, 3, 3];
-    st = { sorular: katmanlar.slice(0, SORU_SAYISI).map(soruUret), no: 0, ilkDogru: 0, adimSay: 0 };
+    st = { sorular: KATMANLAR.map(soruUret), no: 0, ilkDogru: 0, adimSay: 0 };
     soruBasla();
   }
 
   function soruBasla() {
     const S = st.sorular[st.no];
-    st.S = S; st.seviye = 0; st.alt = 'A'; st.yol = [];
+    st.S = S; st.yol = []; st.k = 0;
+    // Adım listesi: her seviyede (a varsa) önce kesrin tamamı, sonra payda
+    st.adimlar = [];
+    S.sev.forEach((s, i) => { if (s.a !== null) st.adimlar.push({ i, tip: 'A' }); st.adimlar.push({ i, tip: 'B' }); });
     ciz();
   }
 
   function secenekler(dogru, yanlislar) {
-    const t = [...new Set(yanlislar.filter(y => y !== dogru && Number.isFinite(y) && y > -50))];
+    const t = [...new Set(yanlislar.filter(y => y !== dogru && Number.isInteger(y) && y > 0))];
     return shuffle([dogru, ...shuffle(t).slice(0, 3)]);
   }
 
-  // O anki adımın sorusu, seçenekleri ve ipucu
+  // O anki adımın denklemi, sorusu, seçenekleri ve ipucu
   function adim() {
-    const S = st.S, i = st.seviye;
-    if (i >= S.sev.length) {
-      const ic = S.ic, d = ic.deger;
-      const kx = ic.arti ? d - ic.c : d + ic.c;
+    const S = st.S, { i, tip } = st.adimlar[st.k], s = S.sev[i];
+    const sonSeviye = i === S.sev.length - 1;
+    if (tip === 'A') {
       return {
-        denklem: `<span class="bl-ic">${icYaz(ic)}</span> = ${d}`,
-        soru: `Son balon da patladı! <b>${icYaz(ic)} = ${d}</b> ise <b><i>x</i></b> kaçtır?`,
-        dogru: ic.x, yanlis: [d, ic.arti ? d + ic.c : d - ic.c, ic.x + 1, ic.x - 1, kx, d * ic.k],
-        ipucu: ic.arti
-          ? `${ic.c} eklenince ${d} oluyorsa önce ${ic.c} çıkar: ${d} − ${ic.c} = ${kx}.${ic.k > 1 ? ` Sonra ${ic.k}<i>x</i> = ${kx} → <i>x</i> = ${kx} ÷ ${ic.k}.` : ''}`
-          : `${ic.c} çıkarılınca ${d} kalıyorsa ${ic.c} geri ekle: ${d} + ${ic.c} = ${kx}.${ic.k > 1 ? ` Sonra ${ic.k}<i>x</i> = ${kx} → <i>x</i> = ${kx} ÷ ${ic.k}.` : ''}`,
-        yolYaz: `${icYaz(ic)} = ${d} → <b><i>x</i> = ${ic.x}</b>`,
+        denklem: `${bas(s)}${balon(kesir(s.b, ifade(S, i + 1)))} = ${s.v}`,
+        soru: `Kesrin tamamını balona aldık; onu tek bir sayı gibi düşün. <b>${s.a} ${s.op} ${BL} = ${s.v}</b> ise balonun değeri kaç?`,
+        dogru: s.m, yanlis: [s.v, s.a + s.v, Math.abs(s.v - s.a) + 1, s.m + 1, s.m - 1, s.m + 2],
+        ipucu: s.op === '+'
+          ? `${s.a} sayısına kaç eklenirse ${s.v} olur? ${s.v} − ${s.a} = ?`
+          : `${s.a} sayısından kaç çıkarılırsa ${s.v} kalır? ${s.a} − ${s.v} = ?`,
+        yolYaz: `${s.a} ${s.op} ${BL} = ${s.v} → <b>${BL} = ${s.m}</b>`,
+      };
+    }
+    if (sonSeviye) {
+      return {
+        denklem: `${kesir(s.b, balon(X))} = ${s.m}`,
+        soru: `Son adım! <b>${s.b} ÷ ${X} = ${s.m}</b> ise ${X} kaçtır?`,
+        dogru: s.d, yanlis: [s.b * s.m, s.b - s.m, s.d + 1, s.d - 1, s.m, s.b + s.m],
+        ipucu: `${s.b} sayısını kaça bölersek ${s.m} çıkar? ${s.b} ÷ ${s.m} = ?`,
+        yolYaz: `${s.b} ÷ ${X} = ${s.m} → <b>${X} = ${s.d}</b>`,
         son: true,
       };
     }
-    const s = S.sev[i], kes = `<span class="bl-mini">${s.b}/🎈</span>`;
-    if (st.alt === 'A') {
-      return {
-        denklem: `${balonlu(S, i)} = ${s.v}`,
-        soru: `Balonun içini şimdilik unut, onu tek bir sayı gibi düşün. <b>${s.a} ${s.op} ${kes} = ${s.v}</b> olması için ${kes} kaç olmalı?`,
-        dogru: s.m, yanlis: [s.v, s.a + s.v, Math.abs(s.v - s.a) + 1, s.m + 1, s.m - 1, s.b],
-        ipucu: s.op === '+'
-          ? `${s.a} sayısına ne eklenirse ${s.v} olur? ${s.v} − ${s.a} = ?`
-          : `${s.a} sayısından ne çıkarılırsa ${s.v} kalır? ${s.a} − ${s.v} = ?`,
-      };
-    }
     return {
-      denklem: `${kesir(s.b, '<span class="bl-balon bl-kapali">🎈</span>')} = ${s.m}`,
-      soru: `<b>${s.b} ÷ 🎈 = ${s.m}</b> ise balonun içindeki değer kaç olmalı?`,
+      denklem: `${kesir(s.b, balon(ifade(S, i + 1)))} = ${s.m}`,
+      soru: `Şimdi paydayı balona aldık. <b>${s.b} ÷ ${BL} = ${s.m}</b> ise balonun değeri kaç?`,
       dogru: s.d, yanlis: [s.b * s.m, s.b - s.m, s.d + 1, s.d - 1, s.m, s.b + s.m],
       ipucu: `${s.b} sayısını kaça bölersek ${s.m} çıkar? ${s.b} ÷ ${s.m} = ?`,
-      yolYaz: `${s.a} ${s.op} ${s.b}/🎈 = ${s.v} → ${s.b}/🎈 = ${s.m} → <b>🎈 = ${s.d}</b>`,
+      yolYaz: `${s.b} ÷ ${BL} = ${s.m} → <b>${BL} = ${s.d}</b> (balon patlar)`,
     };
   }
 
@@ -109,11 +115,10 @@
     const S = st.S, A = adim();
     st.A = A; st.hata = false;
     const sec = secenekler(A.dogru, A.yanlis);
-    const toplamAdim = S.sev.length * 2 + 1, buAdim = st.seviye * 2 + (st.alt === 'B' ? 1 : 0) + (A.son ? 0 : 1);
     stage.innerHTML = `
       <div class="bl-ust">
         <span class="bl-no">Soru ${st.no + 1} / ${st.sorular.length}</span>
-        <span class="bl-adim">${A.son ? toplamAdim : buAdim}. adım / ${toplamAdim}</span>
+        <span class="bl-adim">${st.k + 1}. adım / ${st.adimlar.length}</span>
       </div>
       <div class="bl-ilk" aria-label="Soru">
         <small>Soru</small>
@@ -151,28 +156,26 @@
     b.classList.add('right');
     stage.querySelectorAll('.g-opt').forEach(x => { x.disabled = true; });
     st.adimSay++; if (!st.hata) st.ilkDogru++;
-    const balon = stage.querySelector('.bl-simdi .bl-balon');
-    if (balon && st.alt === 'B') balon.classList.add('bl-patla');
-    if (A.yolYaz) st.yol.push(A.yolYaz);
-    setTimeout(ilerle, st.alt === 'B' ? 750 : 550);
+    const bl = stage.querySelector('.bl-simdi .bl-balon');
+    if (bl) bl.classList.add('bl-patla');
+    st.yol.push(A.yolYaz);
+    setTimeout(ilerle, 700);
   }
 
   function ilerle() {
-    const S = st.S;
-    if (st.seviye >= S.sev.length) return soruBitti();
-    if (st.alt === 'A') st.alt = 'B';
-    else { st.alt = 'A'; st.seviye++; }
+    st.k++;
+    if (st.k >= st.adimlar.length) return soruBitti();
     ciz();
   }
 
   function soruBitti() {
-    const S = st.S;
+    const S = st.S, son = S.sev[S.sev.length - 1];
     stage.innerHTML = `
       <div class="bl-bitti">
         <div class="bl-buyuk-ikon" aria-hidden="true">🎈🎉</div>
-        <h2><i>x</i> = ${S.ic.x}</h2>
+        <h2><i>x</i> = ${S.x}</h2>
         <div class="bl-yol"><small>🧾 Çözüm yolu</small><ol>${st.yol.map(y => `<li>${y}</li>`).join('')}</ol></div>
-        <div class="bl-kontrol"><small>✔ Kontrol et</small><p><i>x</i> = ${S.ic.x} yerine yazılınca en içteki ifade ${S.ic.deger} olur; balonları dıştan içe doldurunca eşitliğin sol tarafı gerçekten <b>${S.hedef}</b> çıkar.</p></div>
+        <div class="bl-kontrol"><small>✔ Kontrol et</small><p><i>x</i> = ${S.x} yazınca en içteki kesir ${son.b} ÷ ${S.x} = ${son.m} olur; balonları içten dışa doldurunca sol taraf gerçekten <b>${S.hedef}</b> çıkar.</p></div>
         <div class="btns"><button class="btn btn-yellow" id="blSonraki">${st.no + 1 < st.sorular.length ? 'Sonraki soru →' : 'Sonucu gör →'}</button></div>
       </div>`;
     stage.querySelector('#blSonraki').addEventListener('click', () => {
@@ -200,20 +203,22 @@
   }
 
   function giris() {
-    const ornek = { sev: [{ a: 2, op: '+', b: 8, m: 2, d: 4, v: 4 }], ic: { k: 1, c: 1, arti: true, x: 3, deger: 4 }, hedef: 4 };
+    const O = ORNEK;
     stage.innerHTML = `
       <div class="bl-giris">
         <h2>🎈 Balonlama yöntemi nedir?</h2>
-        <p>İç içe kesirli bir denklemde bilinmeyenin olduğu kısmı bir <b>balonla kapat</b> ve onu tek bir sayı gibi düşün. Önce balonun değerini bul, sonra balonu patlat: içindeki ifade yeni, daha kısa bir denklem olur.</p>
+        <p>İç içe kesirli bir denklemde bilinmeyenin olduğu kısmı bir <b>balonla kapat</b> ve onu tek bir sayı gibi düşün. Balonun değerini bul, sonra balonu patlat: içindeki ifade yeni, daha kısa bir denklem olur.</p>
         <div class="bl-ornek">
-          <div class="bl-denklem">${balonlu(ornek, 0)} = 4</div>
+          <small>Örnek</small>
+          <div class="bl-denklem">${ifade(O, 0)} = ${O.hedef}</div>
           <ol>
-            <li>2 + <span class="bl-mini">8/🎈</span> = 4 → <span class="bl-mini">8/🎈</span> = 2</li>
-            <li>8 ÷ 🎈 = 2 → <b>🎈 = 4</b></li>
-            <li>Balon patlar: <i>x</i> + 1 = 4 → <b><i>x</i> = 3</b></li>
+            <li>Kesrin tamamını balona al: 15 − ${BL} = 8 → <b>${BL} = 7</b></li>
+            <li>Paydayı balona al: 42 ÷ ${BL} = 7 → <b>${BL} = 6</b></li>
+            <li>Balon patlar: 1 + <span class="bl-mini">5/<i>x</i></span> = 6 → 1 + ${BL} = 6 → <b>${BL} = 5</b></li>
+            <li>5 ÷ <i>x</i> = 5 → <b><i>x</i> = 1</b></li>
           </ol>
         </div>
-        <p class="bl-not">${SORU_SAYISI} soru · her soruda balonları dıştan içe doğru patlat. Takılırsan 💬 İpucu var.</p>
+        <p class="bl-not">${KATMANLAR.length} soru · her soruda balonları dıştan içe doğru patlat. Takılırsan 💬 İpucu var.</p>
         <div class="btns"><button class="btn btn-yellow" id="blBasla">Başla 🎈</button></div>
       </div>`;
     stage.querySelector('#blBasla').addEventListener('click', basla);
