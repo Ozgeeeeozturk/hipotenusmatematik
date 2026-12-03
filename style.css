@@ -771,15 +771,3 @@ body.cekmece-acik{overflow:hidden}
 
 /* Dar telefonlarda oyun sayfası başlığı taşmasın: Tüm Oyunlar zaten ☰ menüde */
 @media (max-width:400px){.bar-actions a.btn-login[href="oyunlar.html"]{display:none}}
-
-/* Ana sayfa: Android test çağrısı (yalnız web) */
-.android-test{background:linear-gradient(135deg,var(--mint-light),var(--lilac-light));border:2px solid var(--mint);border-radius:22px;padding:16px;display:grid;gap:12px}
-.at-bas{display:flex;gap:12px;align-items:flex-start}
-.at-ikon{font-size:2rem;line-height:1}
-.at-baslik{font:800 1.3rem/1.15 'Baloo 2',cursive;color:var(--ink)}
-.at-alt{color:var(--muted);font-weight:600;font-size:.95rem;margin-top:2px}
-.at-adim{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.at-adim li{background:var(--white);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}
-.at-adim .btn{justify-content:center;width:100%}
-.at-adim small{color:var(--muted);font-size:.85rem;line-height:1.4}
-@media (max-width:560px){.at-adim{grid-template-columns:1fr}}
