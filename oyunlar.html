@@ -58,6 +58,7 @@
     <button class="oy-sinif" data-grade="8" aria-pressed="false"><b>8.</b>Sınıf</button>
     <button class="oy-sinif oy-tumu" data-grade="" aria-pressed="false"><b>✦</b>Tümü</button>
   </div>
+  <button class="oy-sinif oy-yarisma" data-grade="yarisma" aria-pressed="false"><span aria-hidden="true">🎤</span> Yarışmalar <small id="oyYarSay"></small></button>
 
   <div class="oy-arac">
     <label class="oy-ara"><span aria-hidden="true">🔍</span><input id="oyAra" type="search" placeholder="Oyun ara…" autocomplete="off" aria-label="Oyun ara"></label>
@@ -123,7 +124,12 @@
     </a>`;
   }
 
-  const sinifOyunlari = () => BUILTIN_GAMES.filter(g => !f.grade || g.grades.includes(Number(f.grade)));
+  // Yarışma (quiz şov) oyunları kendi sekmesinde; sınıf listelerinde görünmez
+  const yarisma = g => g.type === 'Yarışma';
+  const YAR = () => f.grade === 'yarisma';
+  $('oyYarSay').textContent = BUILTIN_GAMES.filter(yarisma).length;
+  const sinifOyunlari = () => YAR() ? BUILTIN_GAMES.filter(yarisma)
+    : BUILTIN_GAMES.filter(g => !yarisma(g) && (!f.grade || g.grades.includes(Number(f.grade))));
   const temaOf = g => gameUnit(g, Number(f.grade) || null) || 'Diğer';
 
   function temaCiz() {
@@ -140,12 +146,9 @@
   function devamCiz() {
     const sec = $('oyDevam');
     const odevler = [...odevOyun.keys()].map(s => BUILTIN_GAMES.find(g => slug(g) === s)).filter(Boolean).slice(0, 4);
-    let son = []; try { son = JSON.parse(localStorage.getItem('hp-son-bakilan') || '[]'); } catch (e) {}
-    const sonOyun = son.map(x => BUILTIN_GAMES.find(g => g.href === x.u)).filter(g => g && !odevler.includes(g)).slice(0, 3);
-    if (!odevler.length && !sonOyun.length) { sec.hidden = true; return; }
+    if (!odevler.length) { sec.hidden = true; return; }
     sec.hidden = false;
-    sec.innerHTML = `${odevler.length ? `<h2>📚 Ödevlerin <a href="odevlerim.html">Tümü ›</a></h2><div class="oy-kaydir">${odevler.map(g => oyunKart(g, ' mini')).join('')}</div>` : ''}
-      ${sonOyun.length ? `<h2>🕘 Kaldığın yerden devam et</h2><div class="oy-kaydir">${sonOyun.map(g => oyunKart(g, ' mini')).join('')}</div>` : ''}`;
+    sec.innerHTML = `<h2>📚 Ödevlerin <a href="odevlerim.html">Tümü ›</a></h2><div class="oy-kaydir">${odevler.map(g => oyunKart(g, ' mini')).join('')}</div>`;
   }
 
   function oyunlarCiz() {
@@ -171,7 +174,7 @@
   let reqNo = 0;
   async function etkinlikCiz() {
     const my = ++reqNo, sec = $('oyEtkinlik'), liste = $('oyEtkListe');
-    if (!DB.ok()) { sec.hidden = true; return; }
+    if (!DB.ok() || YAR()) { sec.hidden = true; return; }
     try {
       const rows = await DB.list({ grade: f.grade ? Number(f.grade) : null, unit: f.unit || null, template: f.template || null, mine: f.mine ? me.id : null });
       if (my !== reqNo) return;

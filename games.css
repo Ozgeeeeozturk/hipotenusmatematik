@@ -1566,7 +1566,7 @@ button.bd-top{cursor:pointer}
 .oa-bulut.b2{top:52%;left:-10%;transform:scale(.7);animation:oa-bulut 55s linear infinite}
 .oa-bulut.b3{top:86%;left:62%;transform:scale(.6);opacity:.6}
 @keyframes oa-bulut{from{translate:0}to{translate:60vw}}
-.oa-ada{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:23%;max-width:250px;background:none;border:0;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:0;animation:oa-yuz 5s ease-in-out infinite;animation-delay:var(--d)}
+.oa-ada{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:19%;max-width:230px;background:none;border:0;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:0;animation:oa-yuz 5s ease-in-out infinite;animation-delay:var(--d)}
 .oa-ada:hover .oa-svg,.oa-ada.secili .oa-svg{transform:scale(1.07);filter:drop-shadow(0 0 14px rgba(255,255,255,.9))}
 .oa-svg{width:100%;height:auto;transition:transform .25s,filter .25s;filter:drop-shadow(0 8px 10px rgba(20,40,80,.25))}
 @keyframes oa-yuz{50%{margin-top:-8px}}
@@ -2145,3 +2145,9 @@ button.bd-top{cursor:pointer}
 .oy-kart .oy-ic small{color:#4E3F66}
 .oy-kart .oy-rz{background:rgba(255,255,255,.75)}
 .oy-kart .oy-rz.yeni{background:#E85A71;color:#fff}
+
+/* Oyunlar: Yarışmalar sekmesi */
+.oy-sinif.oy-yarisma{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin:-2px 0 12px;padding:10px 14px;font:800 1rem 'Nunito',sans-serif;background:linear-gradient(135deg,#FFE9A8,#FFD3E0);box-shadow:0 4px 0 #E6B3C4}
+.oy-sinif.oy-yarisma span{font-size:1.3rem}
+.oy-sinif.oy-yarisma small{background:rgba(255,255,255,.8);border-radius:999px;padding:1px 9px;font-size:.8rem}
+.oy-sinif.oy-yarisma[aria-pressed="true"]{background:linear-gradient(135deg,#FFC94D,#F48FB1);box-shadow:0 4px 0 #C2577D;color:var(--ink)}
