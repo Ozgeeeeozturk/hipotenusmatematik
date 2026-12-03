@@ -85,6 +85,13 @@
   </div>
   <button class="btn btn-mint install-btn" hidden>📲 Uygulamayı Yükle</button>
   <div class="welcome" id="welcome" hidden></div>
+  <div class="android-test" id="androidTest" hidden>
+    <div class="at-bas"><span class="at-ikon" aria-hidden="true">🤖</span><div><p class="at-baslik">Android test sürümüne katıl!</p><p class="at-alt">Hipotenüs yakında Google Play'de. Testçi olup ilk sen dene. E-posta yazmana gerek yok, Gmail hesabınla iki adımda katılırsın.</p></div></div>
+    <ol class="at-adim">
+      <li><a class="btn btn-mint" href="https://groups.google.com/g/hipotenus-test" target="_blank" rel="noopener">1️⃣ Gruba katıl</a><small>Telefonundaki Play Store'da hangi Gmail açıksa onunla giriş yap ve <b>Gruba katıl</b>'a bas.</small></li>
+      <li><a class="btn btn-lilac" href="https://play.google.com/apps/testing/com.hipotenusmatematik.app" target="_blank" rel="noopener">2️⃣ Testçi ol ve indir</a><small><b>Test kullanıcısı ol</b>'a bas, sonra uygulamayı Play Store'dan indir. Lütfen 14 gün silme 💜</small></li>
+    </ol>
+  </div>
 </div>
 
 <div class="stripe"></div>
@@ -153,6 +160,7 @@
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="games.js"></script>
+<script>if (typeof IS_APP !== "undefined" && !IS_APP) document.getElementById("androidTest").hidden = false;</script>
 <script>
 initHome();
 // Ana sayfada yalnızca 4 oyun: her sınıftan (5, 6, 7, 8) bir tane. Seçim her gün değişir; tamamı oyunlar.html'de.
