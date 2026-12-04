@@ -204,8 +204,6 @@ function bilgiSovu(cfg) {
     const eski = rekorOku(), rekor = st.puan > eski;
     if (rekor) rekorYaz(st.puan);
     const unvan = yildiz === 3 ? (cfg.unvan || 'Yarışmanın yıldızı sensin!') : yildiz === 2 ? 'Harika yarıştın!' : 'İyi deneme, bir tur daha?';
-    const u = typeof Auth !== 'undefined' && Auth.current ? Auth.current() : null;
-    const adIlk = u && u.name ? adTemizle(u.name.split(' ')[0]) : (localStorage.getItem('hp-sov-ad') || '');
     const sonuc = { puan: st.puan, dogru: st.dogru };
     stage.innerHTML = `
       <div class="g-result sv-son">
@@ -221,16 +219,7 @@ function bilgiSovu(cfg) {
           <span><small>En uzun seri</small><b>🔥 ${st.enSeri}</b></span>
           <span><small>Rekorun</small><b>🏆 ${sayiFmt(Math.max(eski, st.puan))}</b></span>
         </div>
-        ${sb ? `<form class="sv-kaydet" id="svKaydet" autocomplete="off">
-          <label for="svAd">Skorunu adınla kaydet, skor tablosuna gir!</label>
-          <div class="sv-kaydet-satir">
-            <input class="input" id="svAd" maxlength="20" placeholder="Adın" value="${esc(adIlk)}" required>
-            <button class="btn btn-yellow" type="submit">💾 Kaydet</button>
-          </div>
-          <small>Skor tablosunu herkes görür; yalnızca <b>ilk adını</b> yaz.</small>
-          <p class="form-error" id="svHata" role="alert" hidden></p>
-        </form>
-        <div class="sv-tablo" id="svTablo"></div>` : ''}
+        <div class="sk-alan" id="svSkor"></div>
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" id="svTekrar">↻ Yeni Yarışma</button>
           ${cfg.ada ? `<a class="btn btn-mint" href="${cfg.ada.href}">${cfg.ada.ad}</a>` : ''}
@@ -260,48 +249,7 @@ function bilgiSovu(cfg) {
       if (iyi) setTimeout(kutla, 900);
     })();
 
-    if (!sb) return;
-    let benimId = null;
-    const tabloCiz = async () => {
-      const kutu = stage.querySelector('#svTablo'); if (!kutu) return;
-      try {
-        const { data, error } = await sb.from('sov_skorlar').select('id,ad,puan,dogru,toplam').eq('oyun', cfg.key).order('puan', { ascending: false }).order('created_at').limit(10);
-        if (error) throw error;
-        let sira = '';
-        if (benimId && !data.some(r => r.id === benimId)) {
-          const { count } = await sb.from('sov_skorlar').select('id', { count: 'exact', head: true }).eq('oyun', cfg.key).gt('puan', sonuc.puan);
-          if (count != null) sira = `<p class="sv-sira">Sen <b>${count + 1}.</b> sıradasın. İlk 10'a girmek için bir daha dene!</p>`;
-        }
-        kutu.innerHTML = data.length ? `<h3>🏆 Skor Tablosu</h3><ol class="sv-liste">${data.map((r, j) => `<li class="${r.id === benimId ? 'ben' : ''}"><span class="sv-no">${['🥇', '🥈', '🥉'][j] || j + 1}</span><span class="sv-ad">${esc(r.ad)}</span><span class="sv-dogru">${r.dogru}/${r.toplam}</span><b>${sayiFmt(r.puan)}</b></li>`).join('')}</ol>${sira}`
-          : '<p class="sv-sira">Skor tablosu henüz boş. İlk sen kaydet! 🚀</p>';
-      } catch (e) { kutu.innerHTML = ''; }
-    };
-    tabloCiz();
-    const form = stage.querySelector('#svKaydet'), inp = stage.querySelector('#svAd'), hata = stage.querySelector('#svHata');
-    inp.addEventListener('input', () => { const v = inp.value.replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû ]/g, '').replace(/ {2,}/g, ' '); if (v !== inp.value) inp.value = v; hata.hidden = true; });
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const ad = adTemizle(inp.value);
-      if (ad.length < 2) { hata.textContent = 'Adın en az 2 harf olmalı.'; hata.hidden = false; inp.focus(); return; }
-      const btn = form.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Kaydediliyor…';
-      try {
-        const { data, error } = await sb.from('sov_skorlar').insert({ oyun: cfg.key, ad, puan: sonuc.puan, dogru: sonuc.dogru, toplam: TOPLAM }).select('id').single();
-        if (error) throw error;
-        benimId = data.id;
-        try { localStorage.setItem('hp-sov-ad', ad); } catch (x) {}
-        form.innerHTML = `<p class="sv-kaydedildi">✅ <b>${esc(ad)}</b>, skorun kaydedildi!</p>`;
-        tabloCiz();
-      } catch (err) {
-        btn.disabled = false; btn.textContent = '💾 Kaydet';
-        hata.textContent = err && /bekle/i.test(err.message || '') ? 'Biraz bekle, sonra tekrar kaydet.' : 'Kaydedilemedi. İnternet bağlantını kontrol et.';
-        hata.hidden = false;
-      }
-    });
-  }
-
-  // Skor tablosu adı: yalnızca harf ve tek boşluk, en çok 20 karakter
-  function adTemizle(s) {
-    return String(s || '').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim();
+    skorTablosuKur(stage.querySelector('#svSkor'), { oyun: cfg.key, puan: sonuc.puan, dogru: sonuc.dogru, toplam: TOPLAM });
   }
 
   // Kupanın içinden her yöne konfeti patlaması
