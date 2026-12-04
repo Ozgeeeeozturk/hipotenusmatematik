@@ -2347,3 +2347,9 @@ button.bd-top{cursor:pointer}
 
 /* Bitiş ekranlarında kural/açıklama satırı gösterilmez */
 .g-result .pg-rule{display:none}
+
+/* 🏆 Tüm oyunların bitiş ekranı: puan büyük, kupanın üstünden çıkar */
+.g-kupali .g-score{animation:svPuanCik .9s .35s cubic-bezier(.2,1.4,.4,1) both;margin-bottom:-8px;position:relative;z-index:1}
+.g-kupali .g-score b{font-size:clamp(3.4rem,11vw,4.8rem);color:#fff;-webkit-text-stroke:2px #7B4FA8;paint-order:stroke fill;text-shadow:0 5px 0 #7B4FA8,0 10px 22px rgba(91,52,160,.4)}
+.g-kupali .g-score span{color:#5B34A0}
+.g-kupa{font-size:clamp(4.6rem,15vw,6.5rem)}

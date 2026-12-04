@@ -252,26 +252,5 @@ function bilgiSovu(cfg) {
     skorTablosuKur(stage.querySelector('#svSkor'), { oyun: cfg.key, puan: sonuc.puan, dogru: sonuc.dogru, toplam: TOPLAM });
   }
 
-  // Kupanın içinden her yöne konfeti patlaması
-  function konfetiPatlat(kaynak) {
-    if (!kaynak || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const R = window.gercekRastgele || Math.random, r = kaynak.getBoundingClientRect();
-    const kutu = document.createElement('div'); kutu.className = 'sv-patla'; kutu.setAttribute('aria-hidden', 'true');
-    kutu.style.left = r.left + r.width / 2 + 'px'; kutu.style.top = r.top + r.height / 2 + 'px';
-    const renk = ['#FFD84D', '#C8A2E8', '#9EE6C9', '#FF8FAB', '#7B4FA8', '#3D8FD1'];
-    for (let n = 0; n < 80; n++) {
-      const p = document.createElement('i'), a = R() * Math.PI * 2, d = 120 + R() * 260;
-      p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d - 80 + 'px');
-      p.style.setProperty('--r', (R() * 900 - 450) + 'deg');
-      p.style.background = renk[n % renk.length];
-      p.style.animationDelay = R() * 0.15 + 's';
-      if (n % 3 === 0) p.style.borderRadius = '50%';
-      kutu.appendChild(p);
-    }
-    document.body.appendChild(kutu);
-    kaynak.classList.add('zipla');
-    setTimeout(() => kutu.remove(), 2200);
-  }
-
   giris();
 }

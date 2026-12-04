@@ -376,6 +376,7 @@ function trackPlays() {
       Seri.kaydet(game, yildiz);
       duello.bitti(score, total);
       if (kayit) kayit.then(() => odevKontrol(game));
+      kupaKur(r, game, score, total, yildiz);
       // 🏆 Skor tablosu (Bilgi Şovu kendi ekranında kurar; öğretmen etkinliklerinde ve 100'den büyük toplamlarda yok)
       if (!r.querySelector('.sk-alan') && /^[a-z0-9-]{1,40}$/.test(game) && Number.isFinite(score) && total >= 1 && total <= 100 && score <= total) {
         const alan = document.createElement('div'); alan.className = 'sk-alan';
@@ -385,6 +386,51 @@ function trackPlays() {
       }
     });
   }).observe(stage, { childList: true, subtree: true });
+}
+
+// Kupanın içinden her yöne konfeti patlaması
+function konfetiPatlat(kaynak) {
+  if (!kaynak || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const R = window.gercekRastgele || Math.random, r = kaynak.getBoundingClientRect();
+  const kutu = document.createElement('div'); kutu.className = 'sv-patla'; kutu.setAttribute('aria-hidden', 'true');
+  kutu.style.left = r.left + r.width / 2 + 'px'; kutu.style.top = r.top + r.height / 2 + 'px';
+  const renk = ['#FFD84D', '#C8A2E8', '#9EE6C9', '#FF8FAB', '#7B4FA8', '#3D8FD1'];
+  for (let n = 0; n < 80; n++) {
+    const p = document.createElement('i'), a = R() * Math.PI * 2, d = 120 + R() * 260;
+    p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d - 80 + 'px');
+    p.style.setProperty('--r', (R() * 900 - 450) + 'deg');
+    p.style.background = renk[n % renk.length];
+    p.style.animationDelay = R() * 0.15 + 's';
+    if (n % 3 === 0) p.style.borderRadius = '50%';
+    kutu.appendChild(p);
+  }
+  document.body.appendChild(kutu);
+  kaynak.classList.add('zipla');
+  setTimeout(() => kutu.remove(), 2200);
+}
+
+
+// 🏆 Bitiş ekranı kupası: puan kupanın üstünde büyük yazılır; skor tablosu ortalamasının üstündeyse kupadan konfeti patlar
+function kupaKur(r, game, score, total, yildiz) {
+  if (r.classList.contains('sv-son') || r.querySelector('.gs-buyuk-ikon, .g-kupa')) return; // Bilgi Şovu ve Gol Şovu'nun kendi gösterisi var
+  const sk = r.querySelector('.g-score'); if (!sk) return;
+  r.classList.add('g-kupali');
+  const kupa = document.createElement('div');
+  kupa.className = 'sv-kupa g-kupa'; kupa.setAttribute('aria-hidden', 'true'); kupa.textContent = '🏆';
+  sk.insertAdjacentElement('afterend', kupa);
+  (async () => {
+    let iyi = yildiz >= 2;
+    const oran = total ? Math.round(score / total * 100) : NaN;
+    if (typeof sb !== 'undefined' && sb && /^[a-z0-9-]{1,40}$/.test(game) && Number.isFinite(oran)) {
+      try {
+        const { data } = await sb.rpc('sov_ortalama', { p_oyun: game });
+        const o = data && data[0];
+        if (o && Number(o.adet) >= 3) iyi = oran > Number(o.ortalama);
+      } catch (e) {}
+    }
+    if (!iyi || !document.contains(kupa)) return;
+    setTimeout(() => { konfetiPatlat(kupa); if (yildiz < 2) confetti(); }, 700);
+  })();
 }
 
 // 🏆 Herkese açık skor tablosu (skor-tablosu.sql): öğrenci adını yazıp skorunu kaydeder, ilk 10 görünür
