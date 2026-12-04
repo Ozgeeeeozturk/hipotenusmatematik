@@ -2266,3 +2266,28 @@ button.bd-top{cursor:pointer}
   .bd-tablo-ekran .bd-top.kucuk{width:22px;height:22px;font-size:.85rem}
   .bd-tablo-ekran .bd-giris{height:28px;font-size:.8rem;padding:0 2px}
 }
+
+/* ---- Çözümleme: soru + kartlar + çözüm tek ekrana sığsın ---- */
+.bd-coz-ekran .qbox{margin-bottom:6px;padding-top:8px;padding-bottom:8px;font-size:.95rem}
+.bd-coz-ekran .bd-buyuk{font-size:clamp(1.4rem,4vw,1.9rem);margin:2px 0}
+.bd-coz-ekran .bd-cozumlu{font-size:clamp(1rem,3vw,1.3rem)}
+.bd-coz-ekran .bd-denklem{min-height:48px;padding:6px;gap:6px}
+.bd-coz-ekran .bd-terim,.bd-coz-ekran .bd-kart{padding:7px 12px;font-size:1.05rem}
+.bd-coz-ekran .bd-toplam{margin:4px 0;min-height:1.2em}
+.bd-coz-ekran .bd-kartlar{gap:8px;margin-top:2px}
+.bd-coz-ekran .pg-fb{margin:4px 0;min-height:0}
+.bd-coz-ekran .bd-cozum{margin:6px 0;padding:8px 10px;gap:4px}
+.bd-coz-ekran .bd-cozum .bd-toplar{gap:2px 4px}
+.bd-coz-ekran .bd-cozum .bd-top-kutu{padding:1px;gap:1px}
+.bd-coz-ekran .bd-cozum .bd-top{width:32px;height:32px;font-size:1.15rem}
+.bd-coz-ekran .bd-cozum .bd-top-kutu small{font-size:.62rem}
+.bd-coz-ekran .bd-cozum .bd-top-kutu small b{font-size:.7rem}
+.bd-coz-ekran .bd-satir{font-size:clamp(.85rem,2.4vw,1.05rem);line-height:1.35}
+.bd-coz-ekran #bdEylem{margin-top:4px}
+.bd-coz-ekran #bdEylem .btn,.bd-coz-ekran .ea-try .btn{padding-top:8px;padding-bottom:8px}
+@media (max-width:600px){
+  .bd-coz-ekran .qbox{font-size:.82rem;line-height:1.3}
+  .bd-coz-ekran .bd-terim,.bd-coz-ekran .bd-kart{padding:6px 9px;font-size:.95rem}
+  .bd-coz-ekran .bd-cozum .bd-top{width:26px;height:26px;font-size:.95rem}
+  .bd-coz-ekran .bd-cozum .bd-top-kutu small{font-size:.55rem}
+}
