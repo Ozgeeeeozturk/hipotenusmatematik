@@ -2344,3 +2344,6 @@ button.bd-top{cursor:pointer}
 /* Skor tablosu alanı (tüm oyunlar) */
 .sk-alan{width:100%;display:grid;gap:10px;justify-items:center;margin-top:4px}
 .sk-alan[hidden]{display:none}
+
+/* Bitiş ekranlarında kural/açıklama satırı gösterilmez */
+.g-result .pg-rule{display:none}
