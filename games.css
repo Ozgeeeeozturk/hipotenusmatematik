@@ -2393,8 +2393,6 @@ button.bd-top{cursor:pointer}
 .oc-bos{display:grid;justify-items:center;gap:4px;color:var(--muted);text-align:center}
 .oc-bos span{font-size:2.6rem}
 .oc-bos b{font:800 1.3rem 'Baloo 2',cursive;color:var(--ink)}
-.oc-islem-bas{font:800 1.5rem 'Baloo 2',cursive;background:var(--yellow);border-radius:12px;padding:2px 16px}
-.oc-islem-bas i{font-style:normal;color:var(--lilac-dark)}
 .oc-tahta{--w:clamp(1.8rem,6.2vw,2.4rem);position:relative;width:calc(var(--w)*var(--n));font:800 clamp(1.3rem,4.6vw,1.75rem) 'Nunito',monospace;padding:6px 0;margin-left:1.2em;border-radius:12px;transition:background .3s}
 .oc-tahta.hizali{background:var(--mint-light)}
 .oc-izgara{position:absolute;inset:0;display:flex;pointer-events:none}
@@ -2438,5 +2436,4 @@ button.bd-top{cursor:pointer}
   .oc-tahta{--w:1.85rem;font-size:1.3rem}
   .oc-kaydir{gap:10px}
   .oc-kaydir .btn-ghost-dark{min-width:42px;padding:4px 8px}
-  .oc-islem-bas{font-size:1.3rem}
 }

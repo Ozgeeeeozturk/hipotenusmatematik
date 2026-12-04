@@ -109,7 +109,7 @@
     ka = sinir(A, ka); kb = sinir(B, kb);
     let hizali = false, bitti = false;
 
-    yer.innerHTML = `<div class="oc-islem-bas">${o.metin.replace(/ ([+−]) /, ' <i>$1</i> ')}</div>
+    yer.innerHTML = `
       <div class="oc-tahta" style="--n:${N}">
         <div class="oc-izgara">${Array.from({ length: N }, (_, i) => `<span data-c="${i}"></span>`).join('')}</div>
         <div class="oc-satir" data-r="a"></div>
