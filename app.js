@@ -111,7 +111,7 @@ const AVATAR = {
   ten: ['#FCE3CF', '#F2C29B', '#E0A97C', '#C68A5E', '#8D5A3B'],
   sacRenk: ['#2B1B12', '#5A3A22', '#A0612E', '#E8C170', '#D2562B', '#6E58BD'],
   kiyafet: ['#6E58BD', '#2E9E78', '#E85A71', '#FFC928', '#3D8FD1', '#333344'],
-  sac: ['kisa', 'uzun', 'kivircik', 'topuz', 'atkuyrugu', 'diken', 'kel'],
+  sac: ['kisa', 'uzun', 'kut', 'kivircik', 'topuz', 'atkuyrugu', 'diken', 'kel'],
   goz: ['mutlu', 'normal', 'buyuk', 'kirpma'],
   agiz: ['gulumse', 'kahkaha', 'dil', 'sasirma'],
   aks: ['yok', 'gozluk', 'sapka', 'toka', 'kedi', 'kulaklik', 'tac', 'kask'],
@@ -124,10 +124,12 @@ function avatarSvg(a) {
   a = Object.assign({}, AVATAR.varsayilan, a || {});
   const id = 'av' + (++avatarNo), ten = AVATAR.ten[a.ten] || AVATAR.ten[1], sr = AVATAR.sacRenk[a.sacRenk] || AVATAR.sacRenk[0];
   const arka = AVATAR.arka[a.arka] || AVATAR.arka[0], kiy = AVATAR.kiyafet[a.kiyafet] || AVATAR.kiyafet[0];
-  const sacArka = { uzun: `<path d="M24,46 Q22,17 50,17 Q78,17 76,46 L79,84 Q50,90 21,84Z" fill="${sr}"/>`, atkuyrugu: `<path d="M68,30 Q92,44 82,76 Q74,60 70,46Z" fill="${sr}"/>`, topuz: `<circle cx="50" cy="15" r="9" fill="${sr}"/>` }[a.sac] || '';
+  const sacArka = { uzun: `<path d="M24,46 Q22,17 50,17 Q78,17 76,46 L79,84 Q50,90 21,84Z" fill="${sr}"/>`, atkuyrugu: `<path d="M68,30 Q92,44 82,76 Q74,60 70,46Z" fill="${sr}"/>`, topuz: `<circle cx="50" cy="15" r="9" fill="${sr}"/>`, kut: `<path d="M22,46 Q21,15 50,15 Q79,15 78,46 L78,67 Q78,70 75,70 L25,70 Q22,70 22,67Z" fill="${sr}"/>` }[a.sac] || '';
   const sacOn = {
     kisa: `<path d="M27,45 Q25,19 50,18 Q75,19 73,45 Q67,30 50,30 Q33,30 27,45Z" fill="${sr}"/>`,
     uzun: `<path d="M27,44 Q29,21 50,21 Q71,21 73,44 Q61,31 50,32 Q39,31 27,44Z" fill="${sr}"/>`,
+    // Küt: düz kesilmiş perçem, kulakları örten yanlar, çene hizasında düz uç
+    kut: `<path d="M27,40 Q26,18 50,18 Q74,18 73,40 Q73,41.5 71.5,41.5 L28.5,41.5 Q27,41.5 27,40Z" fill="${sr}"/><path d="M22,44 Q22,30 30,27 L32,67 Q32,70 29,70 L25,70 Q22,70 22,67Z" fill="${sr}"/><path d="M78,44 Q78,30 70,27 L68,67 Q68,70 71,70 L75,70 Q78,70 78,67Z" fill="${sr}"/>`,
     kivircik: [[30, 34, 9], [38, 25, 9], [50, 22, 10], [62, 25, 9], [70, 34, 9], [27, 44, 6], [73, 44, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${sr}"/>`).join(''),
     topuz: `<path d="M27,45 Q25,20 50,20 Q75,20 73,45 Q67,31 50,31 Q33,31 27,45Z" fill="${sr}"/>`,
     atkuyrugu: `<path d="M27,45 Q25,19 50,18 Q75,19 73,45 Q67,30 50,30 Q33,30 27,45Z" fill="${sr}"/>`,

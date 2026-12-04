@@ -15,7 +15,7 @@
   const kosul = k => (k.yildiz ? `${k.yildiz} yıldız topla` : `${k.seri} günlük seri yap`);
 
   const BOLUM = [
-    { alan: 'sac', ad: '💇 Saç', secenek: AVATAR.sac, ad2: { kisa: 'Kısa', uzun: 'Uzun', kivircik: 'Kıvırcık', topuz: 'Topuz', atkuyrugu: 'At kuyruğu', diken: 'Dikenli', kel: 'Saçsız' } },
+    { alan: 'sac', ad: '💇 Saç', secenek: AVATAR.sac, ad2: { kisa: 'Kısa', uzun: 'Uzun', kut: 'Küt', kivircik: 'Kıvırcık', topuz: 'Topuz', atkuyrugu: 'At kuyruğu', diken: 'Dikenli', kel: 'Saçsız' } },
     { alan: 'sacRenk', ad: '🎨 Saç rengi', renk: AVATAR.sacRenk },
     { alan: 'ten', ad: '🙂 Ten rengi', renk: AVATAR.ten },
     { alan: 'goz', ad: '👀 Gözler', secenek: AVATAR.goz, ad2: { mutlu: 'Gülen', normal: 'Tatlı', buyuk: 'Parıltılı', kirpma: 'Göz kırpma' } },
