@@ -2307,7 +2307,9 @@ button.bd-top{cursor:pointer}
 }
 
 /* ---- 🏆 Bilgi Şovu bitiş ekranı: lila zemin, kupadan çıkan puan, konfeti patlaması, skor tablosu ---- */
-.game-stage:has(.sv-son){background:linear-gradient(160deg,#EFE6FF 0%,#DCCBFA 55%,#CDB8F5 100%)}
+.game-stage:has(.g-result){background:linear-gradient(160deg,#EFE6FF 0%,#DCCBFA 55%,#CDB8F5 100%)}
+.game-stage:has(.g-result) .g-stars span:not(.on){color:rgba(255,255,255,.9)}
+.game-stage:has(.g-result) .g-result h2{color:#4B2E8A}
 .sv-son h2{color:#4B2E8A}
 .sv-kupa-alan{position:relative;display:grid;justify-items:center;margin:4px 0 2px;padding-top:8px}
 .sv-kupa{font-size:clamp(5.5rem,18vw,8rem);line-height:1;filter:drop-shadow(0 10px 14px rgba(91,52,160,.35));animation:svKupaGel .6s cubic-bezier(.2,1.6,.4,1) both}
