@@ -36,7 +36,7 @@
 
   // ================= Giriş =================
   function giris() {
-    stage.innerHTML = `
+    stage.classList.remove('bd-tablo-ekran'); stage.innerHTML = `
       <div class="g-intro">
         <div class="big-ic" aria-hidden="true">🔢</div>
         <p>Rakamların <b>basamak adını</b>, <b>sayı değerini</b> ve <b>basamak değerini</b> bul; sayıları <b>çözümle</b>. Hazırsan süreli <b>Basamak Avı</b>'na katıl!</p>
@@ -81,6 +81,8 @@
         <button class="btn btn-yellow" id="bdKontrol">✔ Kontrol Et</button>
         <button class="btn btn-ghost-dark" id="bdGoster">💡 Cevabı Göster</button>
       </div>`;
+    stage.classList.add('bd-tablo-ekran');
+    setTimeout(() => { const t = stage.getBoundingClientRect().top; if (t < 0 || t > 120) window.scrollTo({ top: scrollY + t - 70, behavior: 'instant' }); }, 150);
 
     const satirSec = k => {
       stage.querySelectorAll('.bd-tablo tr[data-k]').forEach(tr => tr.classList.toggle('sec', +tr.dataset.k === k));
@@ -168,7 +170,7 @@
       const kartlar = shuffle([...dogrular, ...shuffle([...tuzak]).slice(0, Math.max(3, 8 - dogrular.length))]);
       const secili = [];
       let ilk = true; // yalnızca ilk denemede doğruysa puan
-      stage.innerHTML = `
+      stage.classList.remove('bd-tablo-ekran'); stage.innerHTML = `
         ${progressBar(i, COZ.length)}
         <p class="pg-step qbox"><span class="fy-qno">${i + 1}. Soru</span>Aşağıdaki kartlardan doğru olanları seçerek <b>${fmt(S.n)}</b> sayısını <b>basamak değerlerinin toplamı</b> şeklinde yaz.</p>
         <p class="bd-buyuk">${fmt(S.n)} =</p>
@@ -214,7 +216,7 @@
         }
       });
     } else {
-      stage.innerHTML = `
+      stage.classList.remove('bd-tablo-ekran'); stage.innerHTML = `
         ${progressBar(i, COZ.length)}
         <p class="pg-step qbox"><span class="fy-qno">${i + 1}. Soru</span>Çözümlenmiş hâli verilen sayıyı rakamlarla yaz.</p>
         <p class="bd-buyuk bd-cozumlu">${carpimYazi(S.n)} = ?</p>
@@ -319,7 +321,7 @@
     let i = 0, puan = 0, seri = 0, enIyiSeri = 0, zaman = null;
     const goster = () => {
       const q = sorular[i], sec = shuffle(q.sec);
-      stage.innerHTML = `
+      stage.classList.remove('bd-tablo-ekran'); stage.innerHTML = `
         ${progressBar(i, sorular.length)}
         <div class="bd-av-ust"><span>Puan: <b>${puan}</b></span><span class="bd-seri${seri >= 2 ? ' sicak' : ''}">🔥 Seri: <b>${seri}</b></span></div>
         <div class="g-timer"><div class="g-timer-fill" style="animation-duration:${SURE}s"></div></div>
@@ -350,7 +352,7 @@
     const pct = puan / en, yildiz = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
     const ad = { tablo: 'Basamak tablosu tamam!', cozumle: 'Çözümleme ustası!', av: 'Basamak avcısı!' }[mod];
     const alt = { tablo: 'İlk denemede doğru doldurulan kutu', cozumle: 'İlk denemede doğru çözülen soru', av: `Doğru cevap${seri ? ` · En uzun seri: ${seri} 🔥` : ''}` }[mod];
-    stage.innerHTML = `
+    stage.classList.remove('bd-tablo-ekran'); stage.innerHTML = `
       <div class="g-result">
         <div class="g-stars" aria-label="${yildiz} yıldız">${[1, 2, 3].map(k => `<span class="${k <= yildiz ? 'on' : ''}">★</span>`).join('')}</div>
         <h2>${ad}</h2>

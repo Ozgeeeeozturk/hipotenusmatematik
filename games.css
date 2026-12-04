@@ -2225,3 +2225,44 @@ button.bd-top{cursor:pointer}
 .dl-davet-bas small{font-weight:700;color:var(--muted)}
 .dl-davet-bas .dl-av{flex-shrink:0}
 .modal .tk-oyun-sec{grid-template-columns:1fr;max-height:min(46vh,320px)}
+
+/* ---- Basamak Tablosu: 10 satırlık soru da tek ekrana sığsın (kaydırmadan) ---- */
+.bd-tablo-ekran .qbox{margin-bottom:6px;padding-top:8px;padding-bottom:8px;font-size:.95rem}
+.bd-tablo-ekran .bd-sayi-baslik{gap:2px;margin-bottom:4px}
+.bd-tablo-ekran .bd-toplar{gap:4px}
+.bd-tablo-ekran .bd-top-kutu{padding:2px}
+.bd-tablo-ekran .bd-sayi-baslik .bd-top{width:40px;height:40px;font-size:1.45rem}
+.bd-tablo-ekran .bd-okunus{font-size:1.2rem;line-height:1.2}
+.bd-tablo-ekran .bd-tablo{border-spacing:0 3px}
+.bd-tablo-ekran .bd-tablo th{padding:5px 4px;font-size:.85rem}
+.bd-tablo-ekran .bd-tablo td{padding:2px 5px}
+.bd-tablo-ekran .bd-top.kucuk{width:26px;height:26px;font-size:1rem}
+.bd-tablo-ekran .bd-giris{height:30px;font-size:.92rem;border-width:2px;border-radius:8px}
+.bd-tablo-ekran .pg-fb{margin:4px 0;min-height:0}
+.bd-tablo-ekran #bdEylem{margin-top:4px}
+.bd-tablo-ekran #bdEylem .btn{padding-top:8px;padding-bottom:8px}
+/* Geniş ekranda: solda soru + sayı + düğmeler, sağda tablo (hepsi tek bakışta) */
+@media (min-width:900px){
+  .play-wrap:has(.bd-tablo-ekran){max-width:1120px}
+  .bd-tablo-ekran{display:grid;grid-template-columns:minmax(260px,320px) 1fr;grid-template-rows:auto auto auto auto auto 1fr;column-gap:20px;align-items:start}
+  .bd-tablo-ekran>.g-progress{grid-column:1/-1}
+  .bd-tablo-ekran>.qbox{grid-column:1;grid-row:2}
+  .bd-tablo-ekran>.bd-sayi-baslik{grid-column:1;grid-row:3;margin-top:6px}
+  .bd-tablo-ekran>.pg-fb{grid-column:1;grid-row:4}
+  .bd-tablo-ekran>#bdEylem{grid-column:1;grid-row:5;flex-direction:column;align-items:stretch}
+  .bd-tablo-ekran>.bd-tablo-kap{grid-column:2;grid-row:2/7}
+  .bd-tablo-ekran .bd-tablo{min-width:0;margin-top:-3px}
+  .bd-tablo-ekran .bd-sayi-baslik .bd-toplar{max-width:250px}
+  .bd-tablo-ekran .bd-okunus{font-size:1.45rem}
+}
+@media (max-width:600px){
+  .bd-tablo-ekran .qbox{font-size:.82rem;line-height:1.3}
+  .bd-tablo-ekran .bd-sayi-baslik .bd-toplar{flex-wrap:nowrap;gap:2px}
+  .bd-tablo-ekran .bd-sayi-baslik .bd-top-kutu{padding:1px}
+  .bd-tablo-ekran .bd-sayi-baslik .bd-top{width:25px;height:25px;font-size:.95rem}
+  .bd-tablo-ekran .bd-okunus{font-size:1.05rem}
+  .bd-tablo-ekran .bd-tablo th{font-size:.72rem;padding:4px 2px}
+  .bd-tablo-ekran .bd-tablo td{padding:2px 2px;font-size:.78rem}
+  .bd-tablo-ekran .bd-top.kucuk{width:22px;height:22px;font-size:.85rem}
+  .bd-tablo-ekran .bd-giris{height:28px;font-size:.8rem;padding:0 2px}
+}
