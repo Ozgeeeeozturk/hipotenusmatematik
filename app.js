@@ -188,6 +188,47 @@ function avatarOf(u) {
   try { return JSON.parse(localStorage.getItem('hp-avatar') || 'null'); } catch (e) { return null; }
 }
 // Avatar varsa çizgi karakter, yoksa baş harf
+// Başkasından gelen avatar: yalnızca bilinen parçalar kalsın
+function avatarTemiz(a) {
+  if (!a || typeof a !== 'object') return null;
+  const t = {}, V = AVATAR.varsayilan;
+  for (const k of ['arka', 'ten', 'sacRenk', 'kiyafet']) t[k] = Number.isInteger(a[k]) && a[k] >= 0 && a[k] < AVATAR[k].length ? a[k] : V[k];
+  for (const k of ['sac', 'goz', 'agiz', 'aks']) t[k] = AVATAR[k].includes(a[k]) ? a[k] : V[k];
+  return t;
+}
+// Başka birinin avatarı (ad + paylaşılan avatar); yoksa baş harf
+const avatarKisi = (ad, a, cls = 'avatar') => { a = avatarTemiz(a); return a ? `<span class="${cls} av-svg" title="${esc(ad || '')}">${avatarSvg(a)}</span>` : `<span class="${cls}" title="${esc(ad || '')}">${esc(((ad || '?').trim() || '?')[0].toLocaleUpperCase('tr'))}</span>`; };
+// 🎨 Paylaşılan avatarlar (avatarlar.sql): sınıfındakiler birbirinin avatarını görür
+const Avatarlar = {
+  _c: {},
+  async kaydet(a) {
+    const u = Auth.current(); if (!u || !sb || !a) return;
+    const { error } = await sb.from('avatarlar').upsert({ user_id: u.id, avatar: avatarTemiz(a), updated_at: new Date().toISOString() });
+    if (error) throw error;
+  },
+  // Hesaptaki avatarı oturum başına bir kez paylaşılan tabloya yaz (eski avatarlar da görünür olsun)
+  esitle() {
+    const u = Auth.current(); if (!u || !u.avatar || !sb) return;
+    const k = 'hp-av-esit-' + u.id;
+    try { if (sessionStorage.getItem(k) === JSON.stringify(u.avatar)) return; } catch (e) {}
+    this.kaydet(u.avatar).then(() => { try { sessionStorage.setItem(k, JSON.stringify(u.avatar)); } catch (e) {} }).catch(() => {});
+  },
+  async getir(ids) {
+    ids = [...new Set(ids.filter(Boolean))];
+    const eksik = ids.filter(id => !(id in this._c));
+    if (eksik.length && sb) {
+      try {
+        const { data, error } = await sb.from('avatarlar').select('user_id,avatar').in('user_id', eksik);
+        if (error) throw error;
+        eksik.forEach(id => { this._c[id] = null; });
+        (data || []).forEach(r => { this._c[r.user_id] = r.avatar; });
+      } catch (e) { /* tablo yoksa baş harfler gösterilir */ }
+    }
+    return Object.fromEntries(ids.map(id => [id, this._c[id] || null]));
+  },
+  async sinifim(cid) { const { data, error } = await sb.rpc('sinifim', { p_class: cid }); if (error) throw error; return data || []; },
+};
+
 const avatarHtml = (u, cls = 'avatar') => { const a = avatarOf(u); return a ? `<span class="${cls} av-svg">${avatarSvg(a)}</span>` : `<span class="${cls}">${esc(((u && u.name) || '?')[0].toLocaleUpperCase('tr'))}</span>`; };
 
 // Onaylı öğretmen mi? (Sunucu tarafı kurallar da aynı onaya bakar; bu yalnızca ekranı ayarlar)
@@ -581,6 +622,7 @@ function renderPersonal() {
   if (!w) return;
   w.hidden = true; // eski "Hoş geldin" rozeti yerine karşılama kartı (selamCiz) kullanılıyor
   if (u) { odevBandi(w); duelloBandi(w); }
+  Avatarlar.esitle();
 }
 
 // Ana sayfa karşılaması: avatar + "Merhaba, Ela!" + kişiye göre üçüncü kısayol

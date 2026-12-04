@@ -2200,3 +2200,16 @@ button.bd-top{cursor:pointer}
 .dl-onay .btn{padding:6px 12px;font-size:.9rem}
 .dl-rozet{display:inline-block;min-width:1.4em;padding:0 6px;border-radius:999px;background:var(--danger);color:#fff;font-size:.8rem;font-weight:800}
 @media (max-width:520px){.dl-vs{grid-template-columns:1fr}.dl-vs-ik{justify-self:center;font-size:1.3rem}}
+
+/* ---- 👥 Sınıfım ve paylaşılan avatarlar ---- */
+.dl-av{width:56px;height:56px;justify-self:center;font-size:1.4rem}
+.sn-bolum{margin-top:24px}
+.sn-sinif{background:#fff;border-radius:22px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.sn-sinif h3{font:800 1.2rem 'Baloo 2',cursive;margin-bottom:10px}
+.sn-sinif h3 small{font:700 .85rem inherit;color:var(--muted)}
+.sn-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px}
+.sn-kisi{display:grid;justify-items:center;gap:4px;text-align:center;padding:8px 4px;border-radius:16px}
+.sn-kisi b{font-size:.92rem;line-height:1.15;word-break:break-word}
+.sn-kisi small{font-weight:700;color:var(--lilac-dark);font-size:.75rem}
+.sn-kisi.ben{background:#FFF5CC}
+.sn-av{width:64px;height:64px;font-size:1.5rem}

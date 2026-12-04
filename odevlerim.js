@@ -12,9 +12,13 @@
     const u = await Auth.refresh().catch(() => Auth.current());
     if (!u) { app.innerHTML = empty('Önce giriş yap', 'Ödevlerini görmek için hesabınla giriş yapmalısın.', '<a class="btn btn-yellow" href="giris.html">Giriş Yap</a>'); return; }
     if (u.role === 'ogretmen') { app.innerHTML = empty('Bu sayfa öğrenciler için', 'Öğrencilerine ödev vermek için <b>Öğrenci Takibi</b> sayfasında sınıfını seçip <b>📚 Ödevler</b> sekmesini aç.', '<a class="btn btn-yellow" href="takip.html">📊 Öğrenci Takibi</a>'); return; }
-    let odevler, plays = [], siniflar = [], duellolar = [];
+    let odevler, plays = [], siniflar = [], duellolar = [], sinifim = [];
     try {
       [odevler, siniflar, duellolar] = await Promise.all([Odev.mine(), Classes.joined(), Duello.mine().catch(() => [])]);
+      [sinifim, avatarlar] = await Promise.all([
+        Promise.all(siniflar.map(s => Avatarlar.sinifim(s.class_id).then(k => ({ s, k })).catch(() => null))).then(x => x.filter(Boolean)),
+        Avatarlar.getir(duellolar.flatMap(d => [d.ogrenci_a, d.ogrenci_b])),
+      ]);
       if (odevler.length) {
         const ilk = odevler.reduce((m, o) => (o.created_at < m ? o.created_at : m), odevler[0].created_at);
         plays = (await Odev.myPlays(ilk)).map(p => ({ ...p, event: 'bitirdi' }));
@@ -41,9 +45,21 @@
       ? `<h2 class="od-h">⏳ Yapılacaklar</h2><div class="od-liste">${bekleyen.map(kart).join('')}</div>`
       : empty('Bekleyen ödevin yok 🎉', odevler.length ? 'Tüm ödevlerini bitirdin. Harika! İstersen Oyun Adası’nda serini sürdür.' : 'Öğretmenin ödev verdiğinde burada görünecek.', '<a class="btn btn-yellow" href="oyun-adasi.html">🏝️ Oyun Adası</a>');
     const bitenHtml = biten.length ? `<details class="od-biten"><summary>✅ Tamamlanan ödevler (${biten.length})</summary><div class="od-liste">${biten.map(kart).join('')}</div></details>` : '';
-    app.innerHTML = ozet + duelloHtml(duellolar, u) + bekleyenHtml + bitenHtml;
+    app.innerHTML = ozet + duelloHtml(duellolar, u) + bekleyenHtml + bitenHtml + sinifimHtml(sinifim, u);
     duelloBagla(duellolar, u);
     if (location.hash === '#duellolar') { const el = document.getElementById('duellolar'); if (el) el.scrollIntoView({ block: 'start' }); }
+  }
+
+  // ---- 👥 Sınıfım: öğretmen ve sınıf arkadaşlarının avatarları ----
+  let avatarlar = {};
+  function sinifimHtml(liste, u) {
+    if (!liste.length) return '';
+    return `<section class="sn-bolum" id="sinifim"><h2 class="od-h">👥 Sınıfım</h2>${liste.map(({ s, k }) => {
+      const ogr = k.filter(x => x.ogretmen), ark = k.filter(x => !x.ogretmen).sort((a, b) => (b.user_id === u.id) - (a.user_id === u.id) || a.ad.localeCompare(b.ad, 'tr'));
+      const kisi = (x, alt) => `<div class="sn-kisi${x.user_id === u.id ? ' ben' : ''}">${avatarKisi(x.ad, x.user_id === u.id ? avatarOf(u) : x.avatar, 'avatar sn-av')}<b>${x.user_id === u.id ? 'Sen' : esc(x.ad)}</b>${alt ? `<small>${alt}</small>` : ''}</div>`;
+      return `<div class="sn-sinif"><h3>🏫 ${esc(s.classes ? s.classes.name : 'Sınıf')} <small>${ark.length} öğrenci</small></h3>
+          <div class="sn-izgara">${ogr.map(x => kisi(x, 'Öğretmenin')).join('')}${ark.map(x => kisi(x, '')).join('')}</div></div>`;
+    }).join('')}<p class="dl-not">Avatarını <a href="avatarim.html">🎨 Avatarım</a> sayfasından değiştirebilirsin; sınıf arkadaşların ve öğretmenin de görür.</p></section>`;
   }
 
   // ---- ⚔️ Düellolar ----
@@ -92,9 +108,9 @@
           ${etiket}
         </div>
         <div class="dl-vs">
-          <div class="dl-oyuncu${du.kazanan && du.kazanan.id === ben.id ? ' kazan' : ''}"><span>Sen</span>${benYazi}</div>
+          <div class="dl-oyuncu${du.kazanan && du.kazanan.id === ben.id ? ' kazan' : ''}">${avatarKisi(u.name, avatarOf(u), 'avatar dl-av')}<span>Sen</span>${benYazi}</div>
           <div class="dl-vs-ik" aria-hidden="true">⚔️</div>
-          <div class="dl-oyuncu${du.kazanan && du.kazanan.id === rakip.id ? ' kazan' : ''}"><span>${esc(rakip.ad)}</span>${rakipYazi}</div>
+          <div class="dl-oyuncu${du.kazanan && du.kazanan.id === rakip.id ? ' kazan' : ''}">${avatarKisi(rakip.ad, avatarlar[rakip.id], 'avatar dl-av')}<span>${esc(rakip.ad)}</span>${rakipYazi}</div>
         </div>
         ${sonuc}${oyna}${rovans}
       </article>`;

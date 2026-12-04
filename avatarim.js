@@ -72,6 +72,7 @@
         const { error } = await sb.auth.updateUser({ data: { name: u.name, role: u.role, grade: u.grade, avatar: A } });
         if (error) throw error;
         await Auth.refresh();
+        await Avatarlar.kaydet(A).catch(() => {}); // sınıf arkadaşları ve öğretmen görsün
       } catch (e) { toast('Avatar hesabına kaydedilemedi; bu cihazda saklandı. İnternet bağlantını kontrol et.'); }
     }
     renderUserArea();

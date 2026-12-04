@@ -12,7 +12,8 @@
 
   let classes = [], selId = null, members = [], plays = [], view = 'oyun', detail = null, creating = false;
   let odevler = [], odevFormu = false; // odevler === null: odevler.sql henüz çalıştırılmamış
-  let duellolar = [], duelloFormu = false; // duellolar === null: duellolar.sql henüz çalıştırılmamış
+  let duellolar = [], duelloFormu = false;
+  let avatarlar = {}; // öğrenci id → paylaşılan avatar // duellolar === null: duellolar.sql henüz çalıştırılmamış
 
   const empty = (title, text, btn = '') => `<div class="empty"><b>${title}</b><p>${text}</p>${btn}</div>`;
 
@@ -38,6 +39,7 @@
     try {
       members = await Classes.members(selId);
       plays = await Classes.plays(members.map(m => m.student_id));
+      avatarlar = await Avatarlar.getir(members.map(m => m.student_id));
     } catch { toast('Öğrenci bilgileri yüklenemedi. İnternet bağlantını kontrol et.'); }
     try { odevler = await Odev.ofClass(selId); } catch { odevler = null; }
     try { duellolar = await Duello.ofClass(selId); } catch { duellolar = null; }
@@ -276,7 +278,7 @@
     if (!d) { detail = null; return duelloListe(cls); }
     const du = duelloDurum(d, null), b = oyunBilgi(d.oyun);
     const oyuncu = x => `<div class="dl-oyuncu${du.kazanan && du.kazanan.id === x.id ? ' kazan' : ''}">
-        <span>${du.kazanan && du.kazanan.id === x.id ? '🏆 ' : ''}${esc(x.ad)}</span>
+        ${avatarKisi(x.ad, avatarlar[x.id], 'avatar dl-av')}<span>${du.kazanan && du.kazanan.id === x.id ? '🏆 ' : ''}${esc(x.ad)}</span>
         ${x.s ? `<b>${skorYaz(x.s)}</b>${x.s.sure_ms != null ? `<small>⏱ ${sureYaz(x.s.sure_ms)}</small>` : ''}<small>${x.s.kaynak === 'elle' ? '✍️ elle girdi' : '🤖 oyundan otomatik'} · ${fmtDate(x.s.created_at)}</small>
           ${x.s.onay ? '' : `<span class="dl-onay"><small class="dl-bekle">⏳ Onayını bekliyor</small><button class="btn btn-mint" data-onay="${x.id}">✓ Onayla</button><button class="btn btn-plain" data-red="${x.id}">✗ Reddet</button></span>`}`
           : `<small>${du.bitti ? 'Oynamadı' : 'Henüz oynamadı'}</small>`}
@@ -350,7 +352,7 @@
     return `<p class="tk-note">Bir öğrenciye dokun: hangi oyunları oynadığını, puanlarını ve yanlış yaptığı soruları gör.</p>
       <div class="tk-list">${rows.map(r => `
         <button class="tk-row" data-student="${r.m.student_id}">
-          <span class="avatar" aria-hidden="true">${esc(r.m.student_name[0].toLocaleUpperCase('tr'))}</span>
+          ${avatarKisi(r.m.student_name, avatarlar[r.m.student_id])}
           <span class="tk-main"><b>${esc(r.m.student_name)}</b>
             <small>${r.done ? `✓ ${r.done} oyun bitirdi` : 'Henüz oyun bitirmedi'} · ${r.last ? `son: ${fmtDate(r.last)}` : 'hiç oynamadı'}${r.seri ? ` · <span class="tk-s seri">🔥 ${r.seri} gün seri</span>` : ''}${r.acik ? ` · <span class="tk-s mid">📚 ${r.acik} ödev bekliyor</span>` : ''}${r.yl ? ` · <span class="tk-s yl">❌ ${r.yl} yanlış cevap</span>` : ''}</small></span>
           <span class="tk-go" aria-hidden="true">›</span>
