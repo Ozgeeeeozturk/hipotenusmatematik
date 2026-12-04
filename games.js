@@ -247,6 +247,7 @@ function showResult(root, act, r, opts) {
 }
 
 function confetti() {
+  const Math = Object.assign(Object.create(globalThis.Math), { random: window.gercekRastgele || globalThis.Math.random }); // düelloda soru sırası bozulmasın
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
   const colors = ['#9EE6C9', '#C8A2E8', '#FFD84D', '#2E9E78', '#7B4FA8'];
@@ -357,6 +358,7 @@ function trackPlays() {
   setTimeout(open, 1500);
   const seen = new WeakSet();
   const yanlis = Yanlislar(stage);
+  const duello = duelloOyunu(stage);
   // Oyun bitmeden sayfadan çıkılırsa o ana kadarki yanlışlar da öğretmene ulaşsın
   const yarimKaydet = () => { if (!Auth.current()) return; const d = yanlis.al(); if (d.length) Classes.track(game, title(), 'acti', NaN, NaN, d); };
   addEventListener('pagehide', yarimKaydet);
@@ -372,9 +374,49 @@ function trackPlays() {
       const yildiz = r.querySelectorAll('.g-stars .on').length || (total ? Math.min(3, Math.round(3 * score / total)) : 1);
       const kayit = Classes.track(game, title(), 'bitirdi', score, total, yanlis.al(), yildiz);
       Seri.kaydet(game, yildiz);
+      duello.bitti(score, total);
       if (kayit) kayit.then(() => odevKontrol(game));
     });
   }).observe(stage, { childList: true, subtree: true });
+}
+
+// ⚔️ Düello oyunu (?duello=…): üstte rakip bandı; ilk bitişte skor ve süre otomatik kaydedilir (tek deneme)
+function duelloOyunu(stage) {
+  const id = new URLSearchParams(location.search).get('duello');
+  const bos = { bitti() {} };
+  if (!id || typeof Duello === 'undefined') return bos;
+  let d = null, hazir = false, yazildi = false, basla = null;
+  stage.addEventListener('pointerdown', () => { if (basla == null) basla = performance.now(); }, true);
+  const bant = document.createElement('div');
+  bant.className = 'dl-oyun-bant'; bant.setAttribute('role', 'status');
+  bant.innerHTML = '⚔️ Düello yükleniyor…';
+  stage.insertAdjacentElement('beforebegin', bant);
+  const yaz = html => { bant.innerHTML = html; };
+  (async () => {
+    const u = await Auth.refresh().catch(() => Auth.current());
+    if (!u) return yaz('⚔️ Düello skorunun kaydedilmesi için <a href="giris.html">giriş yap</a>.');
+    try { d = await Duello.get(id); } catch (e) { d = null; }
+    if (!d) return yaz('⚔️ Bu düello bulunamadı. Oyunu yine de oynayabilirsin ama skor düelloya yazılmaz.');
+    const du = duelloDurum(d, u.id);
+    if (!du.ben || ![d.ogrenci_a, d.ogrenci_b].includes(u.id)) return yaz('⚔️ Bu düello senin değil; skorun yazılmaz.');
+    if (du.ben.s) return yaz(`⚔️ Bu düelloyu zaten oynadın (skorun <b>${skorYaz(du.ben.s)}</b>). Tek deneme hakkın vardı; bu oyun düelloya sayılmaz. <a href="odevlerim.html#duellolar">Sonuca bak ›</a>`);
+    if (du.bitti) return yaz('⚔️ Bu düellonun süresi doldu; skor yazılmaz.');
+    hazir = true;
+    yaz(`⚔️ <b>Düello:</b> ${esc(du.rakip.ad)} ile · <b>tek deneme</b> · bitirince skorun ve süren otomatik kaydedilir. Beraberlikte hızlı olan kazanır!`);
+  })();
+  return {
+    async bitti(score, total) {
+      if (!hazir || yazildi) return;
+      yazildi = true;
+      if (!Number.isFinite(score)) { yaz('⚔️ Bu oyunun skoru okunamadı. Skorunu <a href="odevlerim.html#duellolar">Ödevlerim › Düellolar</a> bölümünden elle girebilirsin.'); return; }
+      const row = { duello_id: d.id, skor: Math.max(0, Math.round(score)), toplam: Number.isFinite(total) && total > 0 ? Math.round(total) : null, sure_ms: basla == null ? null : Math.round(performance.now() - basla), kaynak: 'oto', onay: true };
+      try {
+        await Duello.skorYaz(row);
+        yaz(`⚔️ Düello skorun kaydedildi: <b>${skorYaz(row)}</b>${row.sure_ms != null ? ' · ' + sureYaz(row.sure_ms) : ''}. <a href="odevlerim.html#duellolar">Sonuca bak ›</a>`);
+        toast('⚔️ <b>Düello skorun kaydedildi!</b> Rakibin oynayınca sonucu Ödevlerim sayfasında göreceksin.', 5000);
+      } catch (e) { yaz('⚔️ Skor kaydedilemedi (zaten kayıtlı olabilir ya da internet yok). <a href="odevlerim.html#duellolar">Düellolarım ›</a>'); }
+    },
+  };
 }
 
 // Öğrenci bir oyunu bitirince: bu oyun bir ödevdeyse ilerlemeyi bildir

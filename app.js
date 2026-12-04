@@ -1,5 +1,17 @@
 /* ================= Hipotenüs ortak betik ================= */
 
+// ---- ⚔️ Düello: iki öğrenciye aynı sorular gelsin diye oyun sayfası ?duello=…&tohum=… ile açılınca
+// Math.random tohumlu (mulberry32) olur. Süs efektleri (konfeti) gerçek rastgeleyi kullanır.
+(function () {
+  try {
+    const p = new URLSearchParams(location.search), t = Number(p.get('tohum'));
+    if (!p.get('duello') || !Number.isFinite(t)) return;
+    window.gercekRastgele = Math.random;
+    let a = t >>> 0;
+    Math.random = function () { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  } catch (e) {}
+})();
+
 // ---- Ünite / tema listeleri (tek kaynak: menü, sınıf kartları ve editör buradan oluşur) ----
 // 5, 6 ve 7. sınıflar: Türkiye Yüzyılı Maarif Modeli temaları, MEB'in resmi sırasıyla (tymm.meb.gov.tr, 2026-2027)
 // 8. sınıf: 2018 öğretim programı üniteleri
@@ -326,6 +338,46 @@ const Odev = {
     return this._q(q('game,score,total,yildiz,created_at')).catch(() => this._q(q('game,score,total,created_at')));
   },
 };
+// ---- ⚔️ Düellolar (kurallar: supabase/duellolar.sql) ----
+const Duello = {
+  _q(p) { return Classes._q(p); },
+  // Öğretmen
+  ofClass(classId) { return this._q(sb.from('duellolar').select('*,duello_skorlari(*)').eq('class_id', classId).order('created_at', { ascending: false })); },
+  create(row) { return this._q(sb.from('duellolar').insert(row).select('*,duello_skorlari(*)').single()); },
+  remove(id) { return this._q(sb.from('duellolar').delete().eq('id', id)); },
+  onayla(id, uid) { return this._q(sb.from('duello_skorlari').update({ onay: true }).eq('duello_id', id).eq('ogrenci_id', uid)); },
+  reddet(id, uid) { return this._q(sb.from('duello_skorlari').delete().eq('duello_id', id).eq('ogrenci_id', uid)); },
+  // Öğrenci (rakibin skoru, kurallar gereği ancak kendi skoru varsa gelir)
+  mine() { return this._q(sb.from('duellolar').select('*,classes(name),duello_skorlari(*)').order('son_tarih')); },
+  get(id) { return this._q(sb.from('duellolar').select('*,duello_skorlari(*)').eq('id', id).maybeSingle()); },
+  skorYaz(row) { return this._q(sb.from('duello_skorlari').insert(row)); },
+  rovans(id) { return this._q(sb.rpc('duello_rovans', { p_id: id })); },
+};
+// Bir düellonun durumu, bakan kişinin gözünden (uid: öğrenci ya da null = öğretmen)
+function duelloDurum(d, uid) {
+  const sk = d.duello_skorlari || [];
+  const s = id => sk.find(x => x.ogrenci_id === id) || null;
+  const A = { id: d.ogrenci_a, ad: d.ad_a, s: s(d.ogrenci_a) }, B = { id: d.ogrenci_b, ad: d.ad_b, s: s(d.ogrenci_b) };
+  const gecerli = x => x.s && x.s.onay;
+  const bitti = new Date(d.son_tarih + 'T23:59:59') < new Date();
+  let kazanan = null, sonuc = 'bekliyor'; // bekliyor | bitti | berabere | oynanmadi
+  const oran = x => (x.s.toplam ? x.s.skor / x.s.toplam : x.s.skor);
+  if (gecerli(A) && gecerli(B)) {
+    const fa = oran(A), fb = oran(B);
+    if (fa !== fb) kazanan = fa > fb ? A : B;
+    else if (A.s.sure_ms != null && B.s.sure_ms != null && A.s.sure_ms !== B.s.sure_ms) kazanan = A.s.sure_ms < B.s.sure_ms ? A : B;
+    sonuc = kazanan ? 'bitti' : 'berabere';
+  } else if (bitti) {
+    if (gecerli(A) !== gecerli(B)) { kazanan = gecerli(A) ? A : B; sonuc = 'bitti'; }
+    else sonuc = 'oynanmadi'; // ikisinin de geçerli skoru yok
+  }
+  const ben = uid ? (uid === A.id ? A : B) : null, rakip = uid ? (uid === A.id ? B : A) : null;
+  return { A, B, ben, rakip, kazanan, sonuc, bitti, rovans: (d.rovans_istek || []).length > 0 };
+}
+const sureYaz = ms => (ms == null ? '' : ms < 60000 ? `${Math.round(ms / 1000)} sn` : `${Math.floor(ms / 60000)} dk ${Math.round(ms % 60000 / 1000)} sn`);
+const skorYaz = s => (s ? `${s.skor}${s.toplam ? '/' + s.toplam : ''}` : '—');
+const oyunHref = (g, d) => (g.startsWith('oyun:') ? `oyun.html?id=${encodeURIComponent(g.slice(5))}&` : `${g}.html?`) + (d ? `duello=${d.id}&tohum=${d.tohum}` : '');
+
 // Yıldız kaydı olmayan eski kayıtlarda puandan tahmin
 const oyunYildizi = p => (p.yildiz != null ? p.yildiz : p.total ? Math.min(3, Math.round(3 * p.score / p.total)) : 1);
 // Bir öğrencinin bir ödevdeki ilerlemesi (plays: o öğrencinin kayıtları)
@@ -528,7 +580,7 @@ function renderPersonal() {
   selamCiz(u);
   if (!w) return;
   w.hidden = true; // eski "Hoş geldin" rozeti yerine karşılama kartı (selamCiz) kullanılıyor
-  if (u) odevBandi(w);
+  if (u) { odevBandi(w); duelloBandi(w); }
 }
 
 // Ana sayfa karşılaması: avatar + "Merhaba, Ela!" + kişiye göre üçüncü kısayol
@@ -574,6 +626,25 @@ async function odevBandi(after) {
     const ada = document.querySelector('.oa-giris');
     if (ada) ada.insertAdjacentElement('beforebegin', a); else after.insertAdjacentElement('afterend', a);
   } catch (e) { /* ödev tablosu yoksa ya da bağlantı yoksa sessizce geç */ }
+}
+
+// Ana sayfada öğrenciye "⚔️ Yeni düellon var!": oynamadığı, süresi dolmamış düellolar
+async function duelloBandi(after) {
+  document.querySelectorAll('.dl-ana-bant').forEach(x => x.remove());
+  const u = Auth.current();
+  if (!u || u.role === 'ogretmen' || !sb || typeof Duello === 'undefined') return;
+  try {
+    const bekleyen = (await Duello.mine()).filter(d => { const du = duelloDurum(d, u.id); return du.ben && !du.ben.s && !du.bitti; })
+      .sort((a, b) => a.son_tarih.localeCompare(b.son_tarih));
+    if (!bekleyen.length || (Auth.current() || {}).id !== u.id) return;
+    const d = bekleyen[0], du = duelloDurum(d, u.id);
+    const a = document.createElement('a');
+    a.className = 'dl-ana-bant'; a.href = 'odevlerim.html#duellolar';
+    a.innerHTML = `<span class="odev-bant-ik" aria-hidden="true">⚔️</span><span><b>${bekleyen.length > 1 ? bekleyen.length + ' düellon seni bekliyor!' : 'Yeni düellon var!'}</b><small>${esc(du.rakip.ad)} ile · ${esc(d.oyun_adi || d.oyun)} · son gün ${tarihKisa(d.son_tarih)}</small></span><span class="oa-giris-ok" aria-hidden="true">›</span>`;
+    document.querySelectorAll('.dl-ana-bant').forEach(x => x.remove());
+    const ada = document.querySelector('.oa-giris');
+    if (ada) ada.insertAdjacentElement('beforebegin', a); else after.insertAdjacentElement('afterend', a);
+  } catch (e) { /* düello tablosu yoksa sessizce geç */ }
 }
 
 // ---- 10 Kasım anma görseli ----
