@@ -330,7 +330,7 @@
     const Q = sorular(); let i = 0, puan = 0;
     const goster = () => {
       if (i >= Q.length) {
-        icerik.innerHTML = `<div class="g-result"><h2>${puan >= 7 ? '🏆 Harika!' : puan >= 5 ? '👏 Güzel iş!' : '💪 Biraz daha çalışalım'}</h2>
+        icerik.innerHTML = `<div class="g-result"><h2>${puan >= 7 ? '🏆 Harika!' : puan >= 5 ? '👏 Güzel iş!' : 'Biraz daha çalışalım'}</h2>
           <div class="g-score"><b>${puan}</b><span> / ${Q.length}</span></div>
           <p>${puan === Q.length ? 'Bütün prizma sorularını doğru yanıtladın!' : 'Keşfet, Görünümler ve Açınım bölümlerine dönüp tekrar deneyebilirsin.'}</p>
           <div class="g-result-btns"><button class="btn btn-yellow" id="pzTekrar">🔁 Yeni sorular</button></div></div>`;
