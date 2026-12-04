@@ -15,7 +15,7 @@
   const kosul = k => (k.yildiz ? `${k.yildiz} yıldız topla` : `${k.seri} günlük seri yap`);
 
   const BOLUM = [
-    { alan: 'sac', ad: '💇 Saç', secenek: AVATAR.sac, ad2: { kisa: 'Kısa', uzun: 'Uzun', kahkulsuz: 'Kahkülsüz', kut: 'Küt', kivircik: 'Kıvırcık', topuz: 'Topuz', atkuyrugu: 'At kuyruğu', diken: 'Dikenli', kel: 'Saçsız' } },
+    { alan: 'sac', ad: '💇 Saç', secenek: AVATAR.sac, ad2: { kisa: 'Kısa', uzun: 'Uzun', kahkulsuz: 'Kahkülsüz', kisakahkulsuz: 'Kısa kahkülsüz', kut: 'Küt', kivircik: 'Kıvırcık', topuz: 'Topuz', atkuyrugu: 'At kuyruğu', diken: 'Dikenli', kel: 'Saçsız' } },
     { alan: 'sacRenk', ad: '🎨 Saç rengi', renk: AVATAR.sacRenk },
     { alan: 'ten', ad: '🙂 Ten rengi', renk: AVATAR.ten },
     { alan: 'goz', ad: '👀 Gözler', secenek: AVATAR.goz, ad2: { mutlu: 'Gülen', normal: 'Tatlı', buyuk: 'Parıltılı', kirpma: 'Göz kırpma' } },
@@ -25,6 +25,7 @@
     { alan: 'arka', ad: '🖼️ Arka plan', renk: AVATAR.arka },
   ];
 
+  let aktif = 'sac'; // açık sekme: tek seferde yalnızca bir bölümün seçenekleri görünür
   function ciz() {
     const u = Auth.current();
     app.innerHTML = `<div class="av-duzen">
@@ -34,7 +35,9 @@
           <div class="av-dugmeler"><button class="btn btn-plain" id="avRastgele">🎲 Rastgele</button><button class="btn btn-yellow" id="avKaydet">💾 Kaydet</button></div>
           <p class="av-not">${u ? 'Avatarın hesabına kaydedilir; her cihazda aynı görünür.' : 'Giriş yapmadığın için avatarın yalnızca bu cihazda saklanır.'}</p>
         </div>
-        <div class="av-bolumler">${BOLUM.map(b => `<section class="av-bolum"><h2>${b.ad}</h2><div class="av-secenekler">${
+        <div class="av-bolumler">
+          <div class="av-sekmeler" role="tablist" aria-label="Parçalar">${BOLUM.map(b => `<button type="button" role="tab" class="av-sekme${b.alan === aktif ? ' on' : ''}" data-sekme="${b.alan}" aria-selected="${b.alan === aktif}">${b.ad}</button>`).join('')}</div>
+          ${BOLUM.filter(b => b.alan === aktif).map(b => `<section class="av-bolum" role="tabpanel" aria-label="${b.ad}"><div class="av-secenekler">${
           (b.renk ? b.renk.map((c, i) => [i, c]) : b.secenek.map(s => [s, null])).map(([deger, c]) => {
             const k = kilit(b.alan, deger), kapali = !acik(k), sec = A[b.alan] === deger;
             const ornek = c ? `<span class="av-renk" style="background:${c}"></span>` : `<span class="av-mini">${avatarSvg(Object.assign({}, A, { [b.alan]: deger }))}</span>`;
@@ -42,6 +45,7 @@
               ${ornek}${b.ad2 ? `<small>${b.ad2[deger]}</small>` : ''}${kapali ? `<span class="av-kilit">🔒<i>${kosul(k)}</i></span>` : ''}</button>`;
           }).join('')}</div></section>`).join('')}</div>
       </div>`;
+    app.querySelectorAll('.av-sekme').forEach(b => b.addEventListener('click', () => { aktif = b.dataset.sekme; ciz(); }));
     app.querySelectorAll('.av-sec').forEach(b => b.addEventListener('click', () => {
       if (b.classList.contains('kilitli')) { toast(`🔒 Bu parçanın kilidi açılmadı: ${b.title.replace('Kilidi açmak için: ', '')}`); return; }
       const d = b.dataset.deger;

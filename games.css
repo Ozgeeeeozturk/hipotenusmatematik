@@ -2077,7 +2077,24 @@ button.bd-top{cursor:pointer}
 .av-sec.kilitli .av-mini,.av-sec.kilitli .av-renk{filter:grayscale(1) opacity(.45)}
 .av-kilit{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1px;font-size:1.2rem}
 .av-kilit i{font-style:normal;font-size:.6rem;font-weight:800;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 4px;line-height:1.15;text-align:center}
-@media (max-width:760px){.av-duzen{grid-template-columns:1fr}.av-onizleme{position:static}.av-buyuk{width:150px;height:150px}}
+.av-sekmeler{display:flex;flex-wrap:wrap;gap:6px}
+.av-sekme{font:800 .88rem 'Nunito',sans-serif;padding:7px 12px;border-radius:999px;border:2px solid var(--lilac-light);background:var(--white);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+.av-sekme.on{background:var(--lilac-dark);border-color:var(--lilac-dark);color:#fff}
+.av-bolumler{align-content:start}
+/* Telefonda: avatar üstte yapışık ve yatay, seçenekler hemen altında; kaydırmadan seçip değişimi görürsün */
+@media (max-width:760px){
+  .av-duzen{grid-template-columns:1fr;gap:12px}
+  .av-onizleme{top:calc(var(--header-h) + var(--safe-t) + 6px);z-index:5;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:6px 14px;padding:12px 14px;border-radius:20px}
+  .av-buyuk{width:104px;height:104px;grid-row:span 3;box-shadow:0 0 0 5px var(--yellow),0 6px 16px rgba(45,36,64,.18)}
+  .av-ilerleme{text-align:left;font-size:.85rem}
+  .av-dugmeler{flex-wrap:wrap}
+  .av-dugmeler .btn{padding:7px 11px;font-size:.88rem;white-space:nowrap}
+  .av-not{text-align:left;font-size:.72rem}
+  .av-sekmeler{gap:5px}
+  .av-sekme{font-size:.8rem;padding:5px 9px}
+  .av-mini{width:46px;height:46px}
+  .av-sec{min-width:56px}
+}
 
 /* Oyunlar: sınıf düğmeleri site renkleriyle (5 nane, 6 lila, 7 sarı, 8 nane→lila) */
 .oy-sinif[data-grade="5"]{background:var(--mint-light)}
