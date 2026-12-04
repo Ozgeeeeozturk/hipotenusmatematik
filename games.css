@@ -2291,3 +2291,17 @@ button.bd-top{cursor:pointer}
   .bd-coz-ekran .bd-cozum .bd-top{width:26px;height:26px;font-size:.95rem}
   .bd-coz-ekran .bd-cozum .bd-top-kutu small{font-size:.55rem}
 }
+
+/* ---- Basamak Avı: soru + 4 şık + geri bildirim tek ekranda ---- */
+.bd-av-ekran .bd-av-ust{margin-bottom:4px}
+.bd-av-ekran .g-timer{margin-bottom:10px}
+.bd-av-ekran .g-card{padding:16px 14px;margin-bottom:12px}
+.bd-av-ekran .g-options{gap:10px}
+.bd-av-ekran .g-opt{min-height:52px;padding:10px 12px}
+.bd-av-ekran .pg-fb{margin:8px 0 0;min-height:1.3em}
+@media (max-width:600px){
+  .bd-av-ekran .g-card{padding:12px 10px;font-size:1.12rem}
+  .bd-av-ekran .g-options{grid-template-columns:1fr 1fr;gap:8px}
+  .bd-av-ekran .g-opt{min-height:50px;padding:8px;gap:6px;font-size:.9rem;overflow-wrap:normal}
+  .bd-av-ekran .g-opt b{width:24px;height:24px;border-radius:8px;font-size:.8rem}
+}

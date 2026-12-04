@@ -52,7 +52,7 @@
 
   // Soru ekranı tek bakışta görünsün: sıkı düzen sınıfı + sayfayı oyunun başına kaydır
   function ekran(cls) {
-    stage.classList.remove('bd-tablo-ekran', 'bd-coz-ekran');
+    stage.classList.remove('bd-tablo-ekran', 'bd-coz-ekran', 'bd-av-ekran');
     if (!cls) return;
     stage.classList.add(cls);
     setTimeout(kaydir, 150);
@@ -334,7 +334,7 @@
     let i = 0, puan = 0, seri = 0, enIyiSeri = 0, zaman = null;
     const goster = () => {
       const q = sorular[i], sec = shuffle(q.sec);
-      ekran(); stage.innerHTML = `
+      ekran('bd-av-ekran'); stage.innerHTML = `
         ${progressBar(i, sorular.length)}
         <div class="bd-av-ust"><span>Puan: <b>${puan}</b></span><span class="bd-seri${seri >= 2 ? ' sicak' : ''}">🔥 Seri: <b>${seri}</b></span></div>
         <div class="g-timer"><div class="g-timer-fill" style="animation-duration:${SURE}s"></div></div>
