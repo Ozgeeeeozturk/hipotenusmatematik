@@ -47,6 +47,7 @@
     const bitenHtml = biten.length ? `<details class="od-biten"><summary>✅ Tamamlanan ödevler (${biten.length})</summary><div class="od-liste">${biten.map(kart).join('')}</div></details>` : '';
     app.innerHTML = ozet + duelloHtml(duellolar, u) + bekleyenHtml + bitenHtml + sinifimHtml(sinifim, u);
     duelloBagla(duellolar, u);
+    davetBagla(sinifim);
     if (location.hash === '#duellolar') { const el = document.getElementById('duellolar'); if (el) el.scrollIntoView({ block: 'start' }); }
   }
 
@@ -56,8 +57,8 @@
     if (!liste.length) return '';
     return `<section class="sn-bolum" id="sinifim"><h2 class="od-h">👥 Sınıfım</h2>${liste.map(({ s, k }) => {
       const ogr = k.filter(x => x.ogretmen), ark = k.filter(x => !x.ogretmen).sort((a, b) => (b.user_id === u.id) - (a.user_id === u.id) || a.ad.localeCompare(b.ad, 'tr'));
-      const kisi = (x, alt) => `<div class="sn-kisi${x.user_id === u.id ? ' ben' : ''}">${avatarKisi(x.ad, x.user_id === u.id ? avatarOf(u) : x.avatar, 'avatar sn-av')}<b>${x.user_id === u.id ? 'Sen' : esc(x.ad)}</b>${alt ? `<small>${alt}</small>` : ''}</div>`;
-      return `<div class="sn-sinif"><h3>🏫 ${esc(s.classes ? s.classes.name : 'Sınıf')} <small>${ark.length} öğrenci</small></h3>
+      const kisi = (x, alt) => `<div class="sn-kisi${x.user_id === u.id ? ' ben' : ''}">${avatarKisi(x.ad, x.user_id === u.id ? avatarOf(u) : x.avatar, 'avatar sn-av')}<b>${x.user_id === u.id ? 'Sen' : esc(x.ad)}</b>${alt ? `<small>${alt}</small>` : ''}${!x.ogretmen && x.user_id !== u.id ? `<button class="sn-duello" data-davet="${x.user_id}" data-sinif="${s.class_id}" data-ad="${esc(x.ad)}" aria-label="${esc(x.ad)} ile düello">⚔️ Düello</button>` : ''}</div>`;
+      return `<div class="sn-sinif"><h3>🏫 ${esc(s.classes ? s.classes.name : 'Sınıf')} <small>${ark.length} öğrenci</small></h3>${ark.length > 1 ? '<p class="dl-not sn-ipucu">Bir arkadaşının <b>⚔️ Düello</b> düğmesine dokun, oyun seç ve davet gönder!</p>' : ''}
           <div class="sn-izgara">${ogr.map(x => kisi(x, 'Öğretmenin')).join('')}${ark.map(x => kisi(x, '')).join('')}</div></div>`;
     }).join('')}<p class="dl-not">Avatarını <a href="avatarim.html">🎨 Avatarım</a> sayfasından değiştirebilirsin; sınıf arkadaşların ve öğretmenin de görür.</p></section>`;
   }
@@ -65,12 +66,12 @@
   // ---- ⚔️ Düellolar ----
   function duelloHtml(liste, u) {
     if (!liste.length) return '';
-    const sira = d => { const du = duelloDurum(d, u.id); return !du.ben.s && !du.bitti ? 0 : du.sonuc === 'bekliyor' ? 1 : 2; };
+    const sira = d => { const du = duelloDurum(d, u.id); return du.gelen ? -1 : du.sonuc === 'davet' ? 1 : du.davet ? 2 : !du.ben.s && !du.bitti ? 0 : du.sonuc === 'bekliyor' ? 1 : 2; };
     const sirali = liste.slice().sort((a, b) => sira(a) - sira(b) || b.created_at.localeCompare(a.created_at));
     const acik = sirali.filter(d => sira(d) < 2), kapali = sirali.filter(d => sira(d) === 2);
     return `<section id="duellolar" class="dl-bolum">
         <h2 class="od-h">⚔️ Düellolar</h2>
-        ${acik.length ? `<div class="od-liste">${acik.map(d => duelloKart(d, u)).join('')}</div>` : '<p class="dl-bos">Bekleyen düellon yok. Öğretmenin seni bir arkadaşınla eşleştirince burada görünecek.</p>'}
+        ${acik.length ? `<div class="od-liste">${acik.map(d => duelloKart(d, u)).join('')}</div>` : '<p class="dl-bos">Bekleyen düellon yok. Aşağıdaki <a href="#sinifim">👥 Sınıfım</a> bölümünden bir arkadaşına düello daveti gönderebilirsin.</p>'}
         ${kapali.length ? `<details class="od-biten"><summary>🏁 Biten düellolar (${kapali.length})</summary><div class="od-liste">${kapali.map(d => duelloKart(d, u)).join('')}</div></details>` : ''}
       </section>`;
   }
@@ -78,6 +79,7 @@
   function duelloKart(d, u) {
     const du = duelloDurum(d, u.id), ben = du.ben, rakip = du.rakip, k = kalanGun(d.son_tarih);
     const b = BUILTIN[d.oyun] || { title: d.oyun_adi || d.oyun, icon: '🎲' };
+    if (du.davet) return davetKart(d, u, du, b);
     const benYazi = ben.s ? `<b>${skorYaz(ben.s)}</b>${ben.s.sure_ms != null ? `<small>⏱ ${sureYaz(ben.s.sure_ms)}</small>` : ''}${ben.s.onay ? '' : '<small class="dl-bekle">⏳ öğretmen onayı bekliyor</small>'}`
       : du.bitti ? '<small>Oynamadın</small>' : '<small>Henüz oynamadın</small>';
     const rakipYazi = !ben.s && !du.bitti ? '<small>🔒 Önce sen oyna, sonra görürsün</small>'
@@ -88,7 +90,8 @@
     else if (du.sonuc === 'berabere') sonuc = '<div class="dl-sonuc kazan">🤝 Berabere! İkiniz de harikaydınız.</div>';
     else if (du.sonuc === 'oynanmadi') sonuc = '<div class="dl-sonuc">⌛ Süre doldu, düello oynanmadı.</div>';
     const istedim = (d.rovans_istek || []).includes(u.id);
-    const rovans = du.sonuc !== 'bekliyor'
+    const rovans = du.sonuc !== 'bekliyor' && d.davet_eden ? `<button class="btn btn-plain dl-rovans" data-yeniden="${d.id}">🔁 Rövanş daveti gönder</button>`
+      : du.sonuc !== 'bekliyor'
       ? (istedim ? '<p class="dl-not">🔁 Rövanş istedin. Öğretmenin uygun görürse yeni düello açacak.</p>' : `<button class="btn btn-plain dl-rovans" data-rovans="${d.id}">🔁 Rövanş iste</button>`) : '';
     const oyna = !ben.s && !du.bitti ? `<div class="dl-eylem">
         <a class="btn btn-yellow" href="${oyunHref(d.oyun, d)}">⚔️ Oyna (tek deneme)</a>
@@ -116,7 +119,73 @@
       </article>`;
   }
 
+  function davetKart(d, u, du, b) {
+    const rakip = du.rakip;
+    const bas = du.gelen ? `📨 <b>${esc(rakip.ad)}</b> seni düelloya çağırıyor!`
+      : du.sonuc === 'davet' ? `📨 <b>${esc(rakip.ad)}</b> davetine yanıt bekleniyor`
+        : du.sonuc === 'reddedildi' ? (d.davet_eden === u.id ? `🚫 ${esc(rakip.ad)} bu sefer daveti kabul etmedi` : '🚫 Daveti kabul etmedin')
+          : '⌛ Davet zamanında yanıtlanmadı';
+    const eylem = du.gelen ? `<div class="btns"><button class="btn btn-mint" data-kabul="${d.id}">✓ Kabul et</button><button class="btn btn-plain" data-redd="${d.id}">Şimdi değil</button></div>`
+      : du.sonuc === 'davet' ? `<div class="btns"><button class="btn btn-plain" data-iptal="${d.id}">Daveti geri al</button></div>` : '';
+    return `<article class="od-kart dl-kart dl-davet${du.gelen ? ' gelen' : ''}">
+        <div class="dl-davet-bas">${avatarKisi(rakip.ad, avatarlar[rakip.id], 'avatar dl-av')}<div><p>${bas}</p><small>${b.icon} ${esc(b.title)} · 🏫 ${esc(d.classes ? d.classes.name : 'Sınıf')}${du.sonuc === 'davet' ? ' · kabul edilince 3 gün süre başlar' : ''}</small></div></div>
+        ${eylem}
+      </article>`;
+  }
+
+  // Sınıf arkadaşına düello daveti: oyun seçme penceresi
+  function davetBagla(sinifim) {
+    app.querySelectorAll('[data-davet]').forEach(btn => btn.addEventListener('click', () => {
+      const kayit = sinifim.find(x => x.s.class_id === btn.dataset.sinif);
+      const sinif = kayit && kayit.s.classes || {}, ad = btn.dataset.ad;
+      const oyunlar = BUILTIN_GAMES.filter(g => !sinif.grade || g.grades.includes(sinif.grade));
+      const back = document.createElement('div');
+      back.className = 'modal-back';
+      back.innerHTML = `<div class="modal modal-mint" role="dialog" aria-modal="true" aria-labelledby="dvBaslik"><div class="modal-body">
+          <h3 id="dvBaslik">⚔️ ${esc(ad)} ile düello</h3>
+          <p>Bir oyun seç ve davet gönder. ${esc(ad)} kabul edince ikinize de <b>aynı sorular</b> gelir; <b>tek deneme</b> hakkınız ve 3 gün süreniz olur. Beraberlikte hızlı olan kazanır.</p>
+          <input class="input" id="dvAra" placeholder="🔎 Oyun ara…" autocomplete="off">
+          <div class="tk-oyun-sec" id="dvOyunlar">${oyunlar.map(g => { const id = g.href.replace(/\.html$/, ''); return `<label data-ad="${esc((g.title + ' ' + (g.unit || '')).toLocaleLowerCase('tr'))}"><input type="radio" name="dvoy" value="${id}" data-baslik="${esc(g.title)}"><span>${g.icon} ${esc(g.title)}${g.unit ? `<small>${esc(g.unit)}</small>` : ''}</span></label>`; }).join('')}</div>
+          <div class="form-error" id="dvHata" role="alert" hidden></div>
+          <div class="modal-actions"><button class="btn btn-plain" id="dvKapat">Vazgeç</button><button class="btn btn-yellow" id="dvGonder" style="justify-content:center">⚔️ Davet Gönder</button></div>
+        </div></div>`;
+      document.body.appendChild(back);
+      const $ = s => back.querySelector(s);
+      const kapat = () => { back.remove(); document.removeEventListener('keydown', esc_); };
+      const esc_ = e => { if (e.key === 'Escape') kapat(); };
+      document.addEventListener('keydown', esc_);
+      back.addEventListener('click', e => { if (e.target === back) kapat(); });
+      $('#dvKapat').addEventListener('click', kapat);
+      $('#dvAra').addEventListener('input', e => {
+        const q = e.target.value.trim().toLocaleLowerCase('tr');
+        back.querySelectorAll('#dvOyunlar label').forEach(l => { l.hidden = q && !l.dataset.ad.includes(q) && !l.querySelector('input').checked; });
+      });
+      $('#dvGonder').addEventListener('click', async () => {
+        const sec = back.querySelector('input[name=dvoy]:checked'), hata = $('#dvHata');
+        if (!sec) { hata.textContent = 'Önce bir oyun seç.'; hata.hidden = false; return; }
+        const g = $('#dvGonder'); g.disabled = true; g.textContent = 'Gönderiliyor…';
+        try {
+          await Duello.davet(btn.dataset.sinif, btn.dataset.davet, sec.value, sec.dataset.baslik);
+          kapat(); toast(`📨 <b>${esc(ad)}</b> düello davetini aldı! Kabul edince burada göreceksin.`, 4500); start();
+        } catch (e) {
+          hata.textContent = (e && e.message && !/fetch|network/i.test(e.message)) ? e.message : 'Davet gönderilemedi. İnternet bağlantını kontrol et.';
+          hata.hidden = false; g.disabled = false; g.textContent = '⚔️ Davet Gönder';
+        }
+      });
+      $('#dvAra').focus();
+    }));
+  }
+
   function duelloBagla(liste, u) {
+    const islem = (sec, fn, ok) => app.querySelectorAll(sec).forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await fn(b); if (ok) toast(ok, 4000); start(); }
+      catch (e) { b.disabled = false; toast(e && e.message && !/fetch|network/i.test(e.message) ? esc(e.message) : 'İşlem yapılamadı. İnternet bağlantını kontrol et.'); }
+    }));
+    islem('[data-kabul]', b => Duello.yanit(b.dataset.kabul, true), '⚔️ <b>Düello başladı!</b> 3 gün içinde tek denemeyle oyna.');
+    islem('[data-redd]', b => Duello.yanit(b.dataset.redd, false), 'Davet kapatıldı.');
+    islem('[data-iptal]', b => Duello.iptal(b.dataset.iptal), 'Davetin geri alındı.');
+    islem('[data-yeniden]', b => { const d = liste.find(x => x.id === b.dataset.yeniden), r = duelloDurum(d, Auth.current().id).rakip; return Duello.davet(d.class_id, r.id, d.oyun, d.oyun_adi); }, '📨 Rövanş daveti gönderildi!');
     app.querySelectorAll('[data-rovans]').forEach(b => b.addEventListener('click', async () => {
       b.disabled = true;
       try { await Duello.rovans(b.dataset.rovans); toast('🔁 Rövanş isteğin öğretmenine iletildi.'); start(); }

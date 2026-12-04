@@ -1914,7 +1914,7 @@ button.bd-top{cursor:pointer}
 .od-program input{width:100%;min-width:40px;font:700 .8rem 'Nunito',sans-serif!important;padding:4px!important;border-width:1.5px!important;border-radius:6px!important;text-align:center}
 .od-belge .od-sayfa{border-bottom:2px dashed #C9BFE0;padding-bottom:26px;margin-bottom:26px}
 .od-belge .od-sayfa:last-child{border-bottom:0;margin-bottom:0}
-.od-h{text-align:center;font:700 13pt 'Times New Roman',Times,serif;margin:0 0 14px}
+.od-sayfa .od-h{text-align:center;font:700 13pt 'Times New Roman',Times,serif;margin:0 0 14px}
 .od-kapak{display:grid;gap:10px;min-height:560px;align-content:space-between}
 .od-kapak-orta{text-align:center;margin:60px 0}
 .od-kapak-yil{font:700 22pt 'Times New Roman',Times,serif}
@@ -2213,3 +2213,15 @@ button.bd-top{cursor:pointer}
 .sn-kisi small{font-weight:700;color:var(--lilac-dark);font-size:.75rem}
 .sn-kisi.ben{background:#FFF5CC}
 .sn-av{width:64px;height:64px;font-size:1.5rem}
+
+/* ---- ⚔️ Öğrenci düello davetleri ---- */
+.sn-duello{border:none;border-radius:999px;background:var(--lilac-light,#F1EAFB);color:var(--lilac-dark);font-weight:800;font-size:.78rem;padding:4px 10px;cursor:pointer;font-family:inherit}
+.sn-duello:hover,.sn-duello:focus-visible{background:#FFE07A;color:var(--ink)}
+.sn-ipucu{margin:-4px 0 10px}
+.dl-davet{gap:12px}
+.dl-davet.gelen{border-top-color:#FFC928;background:linear-gradient(180deg,#FFF9DF,#fff 60%)}
+.dl-davet-bas{display:flex;gap:12px;align-items:center}
+.dl-davet-bas p{font:700 1.08rem/1.25 'Baloo 2',cursive}
+.dl-davet-bas small{font-weight:700;color:var(--muted)}
+.dl-davet-bas .dl-av{flex-shrink:0}
+.modal .tk-oyun-sec{grid-template-columns:1fr;max-height:min(46vh,320px)}

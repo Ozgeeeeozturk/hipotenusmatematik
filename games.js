@@ -400,6 +400,7 @@ function duelloOyunu(stage) {
     const du = duelloDurum(d, u.id);
     if (!du.ben || ![d.ogrenci_a, d.ogrenci_b].includes(u.id)) return yaz('⚔️ Bu düello senin değil; skorun yazılmaz.');
     if (du.ben.s) return yaz(`⚔️ Bu düelloyu zaten oynadın (skorun <b>${skorYaz(du.ben.s)}</b>). Tek deneme hakkın vardı; bu oyun düelloya sayılmaz. <a href="odevlerim.html#duellolar">Sonuca bak ›</a>`);
+    if (du.davet) return yaz(du.sonuc === 'davet' ? '⚔️ Bu düello daveti henüz kabul edilmedi; skor yazılmaz. <a href="odevlerim.html#duellolar">Düellolarım ›</a>' : '⚔️ Bu düello daveti kabul edilmedi; skor yazılmaz.');
     if (du.bitti) return yaz('⚔️ Bu düellonun süresi doldu; skor yazılmaz.');
     hazir = true;
     yaz(`⚔️ <b>Düello:</b> ${esc(du.rakip.ad)} ile · <b>tek deneme</b> · bitirince skorun ve süren otomatik kaydedilir. Beraberlikte hızlı olan kazanır!`);

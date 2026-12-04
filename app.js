@@ -393,6 +393,10 @@ const Duello = {
   get(id) { return this._q(sb.from('duellolar').select('*,duello_skorlari(*)').eq('id', id).maybeSingle()); },
   skorYaz(row) { return this._q(sb.from('duello_skorlari').insert(row)); },
   rovans(id) { return this._q(sb.rpc('duello_rovans', { p_id: id })); },
+  // Öğrenciden öğrenciye davet (duello-davet.sql)
+  davet(classId, rakipId, oyun, oyunAdi) { return this._q(sb.rpc('duello_davet', { p_class: classId, p_rakip: rakipId, p_oyun: oyun, p_oyun_adi: oyunAdi || '' })); },
+  yanit(id, kabul) { return this._q(sb.rpc('duello_davet_yanit', { p_id: id, p_kabul: kabul })); },
+  iptal(id) { return this._q(sb.rpc('duello_davet_iptal', { p_id: id })); },
 };
 // Bir düellonun durumu, bakan kişinin gözünden (uid: öğrenci ya da null = öğretmen)
 function duelloDurum(d, uid) {
@@ -401,6 +405,12 @@ function duelloDurum(d, uid) {
   const A = { id: d.ogrenci_a, ad: d.ad_a, s: s(d.ogrenci_a) }, B = { id: d.ogrenci_b, ad: d.ad_b, s: s(d.ogrenci_b) };
   const gecerli = x => x.s && x.s.onay;
   const bitti = new Date(d.son_tarih + 'T23:59:59') < new Date();
+  const ben0 = uid ? (uid === A.id ? A : B) : null, rakip0 = uid ? (uid === A.id ? B : A) : null;
+  // Öğrenci daveti: kabul edilmeden düello başlamaz (davet | reddedildi | yanitsiz)
+  if (d.durum === 'bekliyor' || d.durum === 'reddedildi') {
+    const sonuc = d.durum === 'reddedildi' ? 'reddedildi' : bitti ? 'yanitsiz' : 'davet';
+    return { A, B, ben: ben0, rakip: rakip0, kazanan: null, sonuc, bitti: sonuc !== 'davet', rovans: false, davet: true, gelen: sonuc === 'davet' && uid === d.ogrenci_b };
+  }
   let kazanan = null, sonuc = 'bekliyor'; // bekliyor | bitti | berabere | oynanmadi
   const oran = x => (x.s.toplam ? x.s.skor / x.s.toplam : x.s.skor);
   if (gecerli(A) && gecerli(B)) {
@@ -413,7 +423,7 @@ function duelloDurum(d, uid) {
     else sonuc = 'oynanmadi'; // ikisinin de geçerli skoru yok
   }
   const ben = uid ? (uid === A.id ? A : B) : null, rakip = uid ? (uid === A.id ? B : A) : null;
-  return { A, B, ben, rakip, kazanan, sonuc, bitti, rovans: (d.rovans_istek || []).length > 0 };
+  return { A, B, ben, rakip, kazanan, sonuc, bitti, rovans: (d.rovans_istek || []).length > 0, davet: false, gelen: false };
 }
 const sureYaz = ms => (ms == null ? '' : ms < 60000 ? `${Math.round(ms / 1000)} sn` : `${Math.floor(ms / 60000)} dk ${Math.round(ms % 60000 / 1000)} sn`);
 const skorYaz = s => (s ? `${s.skor}${s.toplam ? '/' + s.toplam : ''}` : '—');
@@ -676,13 +686,15 @@ async function duelloBandi(after) {
   const u = Auth.current();
   if (!u || u.role === 'ogretmen' || !sb || typeof Duello === 'undefined') return;
   try {
-    const bekleyen = (await Duello.mine()).filter(d => { const du = duelloDurum(d, u.id); return du.ben && !du.ben.s && !du.bitti; })
-      .sort((a, b) => a.son_tarih.localeCompare(b.son_tarih));
+    const hepsi = await Duello.mine();
+    const gelen = hepsi.filter(d => duelloDurum(d, u.id).gelen);
+    const bekleyen = gelen.concat(hepsi.filter(d => { const du = duelloDurum(d, u.id); return !du.davet && du.ben && !du.ben.s && !du.bitti; })
+      .sort((a, b) => a.son_tarih.localeCompare(b.son_tarih)));
     if (!bekleyen.length || (Auth.current() || {}).id !== u.id) return;
     const d = bekleyen[0], du = duelloDurum(d, u.id);
     const a = document.createElement('a');
     a.className = 'dl-ana-bant'; a.href = 'odevlerim.html#duellolar';
-    a.innerHTML = `<span class="odev-bant-ik" aria-hidden="true">⚔️</span><span><b>${bekleyen.length > 1 ? bekleyen.length + ' düellon seni bekliyor!' : 'Yeni düellon var!'}</b><small>${esc(du.rakip.ad)} ile · ${esc(d.oyun_adi || d.oyun)} · son gün ${tarihKisa(d.son_tarih)}</small></span><span class="oa-giris-ok" aria-hidden="true">›</span>`;
+    a.innerHTML = `<span class="odev-bant-ik" aria-hidden="true">⚔️</span><span><b>${du.gelen ? `${esc(du.rakip.ad)} seni düelloya çağırdı!` : bekleyen.length > 1 ? bekleyen.length + ' düellon seni bekliyor!' : 'Yeni düellon var!'}</b><small>${du.gelen ? `${esc(d.oyun_adi || d.oyun)} · kabul ediyor musun?` : `${esc(du.rakip.ad)} ile · ${esc(d.oyun_adi || d.oyun)} · son gün ${tarihKisa(d.son_tarih)}`}</small></span><span class="oa-giris-ok" aria-hidden="true">›</span>`;
     document.querySelectorAll('.dl-ana-bant').forEach(x => x.remove());
     const ada = document.querySelector('.oa-giris');
     if (ada) ada.insertAdjacentElement('beforebegin', a); else after.insertAdjacentElement('afterend', a);

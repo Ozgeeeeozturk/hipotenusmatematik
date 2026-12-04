@@ -234,19 +234,19 @@
     const is = duellolar.reduce((t, d) => t + duelloIsler(d), 0);
     return is ? ` <span class="dl-rozet">${is}</span>` : ` (${duellolar.length})`;
   }
-  const duelloSonucYazi = du => (du.sonuc === 'bitti' ? `🏆 ${esc(du.kazanan.ad)} kazandı` : du.sonuc === 'berabere' ? '🤝 Berabere' : du.sonuc === 'oynanmadi' ? '⌛ Oynanmadı' : '⏳ Devam ediyor');
+  const duelloSonucYazi = du => (du.sonuc === 'davet' ? '📨 Davet yanıt bekliyor' : du.sonuc === 'reddedildi' ? '🚫 Davet reddedildi' : du.sonuc === 'yanitsiz' ? '⌛ Davet yanıtlanmadı' : du.sonuc === 'bitti' ? `🏆 ${esc(du.kazanan.ad)} kazandı` : du.sonuc === 'berabere' ? '🤝 Berabere' : du.sonuc === 'oynanmadi' ? '⌛ Oynanmadı' : '⏳ Devam ediyor');
 
   function duelloListe(cls) {
     if (duellolar === null) return empty('Düellolar henüz açılmadı', 'Supabase’de <b>duellolar.sql</b> dosyası çalıştırılınca buradan düello kurabileceksin.');
     if (members.length < 2) return empty('Düello için en az 2 öğrenci gerek', 'Sınıfına iki öğrenci katılınca onları bir oyunda karşılaştırabilirsin.');
-    const ust = `<div class="tk-odev-ust"><p class="tk-note">İki öğrenci seç, bir oyun ata. Öğrenciler aynı anda oynamak zorunda değil; son tarihe kadar <b>tek deneme</b> hakları var. İkisine aynı sorular gelir, beraberlikte hızlı olan kazanır.</p>
+    const ust = `<div class="tk-odev-ust"><p class="tk-note">İki öğrenci seç, bir oyun ata. Öğrenciler de birbirine düello daveti gönderebilir; davetler burada “🙋 öğrenci daveti” etiketiyle görünür. Öğrenciler aynı anda oynamak zorunda değil; son tarihe kadar <b>tek deneme</b> hakları var. İkisine aynı sorular gelir, beraberlikte hızlı olan kazanır.</p>
       ${duelloFormu ? '' : '<button class="btn btn-yellow" id="duelloYeni">＋ Yeni Düello</button>'}</div>`;
     const satirlar = duellolar.map(d => {
       const du = duelloDurum(d, null), b = oyunBilgi(d.oyun), is = duelloIsler(d);
       return `<button class="tk-row" data-duello="${d.id}">
           <span class="tk-ic" aria-hidden="true">⚔️</span>
           <span class="tk-main"><b>${esc(d.ad_a)} <span class="dl-vs-k">vs</span> ${esc(d.ad_b)}</b>
-            <small><span>${b.icon} ${esc(b.title)}</span><span>${skorYaz(du.A.s)} – ${skorYaz(du.B.s)}</span><span class="tk-s ${du.sonuc === 'bekliyor' ? 'mid' : 'ok'}">${duelloSonucYazi(du)}</span><span>📅 ${tarihKisa(d.son_tarih)}</span>${is ? `<span class="tk-s no">🔔 ${is} işlem bekliyor</span>` : ''}</small>
+            <small><span>${b.icon} ${esc(b.title)}</span><span>${skorYaz(du.A.s)} – ${skorYaz(du.B.s)}</span><span class="tk-s ${du.sonuc === 'bekliyor' || du.sonuc === 'davet' ? 'mid' : du.davet ? 'no' : 'ok'}">${duelloSonucYazi(du)}</span>${d.davet_eden ? '<span>🙋 öğrenci daveti</span>' : ''}<span>📅 ${tarihKisa(d.son_tarih)}</span>${is ? `<span class="tk-s no">🔔 ${is} işlem bekliyor</span>` : ''}</small>
           </span>
           <span class="tk-go" aria-hidden="true">›</span>
         </button>`;
@@ -292,7 +292,8 @@
       <div class="dl-vs">${oyuncu(du.A)}<div class="dl-vs-ik" aria-hidden="true">⚔️</div>${oyuncu(du.B)}</div>
       <div class="dl-sonuc${du.sonuc === 'bitti' || du.sonuc === 'berabere' ? ' kazan' : ''}">${duelloSonucYazi(du)}</div>
       ${rovansIsteyen.length ? `<p class="tk-how">🔁 <b>${rovansIsteyen.map(esc).join(' ve ')}</b> rövanş istedi.</p>` : ''}
-      <div class="btns">${du.sonuc !== 'bekliyor' || rovansIsteyen.length ? '<button class="btn btn-yellow" id="dlRovans">🔁 Rövanş ver (yeni düello)</button>' : ''}</div>
+      ${d.davet_eden ? `<p class="tk-how">🙋 Bu düelloyu <b>${esc(d.ad_a)}</b> davet göndererek başlattı.</p>` : ''}
+      <div class="btns">${du.davet ? '' : du.sonuc !== 'bekliyor' || rovansIsteyen.length ? '<button class="btn btn-yellow" id="dlRovans">🔁 Rövanş ver (yeni düello)</button>' : ''}</div>
       <div class="tk-danger"><button class="link-btn danger" id="dlSil">Düelloyu sil</button></div>`;
   }
 
