@@ -459,11 +459,13 @@ function skorTablosuKur(alan, o) {
       const { data, error } = await sb.from('sov_skorlar').select('id,ad,puan,dogru,toplam').eq('oyun', o.oyun).order('puan', { ascending: false }).order('created_at').limit(10);
       if (error) throw error;
       let sira = '';
+      // Apple 1.2: kullanıcı içeriği için bildirme yolu (uygunsuz adlar yönetici tarafından silinir)
+      const bildir = typeof CFG !== 'undefined' && CFG.contactEmail ? `<p class="sv-bildir"><a href="mailto:${CFG.contactEmail}?subject=${encodeURIComponent('Skor tablosu bildirimi')}&body=${encodeURIComponent('Oyun: ' + o.oyun + '\nUygunsuz bulduğum ad: ')}">🚩 Uygunsuz bir ad mı gördün? Bildir</a></p>` : '';
       if (benimId && !data.some(x => x.id === benimId)) {
         const { count } = await sb.from('sov_skorlar').select('id', { count: 'exact', head: true }).eq('oyun', o.oyun).gt('puan', o.puan);
         if (count != null) sira = `<p class="sv-sira">Sen <b>${count + 1}.</b> sıradasın. İlk 10'a girmek için bir daha dene!</p>`;
       }
-      kutu.innerHTML = data.length ? `<h3>🏆 Skor Tablosu</h3><ol class="sv-liste">${data.map((x, j) => `<li class="${x.id === benimId ? 'ben' : ''}"><span class="sv-no">${['🥇', '🥈', '🥉'][j] || j + 1}</span><span class="sv-ad">${esc(x.ad)}</span><span class="sv-dogru">${x.dogru}/${x.toplam}</span><b>${o.yuzde ? '%' + x.puan : fmt(x.puan)}</b></li>`).join('')}</ol>${sira}`
+      kutu.innerHTML = data.length ? `<h3>🏆 Skor Tablosu</h3><ol class="sv-liste">${data.map((x, j) => `<li class="${x.id === benimId ? 'ben' : ''}"><span class="sv-no">${['🥇', '🥈', '🥉'][j] || j + 1}</span><span class="sv-ad">${esc(x.ad)}</span><span class="sv-dogru">${x.dogru}/${x.toplam}</span><b>${o.yuzde ? '%' + x.puan : fmt(x.puan)}</b></li>`).join('')}</ol>${sira}${bildir}`
         : '<p class="sv-sira">Skor tablosu henüz boş. İlk sen kaydet! 🚀</p>';
     } catch (e) { alan.hidden = true; } // tablo yoksa ya da internet yoksa hiç gösterme
   };

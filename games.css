@@ -2437,3 +2437,4 @@ button.bd-top{cursor:pointer}
   .oc-kaydir{gap:10px}
   .oc-kaydir .btn-ghost-dark{min-width:42px;padding:4px 8px}
 }
+.sv-bildir{margin:6px 0 0;text-align:center;font-size:.82rem}.sv-bildir a{color:var(--muted);font-weight:700}
