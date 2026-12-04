@@ -412,7 +412,7 @@ function konfetiPatlat(kaynak) {
 
 // 🏆 Bitiş ekranı kupası: puan kupanın üstünde büyük yazılır; skor tablosu ortalamasının üstündeyse kupadan konfeti patlar
 function kupaKur(r, game, score, total, yildiz) {
-  if (r.classList.contains('sv-son') || r.querySelector('.gs-buyuk-ikon, .g-kupa')) return; // Bilgi Şovu ve Gol Şovu'nun kendi gösterisi var
+  if (r.classList.contains('sv-son') || r.querySelector('.g-kupa')) return; // Bilgi Şovu'nun kendi kupa gösterisi var
   const sk = r.querySelector('.g-score'); if (!sk) return;
   r.classList.add('g-kupali');
   const kupa = document.createElement('div');

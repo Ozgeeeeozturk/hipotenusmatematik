@@ -188,7 +188,7 @@ initPage();
     const sonuc = st.gol > st.rakip ? { ic: '🏆', ad: 'Maçı kazandın!' } : st.gol === st.rakip ? { ic: '🤝', ad: 'Berabere!' } : { ic: '💪', ad: 'Rövanşta kazanırsın!' };
     stage.innerHTML = `
       <div class="g-result gs-sonuc">
-        <div class="gs-buyuk-ikon" aria-hidden="true">${sonuc.ic}</div>
+        ${sonuc.ic === '🏆' ? '' : `<div class="gs-buyuk-ikon" aria-hidden="true">${sonuc.ic}</div>`}
         <div class="g-stars" aria-label="${yildiz} yıldız">${[1, 2, 3].map(k => `<span class="${k <= yildiz ? 'on' : ''}">★</span>`).join('')}</div>
         <h2>${sonuc.ad}</h2>
         <div class="g-score"><b>${st.gol}</b><span>/ ${SORU_SAYI}</span></div>
