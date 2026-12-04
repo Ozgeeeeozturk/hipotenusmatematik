@@ -129,7 +129,7 @@ function avatarSvg(a) {
     kisa: `<path d="M27,45 Q25,19 50,18 Q75,19 73,45 Q67,30 50,30 Q33,30 27,45Z" fill="${sr}"/>`,
     uzun: `<path d="M27,44 Q29,21 50,21 Q71,21 73,44 Q61,31 50,32 Q39,31 27,44Z" fill="${sr}"/>`,
     // Kahkülsüz uzun: ortadan ayrılmış, alın açık, yanlardan omuza dökülür
-    kahkulsuz: `<path d="M50,21.5 Q29,20 24,40 L23.5,68 Q27,72 32.5,69 L33,45 Q35,29 50,24.5Z" fill="${sr}"/><path d="M50,21.5 Q71,20 76,40 L76.5,68 Q73,72 67.5,69 L67,45 Q65,29 50,24.5Z" fill="${sr}"/>`,
+    kahkulsuz: `<path d="M50,21.5 Q29,20 24,40 L23.5,68 Q27,72 32.5,69 L34,45 Q35,33 50,30.5Z" fill="${sr}"/><path d="M50,21.5 Q71,20 76,40 L76.5,68 Q73,72 67.5,69 L66,45 Q65,33 50,30.5Z" fill="${sr}"/>`,
     // Küt: düz kesilmiş perçem, kulakları örten yanlar, çene hizasında düz uç
     kut: `<path d="M27,40 Q26,18 50,18 Q74,18 73,40 Q73,41.5 71.5,41.5 L28.5,41.5 Q27,41.5 27,40Z" fill="${sr}"/><path d="M22,44 Q22,30 30,27 L32,67 Q32,70 29,70 L25,70 Q22,70 22,67Z" fill="${sr}"/><path d="M78,44 Q78,30 70,27 L68,67 Q68,70 71,70 L75,70 Q78,70 78,67Z" fill="${sr}"/>`,
     kivircik: [[30, 34, 9], [38, 25, 9], [50, 22, 10], [62, 25, 9], [70, 34, 9], [27, 44, 6], [73, 44, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${sr}"/>`).join(''),
