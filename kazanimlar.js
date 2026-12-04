@@ -68,10 +68,18 @@
     for (const line of String(w.surec || '').split('\n').map(x => x.trim()).filter(Boolean)) {
       if (!stepList.length || /^[a-zçğıöşü]\s?\)/i.test(line) || /^(MAT|M)\.\d/.test(line)) stepList.push(line); else stepList[stepList.length - 1] += ' ' + line;
     }
-    const stepsHtml = stepList.map((x, k) => {
+    const stepsHtml = stepList.map(x => {
       const m = x.match(/^([a-zçğıöşü])\s?\)\s*(.*)$/i);
-      return `<li${k >= 3 ? ' class="kz-more"' : ''}>${m ? `<span>${esc(m[2])}</span>` : `<span>${esc(x)}</span>`}</li>`;
+      return m ? `<li><b class="kz-harf">${esc(m[1])})</b><span>${esc(m[2])}</span></li>` : `<li><span>${esc(x)}</span></li>`;
     }).join('');
+    const konular = String(w.konu || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const kisalt = (s, n = 60) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
+    // Başlıklar: kapalıyken tek satırlık önizleme; Öğrenme Çıktıları açık başlar (tercih bu cihazda hatırlanır)
+    const acik = store.get('hip_kz_acik', { cikti: true });
+    const bolum = (id, cls, ic, baslik, onizleme, icerik) => `<details class="kz-acc kz-block ${cls}" data-b="${id}"${acik[id] ? ' open' : ''}>
+        <summary><span class="kz-ic" aria-hidden="true">${ic}</span><span class="kz-acc-bas"><h3>${baslik}</h3>${onizleme ? `<small class="kz-onizleme">${esc(kisalt(onizleme))}</small>` : ''}</span><svg class="kz-ok" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="kz-acc-ic">${icerik}</div>
+      </details>`;
 
 
     const opts = ws.map(x => `<option value="${x.no}"${x.no === week ? ' selected' : ''}>${x.no}. Hafta · ${esc(x.tarih || '')}${d.has(x.no) ? ' ✓' : ''}${x.no === now ? ' (bu hafta)' : ''}</option>`).join('');
@@ -94,21 +102,11 @@
       ${special}
       <article class="kz-card" id="kzCard">
         <p class="kz-print-title">${grade}. Sınıf Matematik · ${w.no}. Hafta (${esc(w.tarih || '')})</p>
-        <div class="kz-block y">
-          <div class="kz-bh"><span class="kz-ic">📘</span><h3>${maarif ? 'Tema' : 'Ünite'}</h3>${w.saat ? `<small class="kz-saat">⏱ ${esc(w.saat)} ders saati</small>` : ''}</div>
-          <div class="kz-temas">${temas}</div>
-          ${w.konu ? `<p class="kz-konu"><b>Konu:</b> ${esc(w.konu).replace(/\n/g, ', ')}</p>` : ''}
-          ${w.gunler ? `<p class="kz-day">📅 ${esc(w.gunler).replace(/\n/g, ' · ')}</p>` : ''}
-        </div>
-        ${outs ? `<div class="kz-block m">
-          <div class="kz-bh"><span class="kz-ic">🎯</span><h3>Bu Haftanın Kazanımı</h3></div>
-          <ul class="kz-outs">${outs}</ul>
-        </div>` : ''}
-        ${stepsHtml ? `<div class="kz-block l${stepList.length > 3 ? ' kz-fold' : ''}" id="kzSteps">
-          <div class="kz-bh"><span class="kz-ic">🪜</span><h3>${maarif ? 'Derste adım adım' : 'Kazanım açıklaması'}</h3></div>
-          <ol class="kz-steps">${stepsHtml}</ol>
-          ${stepList.length > 3 ? `<button class="kz-mini" id="kzAll">Tüm adımları göster (${stepList.length})</button>` : ''}
-        </div>` : ''}
+        ${bolum('tema', 'y', '📘', 'Ünite/Tema', (w.tema || []).map(t => maarif ? temaName(grade, t) : t).join(', '),
+          `<div class="kz-temas">${temas}</div>${w.saat ? `<p class="kz-day">⏱ ${esc(w.saat)} ders saati</p>` : ''}${w.gunler ? `<p class="kz-day">📅 ${esc(w.gunler).replace(/\n/g, ' · ')}</p>` : ''}`)}
+        ${konular.length ? bolum('konu', 'k', '🧭', 'Konu/İçerik Çerçevesi', konular.join(', '), `<ul class="kz-outs">${konular.map(k => `<li>${esc(k)}</li>`).join('')}</ul>`) : ''}
+        ${outs ? bolum('cikti', 'm', '🎯', 'Öğrenme Çıktıları', (w.ciktilar || []).map(x => `${x.kod || ''} ${x.metin}`.trim()).join(' · '), `<ul class="kz-outs">${outs}</ul>`) : ''}
+        ${stepsHtml ? bolum('surec', 'l', '⏳', 'Süreç Becerileri', stepList[0].replace(/^[a-zçğıöşü]\s?\)\s*/i, ''), `<ol class="kz-steps kz-harfli">${stepsHtml}</ol>`) : ''}
         ${tools ? `<div class="kz-block w">
           <div class="kz-bh"><span class="kz-ic">🧰</span><h3>Hipotenüs’te bu hafta</h3></div>
           <div class="kz-tools">${tools}</div>
@@ -128,10 +126,10 @@
   function weekText() {
     const P = plan(grade), w = weeks(grade).find(x => x.no === week);
     const L = [`${grade}. Sınıf Matematik · ${w.no}. Hafta (${w.tarih})`];
-    if (w.tema) L.push(`${P.program === 'maarif' ? 'Tema' : 'Ünite'}: ${w.tema.join(', ')}`);
-    if (w.konu) L.push(`Konu: ${w.konu.replace(/\n/g, ', ')}`);
-    (w.ciktilar || []).forEach(c => L.push(`${c.kod} ${c.metin}`.trim()));
-    if (w.surec) L.push(w.surec.replace(/^\s*[a-zçğıöşü]\s?\)\s*/gim, '• '));
+    if (w.tema) L.push(`Ünite/Tema: ${w.tema.join(', ')}`);
+    if (w.konu) L.push(`Konu/İçerik Çerçevesi: ${w.konu.replace(/\n/g, ', ')}`);
+    if ((w.ciktilar || []).length) { L.push('Öğrenme Çıktıları:'); w.ciktilar.forEach(x => L.push(`${x.kod || ''} ${x.metin}`.trim())); }
+    if (w.surec) L.push('Süreç Becerileri:\n' + w.surec);
     return L.join('\n');
   }
 
@@ -146,11 +144,9 @@
     root.querySelector('#kzSel').addEventListener('change', e => go(+e.target.value));
     const nowBtn = root.querySelector('#kzNow');
     if (nowBtn) nowBtn.addEventListener('click', () => go(currentWeek(grade)));
-    const all = root.querySelector('#kzAll');
-    if (all) all.addEventListener('click', () => {
-      const s = root.querySelector('#kzSteps'), f = s.classList.toggle('kz-fold');
-      all.textContent = f ? `Tüm adımları göster (${s.querySelectorAll('li').length})` : 'Daha az göster';
-    });
+    root.querySelectorAll('.kz-acc').forEach(d => d.addEventListener('toggle', () => {
+      const a = store.get('hip_kz_acik', { cikti: true }); a[d.dataset.b] = d.open; store.set('hip_kz_acik', a);
+    }));
     root.querySelector('#kzDone').addEventListener('click', () => {
       const d = done(); d.has(week) ? d.delete(week) : d.add(week);
       store.set(K.done(grade), [...d]); render();
@@ -169,6 +165,10 @@
     if (e.key === 'ArrowLeft') root.querySelector('#kzPrev')?.click();
     if (e.key === 'ArrowRight') root.querySelector('#kzNext')?.click();
   });
+
+  // Yazdırırken tüm başlıklar açık olsun
+  addEventListener('beforeprint', () => root.querySelectorAll('.kz-acc').forEach(d => { d.dataset.kapali = d.open ? '' : '1'; d.open = true; }));
+  addEventListener('afterprint', () => root.querySelectorAll('.kz-acc').forEach(d => { if (d.dataset.kapali) d.open = false; }));
 
   render();
 })();

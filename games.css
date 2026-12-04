@@ -2353,3 +2353,22 @@ button.bd-top{cursor:pointer}
 .g-kupali .g-score b{font-size:clamp(3.4rem,11vw,4.8rem);color:#fff;-webkit-text-stroke:2px #7B4FA8;paint-order:stroke fill;text-shadow:0 5px 0 #7B4FA8,0 10px 22px rgba(91,52,160,.4)}
 .g-kupali .g-score span{color:#5B34A0}
 .g-kupa{font-size:clamp(4.6rem,15vw,6.5rem)}
+
+/* ---- Öğretmen Masası: açılır başlıklar (Ünite/Tema · Konu/İçerik Çerçevesi · Öğrenme Çıktıları · Süreç Becerileri) ---- */
+.kz-acc{padding:0!important;overflow:hidden}
+.kz-acc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.kz-acc>summary::-webkit-details-marker{display:none}
+.kz-acc>summary .kz-ic{width:38px;height:38px;border-radius:12px;font-size:1.1rem}
+.kz-acc-bas{flex:1;min-width:0;display:grid}
+.kz-acc-bas h3{font:800 1.15rem/1.15 'Baloo 2',cursive;color:var(--ink)}
+.kz-onizleme{font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kz-acc[open] .kz-onizleme{display:none}
+.kz-acc[open] .kz-acc-bas h3{color:var(--lilac-dark)}
+.kz-ok{flex-shrink:0;color:var(--lilac-dark);transition:transform .2s}
+.kz-acc[open] .kz-ok{transform:rotate(180deg)}
+.kz-acc-ic{padding:0 16px 14px;display:grid;gap:6px}
+.kz-block.k{background:#E8F4FD;border:2px solid #A7D8F5}
+.kz-harfli li{padding-left:0}
+.kz-harfli li::before{display:none}
+.kz-harfli .kz-harf{display:inline-block;min-width:1.6em;color:var(--lilac-dark)}
+@media print{.kz-ok,.kz-onizleme{display:none!important}}
