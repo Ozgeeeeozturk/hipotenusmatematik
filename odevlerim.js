@@ -48,6 +48,8 @@
     app.innerHTML = ozet + duelloHtml(duellolar, u) + bekleyenHtml + bitenHtml + sinifimHtml(sinifim, u);
     duelloBagla(duellolar, u);
     davetBagla(sinifim);
+    // 🔔 Uygulamada bir kez: yeni ödev bildirimi izni
+    if (siniflar.length) bildirimKarti().then(k => { const oz = app.querySelector('.od-ozet'); if (k && oz) oz.insertAdjacentElement('afterend', k); }).catch(() => {});
     if (location.hash === '#duellolar') { const el = document.getElementById('duellolar'); if (el) el.scrollIntoView({ block: 'start' }); }
   }
 

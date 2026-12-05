@@ -308,6 +308,7 @@ const Auth = {
     return this._save(data.user);
   },
   async logout() {
+    try { await Bildirim.cikis(); } catch (e) {}
     store.del('hip_profile');
     if (sb) await sb.auth.signOut().catch(() => {});
   },
@@ -379,6 +380,52 @@ const Odev = {
     return this._q(q('game,score,total,yildiz,created_at')).catch(() => this._q(q('game,score,total,created_at')));
   },
 };
+
+// ---- 🔔 Ödev bildirimleri: yalnızca uygulamada (1.3+), öğrenci hesabında ----
+// İzin verilince cihaz anahtarı push_kaydet ile saklanır; yeni ödevde ve son günden bir gün önce sunucu (odev-bildirim) bildirim yollar.
+const Bildirim = (() => {
+  const C = window.Capacitor;
+  const P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PushNotifications;
+  let dinliyor = false;
+  const kaydet = t => { const u = Auth.current(); if (!sb || !u || u.role === 'ogretmen') return; sb.rpc('push_kaydet', { p_token: t, p_platform: C.getPlatform() }).then(() => {}, () => {}); };
+  function dinle() {
+    if (!P || dinliyor) return; dinliyor = true;
+    P.addListener('registration', t => { if (t && t.value) { store.set('hp-push', t.value); kaydet(t.value); } });
+    // Bildirime dokununca ilgili sayfayı aç (yalnızca sitenin kendi sayfaları)
+    P.addListener('pushNotificationActionPerformed', a => {
+      const d = (a && a.notification && a.notification.data) || {}, url = String(d.url || 'odevlerim.html');
+      if (/^[a-z0-9-]+\.html$/.test(url) && !location.pathname.endsWith('/' + url)) location.href = url;
+    });
+  }
+  dinle();
+  return {
+    var: !!P,
+    async durum() { if (!P) return 'yok'; try { return (await P.checkPermissions()).receive; } catch (e) { return 'yok'; } },
+    async izinIste() { if (!P) return 'yok'; const r = await P.requestPermissions(); if (r.receive === 'granted') await P.register(); return r.receive; },
+    // Her açılışta: izin varsa anahtarı tazele (anahtar değişebilir, hesap değişmiş olabilir)
+    async basla() { const u = Auth.current(); if (P && u && u.role !== 'ogretmen' && (await this.durum()) === 'granted') { try { await P.register(); } catch (e) {} } },
+    async cikis() { const t = store.get('hp-push', null); if (P && t && sb && Auth.current()) { try { await sb.rpc('push_sil', { p_token: t }); } catch (e) {} } store.del('hp-push'); },
+  };
+})();
+// Öğrenciye bir kez sorulan kart: "Yeni ödev gelince haber verelim mi?"
+async function bildirimKarti() {
+  const u = Auth.current();
+  if (!Bildirim.var || !u || u.role === 'ogretmen' || store.get('hp-push-sorma', false)) return null;
+  const d = await Bildirim.durum();
+  if (d !== 'prompt' && d !== 'prompt-with-rationale') return null;
+  const k = document.createElement('div');
+  k.className = 'bildirim-kart';
+  k.innerHTML = `<span class="bildirim-kart-ik" aria-hidden="true">🔔</span><span><b>Yeni ödev gelince haber verelim mi?</b><small>Öğretmenin ödev verince ve son günden bir gün önce telefonuna bildirim gelir.</small></span>
+    <span class="bildirim-kart-btn"><button class="btn btn-yellow" type="button" data-ac>Bildirimleri aç</button><button class="btn-plain" type="button" data-kapat>Şimdi değil</button></span>`;
+  k.querySelector('[data-ac]').addEventListener('click', async () => {
+    store.set('hp-push-sorma', true);
+    const r = await Bildirim.izinIste().catch(() => 'denied');
+    k.remove();
+    toast(r === 'granted' ? '🔔 Bildirimler açıldı. Yeni ödevde haber vereceğiz!' : 'Bildirimleri istediğin zaman telefonun Ayarlar bölümünden açabilirsin.');
+  });
+  k.querySelector('[data-kapat]').addEventListener('click', () => { store.set('hp-push-sorma', true); k.remove(); });
+  return k;
+}
 // ---- ⚔️ Düellolar (kurallar: supabase/duellolar.sql) ----
 const Duello = {
   _q(p) { return Classes._q(p); },
@@ -631,7 +678,7 @@ function renderPersonal() {
   selamCiz(u);
   if (!w) return;
   w.hidden = true; // eski "Hoş geldin" rozeti yerine karşılama kartı (selamCiz) kullanılıyor
-  if (u) { odevBandi(w); duelloBandi(w); }
+  if (u) { odevBandi(w); duelloBandi(w); Bildirim.basla(); }
   Avatarlar.esitle();
 }
 
@@ -677,6 +724,7 @@ async function odevBandi(after) {
     document.querySelectorAll('.odev-bant').forEach(x => x.remove());
     const ada = document.querySelector('.oa-giris');
     if (ada) ada.insertAdjacentElement('beforebegin', a); else after.insertAdjacentElement('afterend', a);
+    const bk = await bildirimKarti(); if (bk) { document.querySelectorAll('.bildirim-kart').forEach(x => x.remove()); a.insertAdjacentElement('afterend', bk); }
   } catch (e) { /* ödev tablosu yoksa ya da bağlantı yoksa sessizce geç */ }
 }
 

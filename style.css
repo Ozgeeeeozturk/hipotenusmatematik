@@ -771,3 +771,11 @@ body.cekmece-acik{overflow:hidden}
 
 /* Dar telefonlarda oyun sayfası başlığı taşmasın: Tüm Oyunlar zaten ☰ menüde */
 @media (max-width:400px){.bar-actions a.btn-login[href="oyunlar.html"]{display:none}}
+
+/* 🔔 Ödev bildirimi izin kartı (yalnızca uygulamada) */
+.bildirim-kart{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;background:#fff;border:2px solid var(--yellow);border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.bildirim-kart-ik{font-size:1.8rem}
+.bildirim-kart b{display:block}
+.bildirim-kart small{color:var(--muted);font-weight:600}
+.bildirim-kart-btn{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bildirim-kart-btn .btn-plain{background:none;border:0;box-shadow:none;font-weight:700;color:var(--muted);cursor:pointer;padding:8px}
