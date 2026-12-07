@@ -828,3 +828,19 @@ body.cekmece-acik{overflow:hidden}
 .odev-pencere .modal-actions .btn{text-align:center;justify-content:center}
 .selam-kisayol a{position:relative}
 .selam-kisayol .odev-rozet{position:absolute;top:6px;right:8px;margin:0}
+
+/* 🔢 Oyunlarda ekran sayı klavyesi */
+.sayi-klavye{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:900;width:min(440px,100%);padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(40,30,80,.22);border:1px solid rgba(110,88,189,.18);border-bottom:0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sayi-klavye[hidden]{display:none}
+.sk-ust{display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px;color:var(--muted);font-size:.8rem;font-weight:700}
+.sk-kapat{border:0;background:#F1EEFA;color:var(--lilac-dark,#6E58BD);width:36px;height:28px;border-radius:10px;font-size:1.1rem;line-height:1;cursor:pointer}
+.sk-izgara{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.sk-t{height:50px;border:0;border-radius:14px;background:#F4F2FB;color:#2B2350;font:800 1.35rem/1 'Baloo 2',system-ui,sans-serif;box-shadow:0 3px 0 #DDD7F0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sk-t:active{transform:translateY(2px);box-shadow:0 1px 0 #DDD7F0}
+.sk-t:disabled{opacity:.35;cursor:default}
+.sk-eksi{background:#FFE3E3;color:#C62F35;box-shadow:0 3px 0 #F4C2C4;font-size:1.6rem}
+.sk-arti{background:#DDF6EC;color:#1E8A5F;box-shadow:0 3px 0 #B9E8D5;font-size:1.6rem}
+.sk-sil{background:#FFF1CC;color:#8A6200;box-shadow:0 3px 0 #F2DE9F}
+.sk-tamam{grid-column:span 2;background:var(--lilac-dark,#6E58BD);color:#fff;box-shadow:0 3px 0 #4F3E96;font-size:1.1rem}
+body.klavye-acik{padding-bottom:290px}
+@media (min-width:900px){.sayi-klavye{left:auto;right:24px;bottom:24px;transform:none;width:340px;border-radius:20px;border-bottom:1px solid rgba(110,88,189,.18)}body.klavye-acik{padding-bottom:0}}

@@ -1073,3 +1073,101 @@ window.hpGeriAda = function () {
   panel.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   panel.addEventListener('touchend', e => { if (x0 != null && e.changedTouches[0].clientX - x0 < -60) ac(false); x0 = null; }, { passive: true });
 })();
+
+// ---- 🔢 Oyunlarda ekran klavyesi: rakamlar, − / + işareti, virgül, sil, Tamam ----
+// Sayı girilen tüm oyun kutularında (inputmode="numeric" / "decimal") çıkar. Telefon klavyesinde eksi işareti olmadığı için
+// dokunmatik cihazlarda telefonun kendi klavyesi kapatılır; bilgisayarda fiziksel klavye de çalışmaya devam eder.
+// Bir kutuda istenmiyorsa: data-klavye="yok".
+(() => {
+  const SECICI = 'input[inputmode="numeric"]:not([data-klavye="yok"]), input[inputmode="decimal"]:not([data-klavye="yok"]), input[data-klavye-im]';
+  const dokunmatik = () => matchMedia('(pointer: coarse)').matches;
+  let pad = null, hedef = null;
+
+  function hazirla(inp) {
+    if (!inp.dataset.klavyeIm) inp.dataset.klavyeIm = inp.getAttribute('inputmode') || 'numeric';
+    // type="number" kutularına "-" tek başına yazılamaz: metin kutusuna çevir (oyunlar değeri inp.value ile okuyor)
+    if (inp.type === 'number') { inp.type = 'text'; inp.setAttribute('autocomplete', 'off'); }
+    if (dokunmatik()) inp.setAttribute('inputmode', 'none');
+  }
+  const uygun = el => el && el.matches && el.matches(SECICI) && !el.disabled && !el.readOnly;
+
+  function olustur() {
+    pad = document.createElement('div');
+    pad.className = 'sayi-klavye'; pad.hidden = true;
+    pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', 'Sayı klavyesi');
+    const t = (k, etiket, sinif = '') => `<button type="button" class="sk-t ${sinif}" data-k="${k}" aria-label="${etiket}">${k === 'sil' ? '⌫' : k === 'tamam' ? '✓ Tamam' : k === '-' ? '−' : k}</button>`;
+    pad.innerHTML = `<div class="sk-ust"><span>🔢 Sayı klavyesi</span><button type="button" class="sk-kapat" data-k="kapat" aria-label="Klavyeyi kapat">⌄</button></div>
+      <div class="sk-izgara">
+        ${t('7', '7')}${t('8', '8')}${t('9', '9')}${t('sil', 'Sil', 'sk-sil')}
+        ${t('4', '4')}${t('5', '5')}${t('6', '6')}${t('-', 'Eksi (negatif)', 'sk-isaret sk-eksi')}
+        ${t('1', '1')}${t('2', '2')}${t('3', '3')}${t('+', 'Artı (pozitif)', 'sk-isaret sk-arti')}
+        ${t(',', 'Virgül', 'sk-virgul')}${t('0', '0')}${t('tamam', 'Tamam', 'sk-tamam')}
+      </div>`;
+    // Tuşlar odağı kutudan almasın
+    pad.addEventListener('pointerdown', e => e.preventDefault());
+    pad.addEventListener('mousedown', e => e.preventDefault());
+    pad.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) bas(b.dataset.k); });
+    document.body.appendChild(pad);
+  }
+
+  function ac(inp) {
+    if (!pad) olustur();
+    hedef = inp;
+    pad.querySelector('.sk-virgul').disabled = inp.dataset.klavyeIm !== 'decimal';
+    pad.hidden = false; document.body.classList.add('klavye-acik');
+    requestAnimationFrame(() => {
+      const r = inp.getBoundingClientRect(), alt = innerHeight - pad.offsetHeight - 12;
+      if (r.bottom > alt) scrollBy({ top: r.bottom - alt, behavior: 'smooth' });
+    });
+  }
+  function kapat() { if (pad) pad.hidden = true; document.body.classList.remove('klavye-acik'); hedef = null; }
+
+  function yaz(inp, v, imlec) {
+    inp.value = v;
+    try { inp.setSelectionRange(imlec, imlec); } catch (e) {}
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function tus(inp, key) { return inp.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); }
+
+  function bas(k) {
+    const inp = hedef;
+    if (k === 'kapat') { if (inp) inp.blur(); kapat(); return; }
+    if (!inp || !document.body.contains(inp)) { kapat(); return; }
+    const v = inp.value;
+    let a = inp.selectionStart, b = inp.selectionEnd;
+    if (a == null) { a = b = v.length; }
+    const isaretli = /^[-−+]/.test(v);
+    if (k === 'sil') {
+      if (!v) { tus(inp, 'Backspace'); return; }
+      if (a === b) { if (a === 0) return; a--; }
+      yaz(inp, v.slice(0, a) + v.slice(b), a); return;
+    }
+    if (k === 'tamam') {
+      if (!tus(inp, 'Enter')) return; // oyun Enter'ı kendisi işledi
+      const f = inp.form;
+      if (f) { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+      return;
+    }
+    if (k === '-') { // negatif yap (zaten negatifse olduğu gibi kalır)
+      const govde = isaretli ? v.slice(1) : v;
+      yaz(inp, '-' + govde, Math.max(1, a + (isaretli ? 0 : 1))); return;
+    }
+    if (k === '+') { // pozitif yap: eksiyi kaldır; boşsa "+" yaz
+      if (/^[-−]/.test(v)) { yaz(inp, v.slice(1), Math.max(0, a - 1)); return; }
+      if (!v) yaz(inp, '+', 1);
+      return;
+    }
+    if (k === ',' && (inp.dataset.klavyeIm !== 'decimal' || /[,.]/.test(v.slice(0, a) + v.slice(b)))) return;
+    let yeni = v.slice(0, a) + k + v.slice(b), imlec = a + 1;
+    if (inp.maxLength > 0 && yeni.length > inp.maxLength) { yeni = k; imlec = 1; } // tek basamaklı kutular
+    yaz(inp, yeni, imlec);
+  }
+
+  // Dokunmatikte telefon klavyesi açılmadan önce hazırla
+  document.addEventListener('pointerdown', e => { if (uygun(e.target)) hazirla(e.target); }, true);
+  document.addEventListener('focusin', e => { if (uygun(e.target)) { hazirla(e.target); ac(e.target); } else if (pad && !pad.contains(e.target)) kapat(); });
+  document.addEventListener('focusout', e => {
+    if (e.target !== hedef) return;
+    setTimeout(() => { const a = document.activeElement; if (!uygun(a) && !(pad && pad.contains(a))) kapat(); }, 0);
+  });
+})();
