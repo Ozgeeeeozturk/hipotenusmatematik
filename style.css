@@ -797,7 +797,11 @@ body.cekmece-acik{overflow:hidden}
 .mat-kart .tag{background:rgba(255,255,255,.75);color:var(--ink);margin-top:auto;position:relative;z-index:1}
 .mat-kart:hover{transform:translateY(-4px) rotate(-1deg)}
 .mat-kart:hover .kare-ic{transform:scale(1.08)}
-@media (max-width:900px){.materyal-grid,.grid.tarih-bolumler{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.grid.tarih-bolumler{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Materyaller her ekranda 2 satır × 3 sütun */
+.grid.materyal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.materyal-grid .mat-kart p{display:none}}
+@media (max-width:560px){.materyal-grid{gap:8px}.materyal-grid .mat-kart{padding:12px 6px 10px;gap:5px;border-radius:18px}.materyal-grid .mat-kart .kare-ic{width:44px;font-size:1.45rem;margin-bottom:2px}.materyal-grid .mat-kart h3{font-size:.86rem;line-height:1.15;text-wrap:balance}.materyal-grid .mat-kart .tag{display:none}.materyal-grid .mat-kart::after{width:70px;height:70px;right:-26px;top:-26px}}
 @media (max-width:560px){
   .materyal-grid,.grid.tarih-bolumler{gap:12px}
   .mat-kart{padding:16px 12px 14px;gap:6px}
