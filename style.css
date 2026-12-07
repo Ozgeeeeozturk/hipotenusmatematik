@@ -779,3 +779,30 @@ body.cekmece-acik{overflow:hidden}
 .bildirim-kart small{color:var(--muted);font-weight:600}
 .bildirim-kart-btn{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bildirim-kart-btn .btn-plain{background:none;border:0;box-shadow:none;font-weight:700;color:var(--muted);cursor:pointer;padding:8px}
+
+/* ---------- ANA SAYFA: SINIF İÇİ MATERYALLER (oyun kutularıyla aynı renk dili) ---------- */
+.materyal-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.mat-kart{--k1:var(--mint-light);--k2:var(--mint);--kd:var(--mint-dark);
+  background:linear-gradient(150deg,var(--k1) 0%,var(--k2) 100%);
+  border-bottom:5px solid var(--kd);box-shadow:0 10px 26px rgba(45,36,64,.14);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 20px 22px}
+.mat-kart.k-lila{--k1:var(--lilac-light);--k2:var(--lilac);--kd:var(--lilac-dark)}
+.mat-kart.k-sari{--k1:var(--yellow-light);--k2:var(--yellow);--kd:var(--yellow-dark)}
+.mat-kart.k-gecis{--kd:var(--lilac-dark);background:linear-gradient(150deg,var(--mint) 0%,var(--lilac) 100%)}
+.mat-kart::after{background:#fff!important;opacity:.55}
+.mat-kart .kare-ic{width:72px;aspect-ratio:1/1;border-radius:24%;display:grid;place-items:center;font-size:2.3rem;
+  background:#fff;box-shadow:0 6px 16px rgba(45,36,64,.12);position:relative;z-index:1;margin-bottom:4px;transition:transform .2s}
+.mat-kart h3{margin:0;position:relative;z-index:1}
+.mat-kart p{color:var(--ink);opacity:.78;margin:0 0 6px;position:relative;z-index:1;text-wrap:balance}
+.mat-kart .tag{background:rgba(255,255,255,.75);color:var(--ink);margin-top:auto;position:relative;z-index:1}
+.mat-kart:hover{transform:translateY(-4px) rotate(-1deg)}
+.mat-kart:hover .kare-ic{transform:scale(1.08)}
+@media (max-width:900px){.materyal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){
+  .materyal-grid{gap:12px}
+  .mat-kart{padding:16px 12px 14px;gap:6px}
+  .mat-kart .kare-ic{width:52px;font-size:1.7rem}
+  .mat-kart h3{font-size:1.02rem}
+  .mat-kart p{font-size:.85rem}
+  .mat-kart .tag{font-size:.72rem}
+}
