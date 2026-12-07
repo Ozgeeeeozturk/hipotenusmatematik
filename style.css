@@ -676,9 +676,9 @@ a.grade-card{color:inherit;text-decoration:none}
 .kare-oyun{--k1:var(--mint-light);--k2:var(--mint);--kd:var(--mint-dark);
   background:linear-gradient(150deg,var(--k1) 0%,var(--k2) 100%);
   border-bottom:5px solid var(--kd);box-shadow:0 10px 26px rgba(45,36,64,.14);color:var(--ink)}
-.home-games .kare-oyun:nth-child(4n+2){--k1:var(--lilac-light);--k2:var(--lilac);--kd:var(--lilac-dark)}
-.home-games .kare-oyun:nth-child(4n+3){--k1:var(--yellow-light);--k2:var(--yellow);--kd:var(--yellow-dark)}
-.home-games .kare-oyun:nth-child(4n+4){--k1:var(--mint);--k2:var(--lilac);--kd:var(--lilac-dark);background:linear-gradient(150deg,var(--mint) 0%,var(--lilac) 100%)}
+.home-games .kare-oyun:nth-child(4n+2),.sp-oyun-grid .kare-oyun:nth-child(4n+2){--k1:var(--lilac-light);--k2:var(--lilac);--kd:var(--lilac-dark)}
+.home-games .kare-oyun:nth-child(4n+3),.sp-oyun-grid .kare-oyun:nth-child(4n+3){--k1:var(--yellow-light);--k2:var(--yellow);--kd:var(--yellow-dark)}
+.home-games .kare-oyun:nth-child(4n+4),.sp-oyun-grid .kare-oyun:nth-child(4n+4){--k1:var(--mint);--k2:var(--lilac);--kd:var(--lilac-dark);background:linear-gradient(150deg,var(--mint) 0%,var(--lilac) 100%)}
 .kare-oyun::after{background:#fff!important;opacity:.55}
 .kare-oyun .kare-ic,.kare-oyun.l .kare-ic,.kare-oyun.y .kare-ic{background:#fff;box-shadow:0 6px 16px rgba(45,36,64,.12)}
 .kare-oyun .tag{background:rgba(255,255,255,.75);color:var(--ink)}
@@ -809,4 +809,11 @@ body.cekmece-acik{overflow:hidden}
   .mat-kart h3{font-size:1.02rem}
   .mat-kart p{font-size:.85rem}
   .mat-kart .tag{font-size:.72rem}
+}
+
+/* Sınıf sayfası oyunları: kare kutular, ünite etiketi telefonda da görünsün */
+.sp-oyun-grid .kare-oyun .tag{max-width:100%;white-space:normal;line-height:1.2;text-align:center}
+@media (max-width:560px){
+  .sp-oyun-grid .kare-oyun .tag{display:inline-block;font-size:.66rem;padding:3px 7px}
+  .sp-oyun-grid .kare-oyun h3{font-size:.9rem;-webkit-line-clamp:2}
 }
