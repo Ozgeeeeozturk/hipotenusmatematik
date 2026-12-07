@@ -797,9 +797,9 @@ body.cekmece-acik{overflow:hidden}
 .mat-kart .tag{background:rgba(255,255,255,.75);color:var(--ink);margin-top:auto;position:relative;z-index:1}
 .mat-kart:hover{transform:translateY(-4px) rotate(-1deg)}
 .mat-kart:hover .kare-ic{transform:scale(1.08)}
-@media (max-width:900px){.materyal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.materyal-grid,.grid.tarih-bolumler{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){
-  .materyal-grid{gap:12px}
+  .materyal-grid,.grid.tarih-bolumler{gap:12px}
   .mat-kart{padding:16px 12px 14px;gap:6px}
   .mat-kart .kare-ic{width:52px;font-size:1.7rem}
   .mat-kart h3{font-size:1.02rem}
