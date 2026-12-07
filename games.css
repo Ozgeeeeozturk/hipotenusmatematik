@@ -2438,3 +2438,17 @@ button.bd-top{cursor:pointer}
   .oc-kaydir .btn-ghost-dark{min-width:42px;padding:4px 8px}
 }
 .sv-bildir{margin:6px 0 0;text-align:center;font-size:.82rem}.sv-bildir a{color:var(--muted);font-weight:700}
+
+/* 🫧 Ada haritası: giriş ekranıyla aynı renkli gökyüzü ve uçuşan baloncuklar (ada-deniz.js) */
+.oa-deniz{background:
+  radial-gradient(70% 60% at 12% 8%,rgba(255,79,147,.85) 0%,rgba(255,79,147,0) 60%),
+  radial-gradient(60% 55% at 92% 95%,rgba(47,134,255,.9) 0%,rgba(47,134,255,0) 62%),
+  radial-gradient(40% 35% at 58% 30%,rgba(158,16,54,.55) 0%,rgba(158,16,54,0) 70%),
+  linear-gradient(160deg,#5E0A26 0%,#3A0C3E 45%,#0E2C74 100%)}
+.oa-deniz::before{opacity:.5}
+.oa-bulut{display:none}
+.oa-baloncuk{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
+.oa-yol{z-index:0}
+.oa-ada{z-index:1}
+.oa-yol path{stroke:rgba(255,255,255,.7)}
+.oa-ilerleme{box-shadow:0 2px 8px rgba(0,0,0,.2)}
