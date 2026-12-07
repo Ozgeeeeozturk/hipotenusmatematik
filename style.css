@@ -817,3 +817,14 @@ body.cekmece-acik{overflow:hidden}
   .sp-oyun-grid .kare-oyun .tag{display:inline-block;font-size:.66rem;padding:3px 7px}
   .sp-oyun-grid .kare-oyun h3{font-size:.9rem;-webkit-line-clamp:2}
 }
+
+/* Ödev hatırlatması: "Ödevin var!" penceresi ve Ödevlerim rozeti */
+.odev-rozet{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#E5484D;color:#fff;font-size:.72rem;font-weight:800;line-height:1}
+.odev-pencere .op-ik{font-size:2.6rem;line-height:1;text-align:center}
+.odev-pencere h3{text-align:center}
+.op-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.op-liste li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.06)}
+.op-liste small{color:var(--muted);white-space:nowrap;font-size:.8rem}
+.odev-pencere .modal-actions .btn{text-align:center;justify-content:center}
+.selam-kisayol a{position:relative}
+.selam-kisayol .odev-rozet{position:absolute;top:6px;right:8px;margin:0}

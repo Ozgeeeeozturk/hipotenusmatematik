@@ -711,7 +711,18 @@ async function odevBandi(after) {
   if (!u || u.role === 'ogretmen' || !sb) return;
   try {
     const odevler = await Odev.mine();
-    if (!odevler.length) return;
+    if (!odevler.length) {
+      // Hiç ödev yoksa ve öğrenci henüz bir sınıfa katılmadıysa ödevlerin neden görünmediğini söyle
+      const siniflar = await Classes.joined().catch(() => null);
+      if (!siniflar || siniflar.length || (Auth.current() || {}).id !== u.id) return;
+      const k = document.createElement('a');
+      k.className = 'odev-bant'; k.href = 'odevlerim.html';
+      k.innerHTML = '<span class="odev-bant-ik" aria-hidden="true">🏫</span><span><b>Öğretmeninin sınıfına katıl</b><small>Ödevlerin burada görünsün · 6 karakterlik sınıf kodunu gir</small></span><span class="oa-giris-ok" aria-hidden="true">›</span>';
+      document.querySelectorAll('.odev-bant').forEach(x => x.remove());
+      const ada0 = document.querySelector('.oa-giris');
+      if (ada0) ada0.insertAdjacentElement('beforebegin', k); else after.insertAdjacentElement('afterend', k);
+      return;
+    }
     const ilk = odevler.reduce((m, o) => (o.created_at < m ? o.created_at : m), odevler[0].created_at);
     const plays = (await Odev.myPlays(ilk)).map(p => ({ ...p, event: 'bitirdi' }));
     const bekleyen = odevler.filter(o => !odevIlerleme(o, plays).tamam).sort((a, b) => a.son_tarih.localeCompare(b.son_tarih));
@@ -724,8 +735,49 @@ async function odevBandi(after) {
     document.querySelectorAll('.odev-bant').forEach(x => x.remove());
     const ada = document.querySelector('.oa-giris');
     if (ada) ada.insertAdjacentElement('beforebegin', a); else after.insertAdjacentElement('afterend', a);
+    odevRozet(bekleyen.length);
+    odevPencere(bekleyen);
     const bk = await bildirimKarti(); if (bk) { document.querySelectorAll('.bildirim-kart').forEach(x => x.remove()); a.insertAdjacentElement('afterend', bk); }
   } catch (e) { /* ödev tablosu yoksa ya da bağlantı yoksa sessizce geç */ }
+}
+
+// "📚 Ödevlerim" kısayollarına bekleyen ödev sayısı rozeti
+function odevRozet(n) {
+  document.querySelectorAll('a[href="odevlerim.html"]').forEach(a => {
+    a.querySelectorAll('.odev-rozet').forEach(x => x.remove());
+    if (n > 0 && !a.classList.contains('odev-bant') && !a.closest('.odev-pencere')) a.insertAdjacentHTML('beforeend', `<span class="odev-rozet" aria-label="${n} bekleyen ödev">${n}</span>`);
+  });
+}
+
+// Uygulama/site açılınca "📚 Ödevin var!" penceresi: aynı ödev listesi için oturumda bir kez
+function odevPencere(bekleyen) {
+  const anahtar = bekleyen.map(o => o.id).sort().join(',');
+  try { if (sessionStorage.getItem('hp-odev-pencere') === anahtar) return; sessionStorage.setItem('hp-odev-pencere', anahtar); } catch (e) {}
+  if (document.querySelector('.odev-pencere')) return;
+  const gun = o => { const k = Math.round((new Date(o.son_tarih + 'T12:00:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5);
+    return k < 0 ? 'süresi geçti' : k === 0 ? 'bugün son gün!' : k === 1 ? 'yarın son gün' : `${k} gün kaldı`; };
+  const back = document.createElement('div');
+  back.className = 'modal-back odev-pencere';
+  back.innerHTML = `
+    <div class="modal modal-mint" role="dialog" aria-modal="true" aria-labelledby="opBaslik">
+      <div class="modal-body">
+        <div class="op-ik" aria-hidden="true">📚</div>
+        <h3 id="opBaslik">${bekleyen.length > 1 ? bekleyen.length + ' ödevin var!' : 'Ödevin var!'}</h3>
+        <ul class="op-liste">${bekleyen.slice(0, 3).map(o => `<li><b>${esc(o.baslik)}</b><small>${gun(o)}</small></li>`).join('')}</ul>
+        ${bekleyen.length > 3 ? `<p>ve ${bekleyen.length - 3} ödev daha…</p>` : ''}
+        <div class="modal-actions">
+          <button class="btn btn-plain" id="opSonra">Sonra</button>
+          <a class="btn btn-yellow" href="odevlerim.html" id="opGit">Ödevlerime git</a>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(back);
+  const kapat = () => { back.remove(); document.removeEventListener('keydown', tus); };
+  const tus = e => { if (e.key === 'Escape') kapat(); };
+  document.addEventListener('keydown', tus);
+  back.querySelector('#opSonra').addEventListener('click', kapat);
+  back.addEventListener('click', e => { if (e.target === back) kapat(); });
+  back.querySelector('#opGit').focus();
 }
 
 // Ana sayfada öğrenciye "⚔️ Yeni düellon var!": oynamadığı, süresi dolmamış düellolar
