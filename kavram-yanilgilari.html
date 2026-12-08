@@ -19,25 +19,66 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="games.css">
 <style>
-  .ky-liste{display:grid;gap:16px;margin-top:6px}
-  .ky{position:relative;overflow:hidden;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:grid;gap:12px;border-top:6px solid var(--c)}
-  .ky-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .ky-ust h3{font-family:'Baloo 2',cursive;font-size:1.25rem;line-height:1.15}
-  .ky-ust .konu{display:block;font:800 .8rem 'Nunito';color:var(--muted);margin-bottom:2px}
-  .ky-ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .ky-kutu{border-radius:14px;padding:11px 13px;line-height:1.45;font-weight:700}
-  .ky-kutu b{display:block;font:800 .82rem 'Nunito';margin-bottom:3px;letter-spacing:.2px}
-  .ky-yanlis{background:#FDECEF;color:#7A2335}
-  .ky-yanlis b{color:#C2415B}
-  .ky-dogru{background:var(--mint-light);color:#1E5E48}
-  .ky-dogru b{color:var(--mint-dark)}
-  .ky-kutu .ifade{font:800 1.05rem 'Baloo 2',cursive;display:block}
-  .ky-neden,.ky-ipucu{font-size:.93rem;line-height:1.5;color:var(--ink)}
-  .ky-neden b,.ky-ipucu b{color:var(--lilac-dark)}
-  .ky-ipucu{background:var(--yellow-light);border-radius:14px;padding:10px 13px}
-  .ky-alt{display:flex;justify-content:flex-end}
-  .ky-alt a{font-weight:800;color:var(--lilac-dark);background:var(--lilac-light);border-radius:999px;padding:6px 14px;font-size:.88rem}
-  @media (max-width:640px){.ky-ikili{grid-template-columns:1fr}}
+  /* Kavram yanılgıları: konu başlıkları + her yanılgı numaralı “anlatım adımları” */
+  .ky-konular{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+  .ky-konular a{font-weight:800;font-size:.9rem;border-radius:999px;padding:7px 14px;background:var(--white);box-shadow:var(--shadow);color:var(--ink);border-bottom:3px solid var(--kd,var(--mint-dark))}
+  .ky-liste{display:grid;gap:26px;margin-top:6px}
+  .ky-bolum{display:grid;gap:16px;scroll-margin-top:calc(var(--header-h,64px) + 14px)}
+  .ky-bolum-bas{display:flex;align-items:center;gap:12px;font:800 1.45rem 'Baloo 2',cursive;color:var(--ink)}
+  .ky-bolum-bas .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:1.4rem;background:linear-gradient(150deg,var(--k1),var(--k2));border-bottom:4px solid var(--kd)}
+  .ky-bolum-bas small{font:800 .8rem 'Nunito';color:var(--muted);background:var(--white);border-radius:999px;padding:3px 10px;box-shadow:var(--shadow)}
+  .ky-bolum:nth-child(4n+1),.ky-konular a:nth-child(4n+1){--k1:var(--mint-light);--k2:var(--mint);--kd:var(--mint-dark)}
+  .ky-bolum:nth-child(4n+2),.ky-konular a:nth-child(4n+2){--k1:var(--lilac-light);--k2:var(--lilac);--kd:var(--lilac-dark)}
+  .ky-bolum:nth-child(4n+3),.ky-konular a:nth-child(4n+3){--k1:var(--yellow-light);--k2:var(--yellow);--kd:var(--yellow-dark)}
+  .ky-bolum:nth-child(4n+4),.ky-konular a:nth-child(4n+4){--k1:var(--mint);--k2:var(--lilac);--kd:var(--lilac-dark)}
+  .ky{background:var(--white);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;border-bottom:5px solid var(--kd)}
+  .ky-ust{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 20px;background:linear-gradient(150deg,var(--k1),var(--k2))}
+  .ky-ust::after{content:'';position:absolute;right:-30px;top:-40px;width:130px;height:130px;border-radius:50%;background:#fff;opacity:.45}
+  .ky-no{flex:none;width:50px;height:50px;border-radius:16px;background:#fff;display:grid;place-items:center;font:800 1.45rem 'Baloo 2',cursive;color:var(--kd);box-shadow:0 6px 16px rgba(45,36,64,.12);position:relative;z-index:1}
+  .ky-ust .bas{flex:1;position:relative;z-index:1}
+  .ky-ust .konu{display:block;font:800 .78rem 'Nunito';color:var(--ink);opacity:.7;letter-spacing:.3px;text-transform:uppercase}
+  .ky-ust h3{font-family:'Baloo 2',cursive;font-size:1.3rem;line-height:1.15;color:var(--ink)}
+  .ky-sinif{position:relative;z-index:1;flex:none;background:#fff;border-radius:999px;padding:5px 12px;font:800 .85rem 'Nunito';color:var(--kd)}
+  .ky-govde{padding:16px 20px 18px;display:grid;gap:14px}
+  .ky-adim{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
+  .ky-adim>.n{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:1.15rem;background:var(--a1);border-bottom:3px solid var(--a2)}
+  .ky-adim h4{font:800 1.02rem 'Baloo 2',cursive;color:var(--a3);margin:2px 0 4px;line-height:1.2}
+  .ky-adim h4 em{font-style:normal;font:800 .72rem 'Nunito';color:var(--muted);margin-left:6px}
+  .ky-adim .ic{line-height:1.5;font-size:.95rem;color:var(--ink)}
+  .ky-adim .ic p{margin:0}
+  .ky-a-yanlis{--a1:#FDECEF;--a2:#F3B3C0;--a3:#C2415B}
+  .ky-a-dogru{--a1:var(--mint-light);--a2:var(--mint);--a3:var(--mint-dark)}
+  .ky-a-neden{--a1:var(--lilac-light);--a2:var(--lilac);--a3:var(--lilac-dark)}
+  .ky-a-anlat{--a1:var(--yellow-light);--a2:var(--yellow);--a3:#9A7400}
+  .ky-a-sor{--a1:#E3F0FF;--a2:#9CC8FF;--a3:#2F6FD6}
+  .ky-a-oyun{--a1:var(--lilac-light);--a2:var(--lilac);--a3:var(--lilac-dark)}
+  .ky-ifade{display:inline-block;font:800 1.08rem 'Baloo 2',cursive;border-radius:12px;padding:4px 12px;margin-bottom:5px}
+  .ky-a-yanlis .ky-ifade{background:#FDECEF;color:#9E2A43;text-decoration:line-through;text-decoration-color:rgba(194,65,91,.55);text-decoration-thickness:2px}
+  .ky-a-dogru .ky-ifade{background:var(--mint-light);color:#1E5E48}
+  .ky-ikili{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ky-ol{margin:0;padding:0;list-style:none;display:grid;gap:7px;counter-reset:k}
+  .ky-ol li{counter-increment:k;display:grid;grid-template-columns:26px 1fr;gap:8px;background:var(--yellow-light);border-radius:12px;padding:8px 11px}
+  .ky-ol li::before{content:counter(k);width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 .82rem 'Nunito';color:#9A7400}
+  .ky-kural{background:linear-gradient(150deg,var(--yellow-light),#fff);border:2px dashed var(--yellow);border-radius:14px;padding:9px 13px;font-weight:800}
+  .ky-soru{background:#E3F0FF;border-radius:14px;padding:9px 13px;font-weight:800;color:#1F4E9A}
+  .ky-cevap{display:block;margin-top:6px;font-weight:700;color:var(--ink)}
+  .ky-cevap summary{cursor:pointer;color:#2F6FD6;font-weight:800;font-size:.88rem}
+  .ky-alt{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding-top:4px;border-top:2px dashed #EEE}
+  .ky-alt a,.ky-alt button{font:800 .9rem 'Nunito';border-radius:999px;padding:8px 15px;border:0;cursor:pointer}
+  .ky-alt a{color:#fff;background:var(--lilac-dark)}
+  .ky-alt button{background:var(--white);color:var(--ink);box-shadow:var(--shadow)}
+  /* Tahtaya yansıt: yalnızca öğrenciye gösterilecek adımlar, büyük yazıyla */
+  .ky-sahne{position:fixed;inset:0;z-index:200;overflow:auto;background:linear-gradient(150deg,var(--k1),var(--k2));padding:calc(66px + var(--safe-t,0px)) 20px 30px}
+  .ky-sahne .ky{max-width:1100px;margin:0 auto;font-size:1.3rem}
+  .ky-sahne .ky-ust h3{font-size:2.1rem}
+  .ky-sahne .ky-adim .ic{font-size:1.25rem}
+  .ky-sahne .ky-adim h4{font-size:1.4rem}
+  .ky-sahne .ky-ifade{font-size:1.6rem}
+  .ky-sahne .ogretmen{display:none}
+  .ky-kapat{position:fixed;top:calc(14px + var(--safe-t,0px));right:16px;z-index:201;border:0;border-radius:999px;background:#fff;font:800 1rem 'Nunito';padding:10px 18px;box-shadow:var(--shadow);cursor:pointer}
+  body.ky-yansit{overflow:hidden}
+  .ky-not{font:800 .74rem 'Nunito';color:var(--muted);background:#F3F1F7;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+  @media (max-width:700px){.ky-ikili{grid-template-columns:1fr}.ky-ust{padding:14px 16px}.ky-govde{padding:14px 16px 16px}.ky-ust h3{font-size:1.15rem}.ky-sahne .ky{font-size:1.05rem}.ky-sahne .ky-ust h3{font-size:1.4rem}.ky-sahne .ky-adim .ic{font-size:1.05rem}}
 </style>
 </head>
 <body>
@@ -74,6 +115,7 @@
     <button class="chip" data-grade="7" aria-pressed="false">7. Sınıf</button>
     <button class="chip" data-grade="8" aria-pressed="false">8. Sınıf</button>
   </div>
+  <nav class="ky-konular" id="konular" aria-label="Konu başlıkları"></nav>
   <div class="ky-liste" id="list" aria-live="polite"></div>
 </main>
 
@@ -91,30 +133,83 @@ const YANILGILAR = [
     d: '−3/4 → 0’dan sola 3 parça',
     dAc: '<p>Negatif bir kesrin yeri, 0’a olan uzaklığıyla bulunur: −3/4, 0’ın 3/4 birim solundadır. Saymaya her zaman 0’dan başlanır.</p>',
     n: 'Pozitif kesirlerde sayma hep aralığın sol ucundan (0’dan) başlar. Öğrenci “soldan sağa say” alışkanlığını negatif tarafa taşır ve aralığın sol ucu olan −1’i başlangıç noktası sanır. Sayının 0’a uzaklığı yerine çentiklerin sırasına odaklanır.',
-    i: '“Kurbağa kuralı”nı kurun: kurbağa her zaman 0’dan başlar, birim payda kadar eş parçaya bölünür, pay kadar <b>sola</b> zıplanır. Zemine bantla bir sayı doğrusu yapıp öğrenciyi 0’dan geriye adım attırın. 3/4 ile −3/4’ü aynı doğruda gösterip 0’a uzaklıklarının eşit olduğunu karşılaştırın. <b>Tam sayılı kesirlerde de referans 0’dır:</b> −1 4/5 için önce 0’dan 1 tam birim sola (−1’e), sonra 4/5 birim daha sola gidilir. −1’e gelip sağa saymak (−1/5) ya da −2’den sağa saymak (−1 1/5) aynı yanılgının iki biçimidir.',
+    // Sınıfta böyle anlat: öğretmenin sırayla uygulayacağı adımlar
+    i: [
+      'Tahtaya bir sayı doğrusu çizin; 0’ı kalın işaretleyin ve “Kurbağamız her zaman <b>0’dan</b> yola çıkar” deyin.',
+      '0 ile −1 arasını paydadaki sayı kadar (4) eş parçaya bölün; parçaları birlikte sayın.',
+      'Pay kadar (3) <b>sola</b> zıplayın; her zıplamada sınıfça “bir, iki, üç” diye sayın. Varılan nokta −3/4’tür.',
+      'Aynı doğruda 3/4’ü de gösterin: ikisi de 0’a 3/4 birim uzakta, biri sağda biri solda. “İşaret yönü söyler, kesir uzaklığı söyler.”',
+      'Hareketli örnek: zemine bantla sayı doğrusu yapın, bir öğrenci 0’dan geriye adım atarak −3/4’ü bulsun.',
+      'Tam sayılı kesir: −1 4/5 için önce 0’dan 1 birim sola (−1’e), sonra 4/5 birim daha sola gidilir. −1’den sağa saymak (−1/5) ya da −2’den sağa saymak (−1 1/5) aynı yanılgının iki biçimidir.'
+    ],
+    kural: '🐸 Kurbağa kuralı: 0’dan başla → paydaya göre böl → pay kadar sola zıpla.',
+    soru: '−3/4 sayı doğrusunda 0’ın hangi tarafında ve 0’a kaç parça uzakta?',
+    cevap: '0’ın solunda; 0 ile −1 arası 4 parçaya bölündüğünde 0’dan 3 parça uzakta. (−1’e yalnızca 1 parça kalır.)',
     oyun: ['yanilgi-negatif-kesir.html', 'Giderme etkinliği: 0’dan Zıpla']
   }
 ];
 (function () {
   initPage();
-  const RENK = { 5: '#9EE6C9', 6: '#C8A2E8', 7: '#FFD84D', 8: '#7B4FA8' };
   let grade = new URLSearchParams(location.search).get('sinif') || '';
-  const kart = k => `<article class="ky" style="--c:${RENK[k.s[0]]}">
-      <div class="ky-ust"><div><span class="konu">${k.konu}</span><h3>${k.baslik}</h3></div><span class="sinif-kose"><b>${gRange(k.s)}.</b>Sınıf</span></div>
-      <div class="ky-ikili">
-        <div class="ky-kutu ky-yanlis"><b>✗ ÖĞRENCİ NE DÜŞÜNÜYOR?</b><span class="ifade">${k.y}</span>${k.yAc}</div>
-        <div class="ky-kutu ky-dogru"><b>✓ DOĞRUSU</b><span class="ifade">${k.d}</span>${k.dAc}</div>
+  const IKON = { 'Doğal Sayılar': '🔢', 'Kesirler': '🍕', 'Ondalık Gösterim': '🔟', 'Tam Sayılar': '🌡️', 'Rasyonel Sayılar': '🐸', 'Cebirsel İfadeler': '🧩', 'Denklemler': '⚖️', 'Üslü İfadeler': '🚀', 'Kareköklü İfadeler': '√', 'Geometri': '📐', 'Oran ve Orantı': '⚗️', 'Yüzdeler': '💯', 'Olasılık': '🎲', 'Veri Analizi': '📊' };
+  const kimlik = s => 'konu-' + s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-');
+  const adim = (tur, ic, bas, not, govde, ogretmen) => `<div class="ky-adim ky-a-${tur}${ogretmen ? ' ogretmen' : ''}"><span class="n" aria-hidden="true">${ic}</span><div><h4>${bas}${not ? `<em>${not}</em>` : ''}</h4><div class="ic">${govde}</div></div></div>`;
+  let sira = 0;
+  const kart = k => {
+    const no = ++sira;
+    const adimlar = Array.isArray(k.i) ? `<ol class="ky-ol">${k.i.map(x => `<li><span>${x}</span></li>`).join('')}</ol>` : k.i;
+    return `<article class="ky" id="yanilgi-${no}">
+      <div class="ky-ust"><span class="ky-no">${no}</span><div class="bas"><span class="konu">${k.konu}</span><h3>${k.baslik}</h3></div><span class="ky-sinif">${gRange(k.s)}. Sınıf</span></div>
+      <div class="ky-govde">
+        <div class="ky-ikili">
+          ${adim('yanlis', '🤔', '1. Öğrenci ne diyor?', '', `<span class="ky-ifade">${k.y}</span>${k.yAc}`)}
+          ${adim('dogru', '✅', '2. Doğrusu ne?', '', `<span class="ky-ifade">${k.d}</span>${k.dAc}`)}
+        </div>
+        ${adim('neden', '🔍', '3. Neden böyle düşünüyor?', 'öğretmen notu', k.n, true)}
+        ${adim('anlat', '🗣️', '4. Sınıfta böyle anlat', 'adım adım', (k.kural ? `<div class="ky-kural">${k.kural}</div>` : '') + `<div class="ogretmen" style="margin-top:${k.kural ? 8 : 0}px">${adimlar}</div>`)}
+        ${k.soru ? adim('sor', '❓', '5. Öğrencilere sor', 'kontrol sorusu', `<div class="ky-soru">${k.soru}${k.cevap ? `<details class="ky-cevap"><summary>Cevabı göster</summary>${k.cevap}</details>` : ''}</div>`) : ''}
+        <div class="ky-alt">
+          <button type="button" data-yansit="${no}">📽️ Tahtaya yansıt</button>
+          ${k.oyun ? `<a href="${k.oyun[0]}">🎲 ${k.oyun[1]} →</a>` : ''}
+        </div>
       </div>
-      <p class="ky-neden"><b>Neden olur?</b> ${k.n}</p>
-      <p class="ky-ipucu"><b>💡 Sınıfta nasıl düzeltilir?</b> ${k.i}</p>
-      ${k.oyun ? `<div class="ky-alt"><a href="${k.oyun[0]}">🎲 ${k.oyun[1]} →</a></div>` : ''}
     </article>`;
+  };
   function render() {
     document.querySelectorAll('[data-grade]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.grade === grade)));
     try { history.replaceState(null, '', grade ? `?sinif=${grade}` : location.pathname); } catch {}
     const liste = YANILGILAR.filter(k => !grade || k.s.includes(Number(grade)));
-    document.getElementById('list').innerHTML = liste.length ? liste.map(kart).join('') : '<div class="empty"><b>İçerik hazırlanıyor</b><p>Kavram yanılgıları yakında burada olacak.</p></div>';
+    const gruplar = new Map();
+    liste.forEach(k => { if (!gruplar.has(k.konu)) gruplar.set(k.konu, []); gruplar.get(k.konu).push(k); });
+    sira = 0;
+    const nav = document.getElementById('konular');
+    nav.innerHTML = gruplar.size > 1 ? [...gruplar.keys()].map(ko => `<a href="#${kimlik(ko)}">${IKON[ko] || '📌'} ${ko}</a>`).join('') : '';
+    nav.hidden = gruplar.size < 2;
+    document.getElementById('list').innerHTML = liste.length ? [...gruplar].map(([ko, ks]) => `<section class="ky-bolum" id="${kimlik(ko)}">
+      <h2 class="ky-bolum-bas"><span class="ic" aria-hidden="true">${IKON[ko] || '📌'}</span>${ko}<small>${ks.length} yanılgı</small></h2>
+      ${ks.map(kart).join('')}
+    </section>`).join('') : '<div class="empty"><b>İçerik hazırlanıyor</b><p>Bu sınıf için kavram yanılgıları yakında burada olacak.</p></div>';
   }
+  // Tahtaya yansıt: kartı tam ekran, büyük yazıyla gösterir (öğretmen notları gizlenir)
+  let sahne = null;
+  function kapat() { if (!sahne) return; sahne.remove(); sahne = null; document.body.classList.remove('ky-yansit'); }
+  document.getElementById('list').addEventListener('click', e => {
+    const b = e.target.closest('[data-yansit]'); if (!b) return;
+    const kart = b.closest('.ky'), bolum = b.closest('.ky-bolum');
+    sahne = document.createElement('div');
+    sahne.className = 'ky-sahne ky-bolum'; sahne.setAttribute('role', 'dialog'); sahne.setAttribute('aria-label', 'Tahtaya yansıt');
+    sahne.style.cssText = ['--k1', '--k2', '--kd'].map(v => `${v}:${getComputedStyle(bolum).getPropertyValue(v)}`).join(';');
+    sahne.innerHTML = '<button class="ky-kapat" type="button">✕ Kapat</button>' + kart.outerHTML;
+    sahne.querySelector('.ky-alt').remove();
+    // Öğrenciye dönük başlıklar: öğretmen notu gizlendiği için numaralar yeniden verilir
+    const yeni = { yanlis: '1. Bir arkadaşımız böyle düşündü', dogru: '2. Doğrusu', anlat: '3. Kuralı hatırla', sor: '4. Sıra sende!' };
+    sahne.querySelectorAll('.ky-adim').forEach(a => { const t = Object.keys(yeni).find(x => a.classList.contains('ky-a-' + x)); if (t) a.querySelector('h4').textContent = yeni[t]; });
+    sahne.querySelector('.ky-kapat').addEventListener('click', kapat);
+    document.body.append(sahne); document.body.classList.add('ky-yansit');
+    try { sahne.requestFullscreen?.().catch(() => {}); } catch {}
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') kapat(); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) kapat(); });
   document.querySelectorAll('[data-grade]').forEach(c => c.addEventListener('click', () => { grade = c.dataset.grade; render(); }));
   render();
 })();
