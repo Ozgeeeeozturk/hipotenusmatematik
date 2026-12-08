@@ -926,3 +926,13 @@ html.ag-acik,html.ag-acik body{overflow:hidden}
 .sp-ws-bilgi .sp-ws-unite{background:var(--k1);color:var(--ink)}
 .sp-ws-grid .sp-pdf{margin-top:auto;align-self:flex-start;box-shadow:0 3px 0 var(--yellow-dark)}
 @media (max-width:560px){.sp-ws-ust{height:140px}.sp-ws-kagit{width:96px}}
+/* Çalışma Kâğıtları ve Etkinlik Setleri sayfaları: sınıf sayfasındaki bantlı kâğıt kartlarının açıklamalı hâli */
+.ws-yeni .sp-ws-ust{height:200px}
+.ws-sinif{position:absolute;top:10px;right:12px;z-index:1;background:var(--kd);color:#fff;font-weight:800;font-size:.75rem;padding:4px 10px;border-radius:999px}
+.ws-yeni .sp-ws-kagit{width:132px}
+.ws-yeni p{color:var(--ink);opacity:.78;font-weight:600;font-size:.9rem;line-height:1.45;margin:0}
+.ws-yeni .ws-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.ws-yeni .sp-pdf{margin-top:0;color:var(--ink);box-shadow:0 3px 0 var(--yellow-dark)}
+.ws-indir{display:inline-block;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.88rem;background:var(--k1);color:var(--ink);box-shadow:0 3px 0 var(--kd)}
+.ws-yeni:hover .sp-ws-kagit{transform:rotate(0) translateY(4px) scale(1.04)}
+@media (max-width:560px){.ws-yeni .sp-ws-ust{height:160px}.ws-yeni .sp-ws-kagit{width:104px}}
