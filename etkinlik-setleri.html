@@ -65,14 +65,13 @@
   initPage();
   const params = new URLSearchParams(location.search);
   let grade = params.get('sinif') || '';
-  const card = w => `<article class="card sp-ws ws-yeni">
-      <a class="sp-ws-ust" href="${w.pdf}" target="_blank" rel="noopener" aria-label="${esc(w.title)} PDF’ini aç"><span class="sp-ws-bant">✂️ Etkinlik Seti</span><span class="ws-sinif">${w.grades ? gRange(w.grades) : w.grade}. Sınıf</span><span class="sp-ws-kagit"><img src="${w.thumb}" alt="" loading="lazy" width="397" height="562"></span></a>
+  const card = w => `<a class="card sp-ws ws-yeni" href="${w.pdf}" target="_blank" rel="noopener">
+      <div class="sp-ws-ust"><span class="sp-ws-bant">✂️ Etkinlik Seti</span><span class="ws-sinif">${w.grades ? gRange(w.grades) : w.grade}. Sınıf</span><span class="sp-ws-kagit"><img src="${w.thumb}" alt="" loading="lazy" width="397" height="562"></span></div>
       <div class="sp-ws-alt"><h3>${esc(w.title)}</h3>
         <div class="sp-ws-bilgi"><span class="sp-ws-unite">${esc(w.unit)}</span>${String(w.info).split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
-        <p>${esc(w.text)}</p>
-        <div class="ws-btns"><a class="sp-pdf" href="${w.pdf}" target="_blank" rel="noopener">📄 Aç ve Yazdır</a><a class="ws-indir" href="${w.pdf}" download>⬇ İndir</a></div>
+        <span class="sp-pdf">📄 PDF’i aç</span>
       </div>
-    </article>`;
+    </a>`;
   function render() {
     document.querySelectorAll('[data-grade]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.grade === grade)));
     try { history.replaceState(null, '', grade ? `?sinif=${grade}` : location.pathname); } catch {}
