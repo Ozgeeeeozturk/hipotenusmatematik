@@ -69,8 +69,10 @@
 
   function wsCard(w) {
     return `<a class="card sp-ws" href="${w.pdf}" target="_blank" rel="noopener">
-      <img src="${w.thumb}" alt="" loading="lazy" width="397" height="562">
-      <div><span class="act-type">📝 Çalışma Kâğıdı</span><h3>${esc(w.title)}</h3><p>${esc(w.unit)} · ${w.info}</p><span class="sp-pdf">📄 PDF’i aç</span></div>
+      <div class="sp-ws-ust"><span class="sp-ws-bant">📝 Çalışma Kâğıdı</span><span class="sp-ws-kagit"><img src="${w.thumb}" alt="" loading="lazy" width="397" height="562"></span></div>
+      <div class="sp-ws-alt"><h3>${esc(w.title)}</h3>
+        <div class="sp-ws-bilgi"><span class="sp-ws-unite">${esc(w.unit)}</span>${String(w.info).split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
+        <span class="sp-pdf">📄 PDF’i aç</span></div>
     </a>`;
   }
 
@@ -101,7 +103,7 @@
         <section class="sp-sec">
           <div class="sp-sec-h"><h2>🧩 Öğretmen Etkinlikleri</h2><a href="oyunlar.html?sinif=${g}">Tümü →</a></div>
           ${actList == null ? '<div class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>'
-            : actList.length ? `<div class="grid">${actList.map(activityCard).join('')}</div>` : '<div class="empty sp-empty">Bu seçimde henüz öğretmen etkinliği yok.</div>'}
+            : actList.length ? `<div class="grid sp-act-grid">${actList.map(activityCard).join('')}</div>` : '<div class="empty sp-empty">Bu seçimde henüz öğretmen etkinliği yok.</div>'}
         </section>
 
         <section class="sp-sec">

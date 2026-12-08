@@ -888,3 +888,41 @@ html.ag-acik,html.ag-acik body{overflow:hidden}
 @keyframes ag-parla{0%,55%{left:-60%}100%{left:130%}}
 .ag-ipucu{margin-top:16px;font-weight:700;font-size:.95rem;color:rgba(255,255,255,.8)}
 @media (prefers-reduced-motion:reduce){.ag-harf,.ag-ada,.ag-basla,.ag-basla::after,.ag-leke{animation:none}}
+
+/* Sınıf sayfası: Öğretmen Etkinlikleri — oyun kutularıyla aynı renk ailesi */
+.sp-act-grid .act-card{--k1:var(--mint-light);--k2:var(--mint);--kd:var(--mint-dark);
+  background:linear-gradient(150deg,var(--k1) 0%,var(--k2) 100%);border-bottom:5px solid var(--kd);box-shadow:0 10px 26px rgba(45,36,64,.14);color:var(--ink);transition:transform .2s}
+.sp-act-grid .act-card:nth-child(4n+2){--k1:var(--lilac-light);--k2:var(--lilac);--kd:var(--lilac-dark)}
+.sp-act-grid .act-card:nth-child(4n+3){--k1:var(--yellow-light);--k2:var(--yellow);--kd:var(--yellow-dark)}
+.sp-act-grid .act-card:nth-child(4n+4){--kd:var(--lilac-dark);background:linear-gradient(150deg,var(--mint) 0%,var(--lilac) 100%)}
+.sp-act-grid .act-card::after{background:#fff!important;opacity:.55}
+.sp-act-grid .act-card:hover{transform:translateY(-4px) rotate(-1deg)}
+.sp-act-grid .act-ic,.sp-act-grid .act-card.l .act-ic,.sp-act-grid .act-card.y .act-ic{background:#fff;width:52px;height:52px;font-size:1.6rem;border-radius:16px;box-shadow:0 6px 16px rgba(45,36,64,.12)}
+.sp-act-grid .act-type{background:rgba(255,255,255,.75);color:var(--ink);padding:3px 10px;border-radius:999px;font-size:.72rem}
+.sp-act-grid .act-card h3{font-size:1.2rem;line-height:1.2;position:relative;z-index:1}
+.sp-act-grid .act-card p{color:var(--ink);opacity:.75;font-weight:700}
+.sp-act-grid .plays{background:#fff;color:var(--ink);border-radius:999px;padding:3px 10px;font-weight:800;box-shadow:0 2px 6px rgba(45,36,64,.1)}
+.sp-act-grid .plays::after{content:" kez oynandı";font-weight:700;opacity:.7}
+
+/* Sınıf sayfası: Çalışma Kâğıtları — renkli bant üstünde bantla tutturulmuş kâğıt */
+.sp-ws-grid .sp-ws{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;align-items:stretch;transition:transform .2s;border-bottom:5px solid var(--kd);
+  --k1:var(--mint-light);--k2:var(--mint);--kd:var(--mint-dark)}
+.sp-ws-grid .sp-ws:nth-child(4n+2){--k1:var(--lilac-light);--k2:var(--lilac);--kd:var(--lilac-dark)}
+.sp-ws-grid .sp-ws:nth-child(4n+3){--k1:var(--yellow-light);--k2:var(--yellow);--kd:var(--yellow-dark)}
+.sp-ws-grid .sp-ws:nth-child(4n+4){--k1:var(--mint);--k2:var(--lilac);--kd:var(--lilac-dark)}
+.sp-ws-grid .sp-ws:hover{transform:translateY(-4px)}
+.sp-ws-ust{position:relative;display:grid;place-items:center;padding:34px 16px 0;height:170px;overflow:hidden;
+  background:linear-gradient(150deg,var(--k1) 0%,var(--k2) 100%)}
+.sp-ws-ust::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#fff;opacity:.35;right:-50px;top:-60px}
+.sp-ws-bant{position:absolute;top:10px;left:12px;background:#fff;color:var(--ink);font-weight:800;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(45,36,64,.12);z-index:1}
+.sp-ws-kagit{position:relative;display:block;width:118px;transform:rotate(-4deg) translateY(12px);transition:transform .25s}
+.sp-ws-kagit::before{content:"";position:absolute;top:-8px;left:50%;width:46px;height:16px;transform:translateX(-50%) rotate(3deg);background:rgba(255,255,255,.7);border:1px solid rgba(45,36,64,.08);z-index:1}
+.sp-ws-grid .sp-ws img{width:100%;height:auto;border-radius:6px;box-shadow:0 10px 22px rgba(45,36,64,.25);display:block}
+.sp-ws-grid .sp-ws:hover .sp-ws-kagit{transform:rotate(0) translateY(4px) scale(1.04)}
+.sp-ws-alt{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;flex:1}
+.sp-ws-grid .sp-ws h3{margin:0;font-size:1.12rem;line-height:1.2;text-wrap:balance}
+.sp-ws-bilgi{display:flex;flex-wrap:wrap;gap:5px}
+.sp-ws-bilgi span{background:#F4F2FB;color:var(--muted);font-weight:800;font-size:.75rem;padding:3px 9px;border-radius:999px}
+.sp-ws-bilgi .sp-ws-unite{background:var(--k1);color:var(--ink)}
+.sp-ws-grid .sp-pdf{margin-top:auto;align-self:flex-start;box-shadow:0 3px 0 var(--yellow-dark)}
+@media (max-width:560px){.sp-ws-ust{height:140px}.sp-ws-kagit{width:96px}}
