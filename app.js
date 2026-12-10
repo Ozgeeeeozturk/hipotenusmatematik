@@ -82,6 +82,8 @@ function trError(err) {
 const SITE_URL = /^https?:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.hostname)
   ? location.origin : (CFG.siteUrl || location.origin);
 const IS_APP = !/^https?:$/.test(location.protocol) || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+// App Store rozeti yalnızca web sitesinde görünsün (uygulamanın içinde gizli)
+if (IS_APP) document.documentElement.classList.add('uygulamada');
 // Uygulama bu cihazda ilk kez açıldıysa isimsiz tek bir kayıt (rastgele kimlik + platform): öğretmene günlük "yeni cihaz" özeti için.
 // Ad, e-posta ya da cihaz kimliği gönderilmez; site (tarayıcı) ziyaretleri sayılmaz.
 (function ilkAcilis() {

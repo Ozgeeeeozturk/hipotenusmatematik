@@ -933,3 +933,12 @@ html.ag-acik,html.ag-acik body{overflow:hidden}
 .ws-yeni .sp-pdf{margin-top:0;color:var(--ink);box-shadow:0 3px 0 var(--yellow-dark)}
 .ws-yeni:hover .sp-ws-kagit{transform:rotate(0) translateY(4px) scale(1.04)}
 @media (max-width:560px){.ws-yeni .sp-ws-ust{height:160px}.ws-yeni .sp-ws-kagit{width:104px}}
+/* App Store rozeti (web sitesinde; uygulamanın içinde gizli) */
+.magaza-rozet{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:420px;padding:10px 12px 10px 16px;border-radius:18px;background:#111;color:#fff;box-shadow:0 5px 0 var(--lilac-dark),var(--shadow);text-decoration:none;transition:transform .15s}
+.magaza-rozet:hover{transform:translateY(-2px)}
+.magaza-rozet svg{width:30px;height:34px;flex:none}
+.magaza-rozet span{display:flex;flex-direction:column;font:800 1.25rem/1.05 'Baloo 2',cursive}
+.magaza-rozet small{font:700 .74rem 'Nunito';opacity:.8}
+.magaza-rozet b{margin-left:auto;background:var(--yellow);color:var(--ink);border-radius:999px;padding:7px 14px;font:800 .9rem 'Nunito'}
+.auth-rozet{margin:18px auto 0;width:min(100%,420px)}
+html.uygulamada .magaza-rozet{display:none}
