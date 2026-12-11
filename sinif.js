@@ -87,7 +87,7 @@
       <div class="sp-hero ${COLOR[g]}">
         <div class="wrap sp-hero-in">
           <span class="sp-num">${g}</span>
-          <div><h1>${g}. Sınıf Matematik</h1></div>
+          <div><h1><span class="sr-only">${g}. </span>Sınıf Matematik</h1></div>
           <nav class="sp-switch" aria-label="Sınıf değiştir">${GRADES.map(x => `<a href="sinif.html?s=${x}" class="${x === g ? 'on' : ''}" aria-current="${x === g ? 'page' : 'false'}">${x}</a>`).join('')}</nav>
         </div>
       </div>
