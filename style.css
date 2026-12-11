@@ -577,7 +577,7 @@ section{padding-block:44px;scroll-margin-top:calc(var(--header-h) + var(--safe-t
 /* Sınıf sayfası */
 .sp-hero{padding:28px 0 22px;background:linear-gradient(135deg,var(--mint-light),#fff)}
 .sp-hero.l{background:linear-gradient(135deg,var(--lilac-light),#fff)}
-.sp-hero.y{background:linear-gradient(135deg,var(--yellow-light),#fff)}
+.sp-hero.y{background:linear-gradient(135deg,#FFFBE6,#fff)}
 .sp-hero-in{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .sp-num{font:800 clamp(4rem,14vw,6.5rem)/1 'Baloo 2',cursive;color:var(--mint-dark);text-shadow:0 4px 0 rgba(45,36,64,.08)}
 .sp-hero.l .sp-num{color:var(--lilac-dark)}
