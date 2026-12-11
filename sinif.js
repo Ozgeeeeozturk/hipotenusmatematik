@@ -94,11 +94,11 @@
       <div class="wrap sp-main">
         
         <section class="sp-sec">
-          <div class="sp-sec-h"><h2>🎲 Oyunlar</h2><a href="oyunlar.html?sinif=${g}">Tümü →</a></div>
           <div class="sp-unite-cubuk" role="group" aria-label="Ünite seç" style="--n:${units.length + 1 > 8 ? Math.ceil((units.length + 1) / 2) : units.length + 1}">
             <button type="button" class="sp-un r0" data-u="" aria-pressed="${!oyunUnite}">Tümü</button>
             ${units.map((u, i) => `<button type="button" class="sp-un r${(i + 1) % 3}${BUILTIN_GAMES.some(x => x.grades.includes(g) && gameUnit(x, g) === u) ? '' : ' bos'}" data-u="${esc(u)}" aria-pressed="${oyunUnite === u}" title="${esc(u)}">${i + 1}. Ünite</button>`).join('')}
           </div>
+          <div class="sp-sec-h"><h2>🎲 Oyunlar</h2><a href="oyunlar.html?sinif=${g}">Tümü →</a></div>
           ${oyunUnite ? `<p class="sp-unite-ad">${units.indexOf(oyunUnite) + 1}. Ünite · ${esc(oyunUnite)}</p>` : ''}
           ${gs.length ? `<div class="grid home-games sp-oyun-grid">${gs.map(x => builtinCard(x, g)).join('')}</div>` : '<div class="empty sp-empty">Bu ünitede henüz oyun yok. Diğer ünitelere göz at!</div>'}
         </section>
