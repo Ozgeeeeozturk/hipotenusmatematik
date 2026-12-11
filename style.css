@@ -948,7 +948,7 @@ html.uygulamada .magaza-rozet{display:none}
 .sp-switch{margin-left:0;width:100%;justify-content:center}
 /* Sınıf sayfası: belirgin bölüm başlıkları + Oyunlar ünite çubuğu (sabit, kaydırmasız) */
 .sp-sec-h{align-items:center;margin-bottom:12px}
-.sp-sec-h h2{font:800 clamp(1.7rem,4.5vw,2.2rem)/1.1 'Baloo 2',cursive;color:var(--lilac-dark);display:inline-flex;align-items:center;gap:8px;padding:6px 16px 4px;border-radius:16px;background:var(--white);box-shadow:0 4px 0 var(--lilac-light),var(--shadow)}
+.sp-sec-h h2{font:800 clamp(1.7rem,4.5vw,2.2rem)/1.1 'Baloo 2',cursive;color:var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 16px 4px;border-radius:16px;background:var(--white);box-shadow:0 4px 0 var(--lilac-light),var(--shadow)}
 .sp-unite-cubuk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border-radius:16px;overflow:hidden;box-shadow:0 4px 0 rgba(45,36,64,.12),var(--shadow);margin-bottom:12px}
 .sp-un{border:0;padding:12px 4px;font:800 .95rem 'Nunito',sans-serif;color:var(--ink);cursor:pointer;transition:filter .15s,transform .15s;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-un.r0{background:var(--mint)}
