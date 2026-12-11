@@ -276,7 +276,7 @@ const BUILTIN_GAMES = [
   { href: 'aci-ustasi.html', icon: '📐', type: 'Sürükle-Bırak', title: 'Doğru Açı ve Tam Açı', text: 'Doğru açı ve tam açıda renkli parçalarla', grades: [5], unit: 'Geometrik Şekiller', color: 'y' },
   { href: 'aci-boyama.html', icon: '🎨', type: 'Sürükle-Bırak', title: 'Ters, Komşu ve Eş Açılar', text: 'Paralel doğrularda açıları yerleştir, ters açılar aynı renkte', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
   { href: 'pergel.html', icon: '⭕', type: 'Sürükle-Bırak', title: 'Çemberde Yarıçap ve Çap', text: 'Pergeli döndür, yarıçap ve çapı keşfet', grades: [5], unit: 'Geometrik Şekiller', color: 'm' },
-  { href: 'yaricap-tasi.html', icon: '📏', type: 'Sürükle-Bırak', title: 'Yarıçap ile Kenar Uzunluğu ve Çevre', text: 'Yarıçapları kenarlara taşı, çevreyi bul', grades: [5], unit: 'Geometrik Nicelikler', color: 'l' },
+  { href: 'yaricap-tasi.html', icon: '📏', type: 'Sürükle-Bırak', title: 'Yarıçap ile Kenar Uzunluğu ve Çevre', text: 'Yarıçapları kenarlara taşı, çevreyi bul', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
   { href: 'es-dogru.html', icon: '📐', type: 'Sürükle-Bırak', title: 'Eş Doğru Parçaları', text: 'Kareli kâğıtta eş doğru parçalarını bul ve çiz', grades: [5], unit: 'Geometrik Şekiller', color: 'y' },
   { href: 'saat-aci.html', icon: '⏰', type: 'Görsel Soru', title: 'Saatte Açı Çeşitleri', text: 'Akrep ile yelkovan arasındaki açının çeşidini bul', grades: [5], unit: 'Geometrik Şekiller', color: 'm' },
   { href: 'ucgen-avcisi.html', icon: '🔺', type: 'Keşif Oyunu', title: 'Açılarına Göre Üçgenler: Dar, Dik, Geniş', text: 'Dik çizgiyi bul, üçüncü köşeyi seç', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
