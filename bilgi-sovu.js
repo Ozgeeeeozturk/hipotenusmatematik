@@ -34,7 +34,7 @@ function bilgiSovu(cfg) {
         </ul>
         ${cfg.girisEk || ''}
         ${rekor ? `<p class="sv-rekor">🏆 Rekorun: <b>${sayiFmt(rekor)}</b> puan</p>` : ''}
-        <button class="btn btn-yellow sv-basla" id="svBasla">🎤 Yarışmaya Başla</button>
+        <button class="btn btn-yellow sv-basla" id="svBasla">▶ Başla</button>
       </div>`;
     stage.querySelector('#svBasla').addEventListener('click', basla);
     if (cfg.girisBagla) cfg.girisBagla(stage);
@@ -221,7 +221,7 @@ function bilgiSovu(cfg) {
         </div>
         <div class="sk-alan" id="svSkor"></div>
         <div class="btns g-result-btns">
-          <button class="btn btn-yellow" id="svTekrar">↻ Yeni Yarışma</button>
+          <button class="btn btn-yellow" id="svTekrar">↻ Tekrar</button>
           ${cfg.ada ? `<a class="btn btn-mint" href="${cfg.ada.href}">${cfg.ada.ad}</a>` : ''}
           <a class="btn btn-lilac" href="oyunlar.html">🎲 Diğer Oyunlar</a>
         </div>

@@ -39,11 +39,11 @@
     ekran(); stage.innerHTML = `
       <div class="g-intro">
         <div class="big-ic" aria-hidden="true">🔢</div>
-        <p>Rakamların <b>basamak adını</b>, <b>sayı değerini</b> ve <b>basamak değerini</b> bul; sayıları <b>çözümle</b>. Hazırsan süreli <b>Basamak Avı</b>'na katıl!</p>
+        <p>Rakamların <b>basamak adını</b>, <b>sayı değerini</b> ve <b>basamak değerini</b> bul; sayıları <b>çözümle</b>. Sonra <b>süreli sorularla</b> kendini dene!</p>
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" data-m="tablo">📋 Basamak Tablosu</button>
           <button class="btn btn-mint" data-m="cozumle">🧩 Çözümleme</button>
-          <button class="btn btn-lilac" data-m="av">⚡ Basamak Avı</button>
+          <button class="btn btn-lilac" data-m="av">⚡ Süreli Sorular</button>
         </div>
       </div>`;
     stage.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => ac(b.dataset.m)));
