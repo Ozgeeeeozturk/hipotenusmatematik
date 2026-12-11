@@ -956,7 +956,7 @@ html.uygulamada .magaza-rozet{display:none}
 .sp-un.r2{background:var(--yellow)}
 .sp-un+.sp-un{border-left:2px solid rgba(255,255,255,.7)}
 .sp-un:hover{filter:brightness(1.05)}
-.sp-un.bos{opacity:.55}
+
 .sp-un[aria-pressed="true"]{background:var(--lilac-dark);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
 .sp-unite-ad{font-weight:800;color:var(--lilac-dark);margin:-4px 0 10px}
 @media (max-width:640px){
