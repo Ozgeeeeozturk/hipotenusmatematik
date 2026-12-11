@@ -44,7 +44,9 @@
     return (UNITS[g] || []).filter(u => hay.includes(up(u)));
   }
 
-  const games = () => BUILTIN_GAMES.filter(x => x.grades.includes(g) && (!tema || gameUnit(x, g) === tema));
+  // Oyunlar bölümündeki ünite çubuğu: '' = tümü, yoksa seçili ünitenin adı
+  let oyunUnite = '';
+  const games = () => BUILTIN_GAMES.filter(x => x.grades.includes(g) && (!oyunUnite || gameUnit(x, g) === oyunUnite));
   const sheets = () => (typeof WORKSHEETS !== 'undefined' ? WORKSHEETS : []).filter(x => x.grade === g && (!tema || gameUnit(x, g) === tema));
   const countFor = u => BUILTIN_GAMES.filter(x => x.grades.includes(g) && gameUnit(x, g) === u).length
     + (typeof WORKSHEETS !== 'undefined' ? WORKSHEETS : []).filter(x => x.grade === g && x.unit === u).length
@@ -92,8 +94,13 @@
       <div class="wrap sp-main">
         
         <section class="sp-sec">
-          <div class="sp-sec-h"><h2>🎲 Oyunlar</h2><a href="oyunlar.html?sinif=${g}${tema ? `&tema=${encodeURIComponent(tema)}` : ''}">Tümü →</a></div>
-          ${gs.length ? `<div class="grid home-games sp-oyun-grid">${gs.map(x => builtinCard(x, g)).join('')}</div>` : '<div class="empty sp-empty">Bu seçimde hazır oyun yok. Diğer temalara göz at!</div>'}
+          <div class="sp-sec-h"><h2>🎲 Oyunlar</h2><a href="oyunlar.html?sinif=${g}">Tümü →</a></div>
+          <div class="sp-unite-cubuk" role="group" aria-label="Ünite seç" style="--n:${units.length + 1 > 8 ? Math.ceil((units.length + 1) / 2) : units.length + 1}">
+            <button type="button" class="sp-un r0" data-u="" aria-pressed="${!oyunUnite}">Tümü</button>
+            ${units.map((u, i) => `<button type="button" class="sp-un r${(i + 1) % 3}${BUILTIN_GAMES.some(x => x.grades.includes(g) && gameUnit(x, g) === u) ? '' : ' bos'}" data-u="${esc(u)}" aria-pressed="${oyunUnite === u}" title="${esc(u)}">${i + 1}. Ünite</button>`).join('')}
+          </div>
+          ${oyunUnite ? `<p class="sp-unite-ad">${units.indexOf(oyunUnite) + 1}. Ünite · ${esc(oyunUnite)}</p>` : ''}
+          ${gs.length ? `<div class="grid home-games sp-oyun-grid">${gs.map(x => builtinCard(x, g)).join('')}</div>` : '<div class="empty sp-empty">Bu ünitede henüz oyun yok. Diğer ünitelere göz at!</div>'}
         </section>
 
         <section class="sp-sec">
@@ -113,6 +120,10 @@
       </div>`;
   }
 
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.sp-un'); if (!b) return;
+    oyunUnite = b.dataset.u; render();
+  });
   render();
   (async () => {
     if (typeof DB === 'undefined' || !DB.ok()) { acts = []; return render(); }

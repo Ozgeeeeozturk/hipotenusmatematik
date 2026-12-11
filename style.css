@@ -946,3 +946,22 @@ html.uygulamada .magaza-rozet{display:none}
 /* Sınıf sayfası başlığı ortada; sınıf düğmeleri altta ortalı (11 Aralık) */
 .sp-hero-in{justify-content:center;text-align:center}
 .sp-switch{margin-left:0;width:100%;justify-content:center}
+/* Sınıf sayfası: belirgin bölüm başlıkları + Oyunlar ünite çubuğu (sabit, kaydırmasız) */
+.sp-sec-h{align-items:center;margin-bottom:12px}
+.sp-sec-h h2{font:800 clamp(1.7rem,4.5vw,2.2rem)/1.1 'Baloo 2',cursive;color:var(--lilac-dark);display:inline-flex;align-items:center;gap:8px;padding:6px 16px 4px;border-radius:16px;background:var(--white);box-shadow:0 4px 0 var(--lilac-light),var(--shadow)}
+.sp-unite-cubuk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border-radius:16px;overflow:hidden;box-shadow:0 4px 0 rgba(45,36,64,.12),var(--shadow);margin-bottom:12px}
+.sp-un{border:0;padding:12px 4px;font:800 .95rem 'Nunito',sans-serif;color:var(--ink);cursor:pointer;transition:filter .15s,transform .15s;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-un.r0{background:var(--mint)}
+.sp-un.r1{background:var(--lilac)}
+.sp-un.r2{background:var(--yellow)}
+.sp-un+.sp-un{border-left:2px solid rgba(255,255,255,.7)}
+.sp-un:hover{filter:brightness(1.05)}
+.sp-un.bos{opacity:.55}
+.sp-un[aria-pressed="true"]{background:var(--lilac-dark);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.sp-unite-ad{font-weight:800;color:var(--lilac-dark);margin:-4px 0 10px}
+@media (max-width:640px){
+  .sp-unite-cubuk{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sp-un{font-size:.82rem;padding:10px 2px}
+  .sp-un:nth-child(4n+1){border-left:0}
+  .sp-un:nth-child(n+5){border-top:2px solid rgba(255,255,255,.7)}
+}
