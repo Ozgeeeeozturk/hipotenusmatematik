@@ -5,7 +5,8 @@
   const params = new URLSearchParams(location.search);
   const GRADES = [5, 6, 7, 8];
   const g = GRADES.includes(+params.get('s')) ? +params.get('s') : 5;
-  let tema = params.get('tema') || '';
+  // Tema filtre çubuğu kaldırıldı (11 Aralık): sınıf sayfasında her zaman tüm içerik görünür
+  let tema = '';
   if (tema && !(UNITS[g] || []).includes(tema)) tema = '';
   const COLOR = { 5: 'm', 6: 'l', 7: 'y', 8: 'm' };
   let acts = null; // öğretmen etkinlikleri (veritabanından)
@@ -61,7 +62,7 @@
       <div class="sp-week-h"><span class="sp-badge">⭐ ${T.next ? 'Sıradaki Hafta' : 'Bu Hafta'}</span><small>${w.no}. hafta · ${esc(w.tarih || '')}</small></div>
       ${T.before && T.before.ozel === 'tatil' ? `<p class="sp-holiday">🏖️ ${esc(T.before.metin)}</p>` : ''}
       <h2>${esc(w.konu ? w.konu.split('\n')[0].replace(/^M\.\d+\.\d+\.\d+\.\s*/, '') : (w.tema || []).join(', '))}</h2>
-      ${us.length ? `<p class="sp-week-t">${us.map(u => `<button class="sp-wt" data-t="${esc(u)}">${esc(unitLabel(g, u))}</button>`).join(' ')}</p>` : ''}
+      ${us.length ? `<p class="sp-week-t">${us.map(u => `<span class="sp-wt">${esc(unitLabel(g, u))}</span>`).join(' ')}</p>` : ''}
       ${out ? `<p class="sp-out">${esc(out.metin)}</p>` : ''}
       ${rec ? `<div class="sp-recs"><b>Bu hafta için:</b>${rec}</div>` : ''}
     </section>`;
@@ -90,11 +91,6 @@
       </div>
       <div class="wrap sp-main">
         
-        <div class="sp-filter" role="group" aria-label="Tema seç">
-          <button class="chip" data-t="" aria-pressed="${!tema}">Tümü</button>
-          ${units.map(u => { const n = countFor(u); return `<button class="chip${n ? '' : ' dim'}" data-t="${esc(u)}" aria-pressed="${tema === u}">${esc(u)}${n ? ` <i>${n}</i>` : ''}</button>`; }).join('')}
-        </div>
-
         <section class="sp-sec">
           <div class="sp-sec-h"><h2>🎲 Oyunlar</h2><a href="oyunlar.html?sinif=${g}${tema ? `&tema=${encodeURIComponent(tema)}` : ''}">Tümü →</a></div>
           ${gs.length ? `<div class="grid home-games sp-oyun-grid">${gs.map(x => builtinCard(x, g)).join('')}</div>` : '<div class="empty sp-empty">Bu seçimde hazır oyun yok. Diğer temalara göz at!</div>'}
@@ -115,11 +111,6 @@
           <span>📋</span><div><b>Öğretmenler için: ${g}. sınıf haftalık kazanımlar</b><small>MEB 2026-2027 çerçeve planı · öğrenme çıktıları · süreç bileşenleri</small></div><span class="gp-go">›</span>
         </a>
       </div>`;
-    root.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
-      tema = b.dataset.t; render();
-      try { history.replaceState(null, '', `?s=${g}${tema ? `&tema=${encodeURIComponent(tema)}` : ''}`); } catch {}
-      if (b.classList.contains('sp-wt')) root.querySelector('.sp-filter').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }));
   }
 
   render();
