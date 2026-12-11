@@ -879,7 +879,6 @@ function initHome() {
     grid.innerHTML = GRADES.map(g => `
       <a class="grade-card ${COLORS[g]}" href="sinif.html?s=${g}">
         <span class="num">${g}</span><h3>${g}. Sınıf</h3>
-        <span class="tag">${unitCount(g)} ${UNIT_WORD(g)}${nGames(g) ? ` · ${nGames(g)} oyun` : ''}</span>
         <span class="more">Sınıfa git →</span>
       </a>`).join('');
   }
