@@ -943,3 +943,6 @@ html.ag-acik,html.ag-acik body{overflow:hidden}
 .magaza-rozet b{margin-left:auto;background:var(--yellow);color:var(--ink);border-radius:999px;padding:7px 14px;font:800 .9rem 'Nunito'}
 .auth-rozet{margin:18px auto 0;width:min(100%,420px)}
 html.uygulamada .magaza-rozet{display:none}
+/* Sınıf sayfası başlığı ortada; sınıf düğmeleri altta ortalı (11 Aralık) */
+.sp-hero-in{justify-content:center;text-align:center}
+.sp-switch{margin-left:0;width:100%;justify-content:center}
