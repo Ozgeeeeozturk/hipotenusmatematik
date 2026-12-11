@@ -171,8 +171,8 @@ initHome();
     if (ozel.length) aday = ozel;
     if (aday.length) secilen.push({ g: aday[(gun + gr) % aday.length], gr });
   });
-  box.innerHTML = secilen.map(({ g }) => `<a class="card kare-oyun ${g.color}" href="${g.href}">
-      <span class="sinif-kose" aria-label="${gRange(g.grades)}. sınıf"><b>${gRange(g.grades)}.</b>Sınıf</span>
+  box.innerHTML = secilen.map(({ g, gr }) => `<a class="card kare-oyun ${g.color}" href="${g.href}">
+      <span class="sinif-kose" aria-label="${gr}. sınıf"><b>${gr}.</b>Sınıf</span>
       <span class="kare-ic" aria-hidden="true">${g.icon}</span>
       <h3>${esc(g.title)}</h3>
       <span class="tag">${esc(g.type)}</span>
