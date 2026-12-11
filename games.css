@@ -2542,3 +2542,4 @@ button.bd-top{cursor:pointer}
 .game-stage:has(.g-result) .g-save a{color:#FFD84D}
 .game-stage:has(.g-result) .sv-puan-cik small{color:#fff}
 .game-stage:has(.g-result) .sb-kural,.game-stage:has(.g-result) .pg-fb,.game-stage:has(.g-result) .sv-ozet span{color:var(--ink)}
+.oa-hud{grid-template-columns:repeat(5,minmax(0,1fr))!important}
