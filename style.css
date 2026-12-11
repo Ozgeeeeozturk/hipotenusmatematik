@@ -966,3 +966,4 @@ html.uygulamada .magaza-rozet{display:none}
   .sp-un:nth-child(n+5){border-top:2px solid rgba(255,255,255,.7)}
 }
 .sp-num .sp-nokta{color:var(--ink);text-shadow:none;margin-left:2px}
+.sp-hero-in{align-items:baseline}
