@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .logo{display:flex;align-items:center;gap:10px;color:var(--white);flex-shrink:0}
 .logo svg{width:40px;height:40px;flex-shrink:0}
 .logo span{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.65rem;letter-spacing:.5px;line-height:1}
-.logo span b{color:var(--yellow)}
+.logo span b{color:inherit}
 
 .main-nav ul{list-style:none;display:flex;align-items:center;gap:2px}
 .main-nav > ul > li{position:relative}
@@ -468,7 +468,7 @@ section{padding-block:44px;scroll-margin-top:calc(var(--header-h) + var(--safe-t
   padding-left:max(20px,var(--safe-l));padding-right:max(20px,var(--safe-r));
 }
 .auth-top .logo{color:var(--ink)}
-.auth-top .logo span b{color:var(--lilac-dark)}
+.auth-top .logo span b{color:inherit}
 .back-link{
   display:inline-flex;align-items:center;gap:6px;font-weight:800;
   background:rgba(255,255,255,.6);padding:8px 14px;border-radius:12px;
