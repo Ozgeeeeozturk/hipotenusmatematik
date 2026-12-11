@@ -206,7 +206,7 @@
   bilgiSovu({
     key: 'geometri-5',
     ikon: '📐',
-    baslik: 'Geometri Yarışması',
+    baslik: 'Doğru, Işın, Doğru Parçası ve Açılar',
     aciklama: 'Nokta, doğru, ışın, doğru parçası, paralel ve dik doğrular, açılar ve açıölçer. Bakalım geometri yarışmasının şampiyonu olabilecek misin?',
     unvan: 'Geometri şampiyonu!',
     ada: { href: 'oyun-adasi.html?ada=geometri', ad: '🏝️ Geometri Adası' },

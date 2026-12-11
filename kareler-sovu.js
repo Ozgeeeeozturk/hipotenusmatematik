@@ -95,7 +95,7 @@
   bilgiSovu({
     key: 'kareler-1-25',
     ikon: '🟩',
-    baslik: 'Kareler Yarışması',
+    baslik: 'Tam Kare Sayılar ve Karekökler',
     aciklama: '1<sup>2</sup>’den 25<sup>2</sup>’ye kadar tam kare sayıları ve kareköklerini ne kadar hızlı hatırlıyorsun? Kareler şampiyonu ol!',
     unvan: 'Kareler şampiyonu!',
     ada: { href: 'oyun-adasi.html?ada=sayilar', ad: '🏝️ Sayılar Adası' },
