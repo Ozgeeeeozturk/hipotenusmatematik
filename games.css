@@ -2543,3 +2543,7 @@ button.bd-top{cursor:pointer}
 .game-stage:has(.g-result) .sv-puan-cik small{color:#fff}
 .game-stage:has(.g-result) .sb-kural,.game-stage:has(.g-result) .pg-fb,.game-stage:has(.g-result) .sv-ozet span{color:var(--ink)}
 .oa-hud{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+/* Ana sayfa düğmesi: mint kutuda ev */
+.btn-login.btn-ev{background:var(--mint);color:var(--ink);box-shadow:0 4px 0 var(--mint-dark)}
+.btn-login.btn-ev:active{box-shadow:0 2px 0 var(--mint-dark)}
+.btn-ev .ev-ik{display:block;flex-shrink:0}
