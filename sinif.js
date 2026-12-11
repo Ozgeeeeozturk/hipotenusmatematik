@@ -86,7 +86,7 @@
     root.innerHTML = `
       <div class="sp-hero ${COLOR[g]}">
         <div class="wrap sp-hero-in">
-          <span class="sp-num">${g}</span>
+          <span class="sp-num" aria-hidden="true">${g}<span class="sp-nokta">.</span></span>
           <div><h1><span class="sr-only">${g}. </span>Sınıf Matematik</h1></div>
           <nav class="sp-switch" aria-label="Sınıf değiştir">${GRADES.map(x => `<a href="sinif.html?s=${x}" class="${x === g ? 'on' : ''}" aria-current="${x === g ? 'page' : 'false'}">${x}</a>`).join('')}</nav>
         </div>
