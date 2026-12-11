@@ -1,6 +1,6 @@
 /* Bilgi Yarışması: yarışma tarzı test motoru (Hipotenüs).
    3 tur × 4 soru. Her turun süresi ve puan çarpanı farklı; hızlı cevap ve üst üste doğru (seri) ek puan getirir.
-   Jokerler (her biri bir kez): ✂️ Yarı Yarıya, ⏱️ Ek Süre, ✖️2 Çift Puan. Tur aralarında 🎁 sürpriz kutu.
+   Jokerler (her biri bir kez): ✂️ Yarı Yarıya, ⏱️ Ek Süre, ✖️2 Çift Puan. Tur aralarında 🎁 sürpriz kutu: +30 sn, +150 puan ya da bir yanlışı düzeltme.
    cfg: { key, baslik, aciklama, ikon, ada (geri dönüş bağlantısı), tur(i) → ADET soru,
           adet? (tur başına soru, varsayılan 4), turlar? (tur ad/süre/çarpan/not), girisEk? (girişe ek html), girisBagla?(stage) }
    Soru: { q: html, gorsel?: svg, o: [şık html], d: doğru şık sırası, a: açıklama } */
@@ -25,15 +25,6 @@ function bilgiSovu(cfg) {
     stage.innerHTML = `<div class="sv-giris">
         <div class="sv-isik" aria-hidden="true">${cfg.ikon || '🎤'}</div>
         <h2>${cfg.baslik}</h2>
-        <p>${cfg.aciklama}</p>
-        <ul class="sv-kurallar">
-          <li><span aria-hidden="true">🎯</span><span>3 tur, ${TOPLAM} soru. Her turda süre ve puan çarpanı değişir.</span></li>
-          <li><span aria-hidden="true">⚡</span><span>Ne kadar hızlı cevaplarsan o kadar çok puan. Üst üste 3 doğru = <b>🔥 seri bonusu</b>.</span></li>
-          <li><span aria-hidden="true">🃏</span><span>Jokerlerin: <b>✂️ Yarı Yarıya</b>, <b>⏱️ Ek Süre</b>, <b>✖️2 Çift Puan</b>. Her biri bir kez.</span></li>
-          <li><span aria-hidden="true">🎁</span><span>Tur aralarında sürpriz kutu seni bekliyor.</span></li>
-        </ul>
-        ${cfg.girisEk || ''}
-        ${rekor ? `<p class="sv-rekor">🏆 Rekorun: <b>${sayiFmt(rekor)}</b> puan</p>` : ''}
         <button class="btn btn-yellow sv-basla" id="svBasla">▶ Başla</button>
       </div>`;
     stage.querySelector('#svBasla').addEventListener('click', basla);
@@ -42,7 +33,7 @@ function bilgiSovu(cfg) {
 
   function basla() {
     st = { tur: 0, i: 0, sorular: TURLAR.map((T, k) => cfg.tur(k)), puan: 0, dogru: 0, seri: 0, enSeri: 0,
-      joker: { yari: 1, sure: 1, cift: 1 }, cift: false, bedavaCift: false };
+      joker: { yari: 1, sure: 1, cift: 1 }, cift: false, bedavaCift: false, ekSure: 0, yanlislar: [] };
     turGiris();
   }
 
@@ -85,7 +76,7 @@ function bilgiSovu(cfg) {
     btns.forEach(b => b.addEventListener('click', () => cevapla(+b.dataset.j)));
     stage.querySelectorAll('.sv-joker').forEach(b => b.addEventListener('click', () => joker(b.dataset.j)));
     // Süre
-    st.sure = T.sure; st.bas = performance.now(); st.bitti = false;
+    st.sure = T.sure + st.ekSure; st.ekSure = 0; st.bas = performance.now(); st.bitti = false;
     clearInterval(sayac);
     sayac = setInterval(sureGuncelle, 100);
     sureGuncelle();
@@ -146,7 +137,7 @@ function bilgiSovu(cfg) {
       fb.innerHTML = `✓ Doğru! <b>+${p}</b> puan${hiz >= 35 ? ' · ⚡ şimşek hızı' : ''}${st.cift ? ' · ✖️2' : ''}${bonus ? ` · 🔥 ${st.seri} seri! <b>+${bonus}</b>` : ''}<br><small>${S.a || ''}</small>`;
       ucanPuan(`+${p + bonus}`);
     } else {
-      st.seri = 0;
+      st.seri = 0; st.yanlislar.push(S);
       if (j >= 0) btns[j].classList.add('wrong');
       else stage.querySelector('.sv-soru').insertAdjacentHTML('beforeend', '<div class="g-timeout">⏰ Süre doldu!</div>');
       dogruSik.classList.add('right');
@@ -172,9 +163,11 @@ function bilgiSovu(cfg) {
   // Tur arası: üç kutudan birini seç, hepsi iyi bir şey verir
   function surprizKutu() {
     const odul = shuffle([
+      { ic: '⏱️', ad: 'Sonraki soruya +30 sn', uygula: () => { st.ekSure = 30; } },
       { ic: '💰', ad: '+150 puan', uygula: () => { st.puan += 150; } },
-      { ic: '🃏', ad: 'Jokerlerin yenilendi', uygula: () => { st.joker = { yari: 1, sure: 1, cift: 1 }; } },
-      { ic: '🍀', ad: 'Sonraki soru çift puan', uygula: () => { st.bedavaCift = true; } },
+      st.yanlislar.length
+        ? { ic: '🔁', ad: 'Bir yanlışını düzelt', duzelt: true, uygula: () => {} }
+        : { ic: '🔁', ad: 'Yanlışın yok! +100 puan', uygula: () => { st.puan += 100; } },
     ]);
     stage.innerHTML = `<div class="sv-tur-kart">
         <small>${st.tur + 1}. tur bitti</small>
@@ -193,7 +186,33 @@ function bilgiSovu(cfg) {
       const fb = stage.querySelector('#svKutuFb'); fb.className = 'pg-fb ok'; fb.innerHTML = `${o.ic} <b>${o.ad}!</b>`;
       const T = TURLAR[st.tur + 1];
       const d = stage.querySelector('#svKutuDevam');
+      if (o.duzelt) {
+        d.innerHTML = `<button class="btn btn-yellow" id="svDuzelt">🔁 Yanlışını düzelt ▶</button>`;
+        d.querySelector('button').addEventListener('click', duzeltSoru);
+        return;
+      }
       d.innerHTML = `<button class="btn btn-yellow" id="svSonrakiTur">${T.ikon} ${T.ad} ▶</button>`;
+      d.querySelector('button').addEventListener('click', () => { st.tur++; turGiris(); });
+    }));
+  }
+
+  // 🔁 Sürpriz kutudan: daha önce yanlış yapılan bir soruyu süresiz yeniden çöz; doğruysa doğru sayısına eklenir ve +100 puan
+  function duzeltSoru() {
+    const k = Math.floor(Math.random() * st.yanlislar.length), S = st.yanlislar[k], T = TURLAR[st.tur + 1];
+    stage.innerHTML = `<div class="sv-hud"><span class="sv-tur-ad">🔁 Yanlışını düzelt</span><span class="sv-puan"><small>Puan</small><b id="svPuan">${sayiFmt(st.puan)}</b></span></div>
+      <div class="g-card g-question sv-soru"><div class="sv-q">${S.q}</div>${S.gorsel ? `<div class="sv-gorsel">${S.gorsel}</div>` : ''}</div>
+      <div class="g-options sv-siklar">${S.o.map((o, j) => `<button class="g-opt c${j}" data-j="${j}"><b>${HARF[j]}</b><span>${o}</span></button>`).join('')}</div>
+      <p class="pg-fb" id="svFb" aria-live="polite"></p>
+      <div class="aci-actions" id="svDevam"></div>`;
+    const btns = [...stage.querySelectorAll('.g-opt')];
+    btns.forEach(b => b.addEventListener('click', () => {
+      const j = +b.dataset.j, ok = j === S.d, fb = stage.querySelector('#svFb');
+      btns.forEach(x => { x.disabled = true; }); btns[S.d].classList.add('right');
+      if (ok) { st.dogru++; st.puan += 100; st.yanlislar.splice(k, 1); fb.className = 'pg-fb ok'; fb.innerHTML = `✓ Düzelttin! <b>+100</b> puan<br><small>${S.a || ''}</small>`; ucanPuan('+100'); }
+      else { b.classList.add('wrong'); fb.className = 'pg-fb no'; fb.innerHTML = `✗ Doğru cevap: <b>${btns[S.d].querySelector('span').innerHTML}</b><br><small>${S.a || ''}</small>`; }
+      stage.querySelector('#svPuan').textContent = sayiFmt(st.puan);
+      const d = stage.querySelector('#svDevam');
+      d.innerHTML = `<button class="btn btn-yellow">${T.ikon} ${T.ad} ▶</button>`;
       d.querySelector('button').addEventListener('click', () => { st.tur++; turGiris(); });
     }));
   }

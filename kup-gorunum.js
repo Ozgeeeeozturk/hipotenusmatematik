@@ -140,7 +140,6 @@
     stage.innerHTML = `
       <div class="g-intro">
         <div class="big-ic" aria-hidden="true">🧊</div>
-        <p>Küplerden oluşan yapıları <b>döndür</b>, <b>👁 düğmeleriyle</b> tam önden, üstten, soldan ve sağdan bak. Sonra görünümleri sen çiz ya da görünümlerden yapıyı bul!</p>
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" data-m="ciz">✏️ Görünümleri Çiz</button>
           <button class="btn btn-lilac" data-m="hangi">🔍 Hangi Yapı?</button>

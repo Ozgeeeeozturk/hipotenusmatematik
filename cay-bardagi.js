@@ -49,10 +49,9 @@
   let idx = 0, puan = 0;
 
   function giris() {
-    stage.innerHTML = `${NOT}
+    stage.innerHTML = `
       <div class="g-intro">
         <div class="cb-giris">${bardak(6, { harf: 'A' })}${bardak(11, { harf: 'B' })}</div>
-        <p>Hangi bardakta daha çok çay var? <b>Boş kalan dilime</b> bak! 6 karşılaştırma ve 2 sıralama: toplam <b>8 örnek</b>. İlk denemede doğru çözdüğün her örnek 1 puan.</p>
         <div class="btns g-result-btns"><button class="btn btn-yellow" id="cbBasla">Başla</button></div>
       </div>`;
     stage.querySelector('#cbBasla').addEventListener('click', () => { idx = 0; puan = 0; ornek(); });

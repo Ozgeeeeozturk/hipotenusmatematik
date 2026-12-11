@@ -67,8 +67,6 @@
     stage.innerHTML = `
       <div class="g-intro">
         <div class="big-ic" aria-hidden="true">📐</div>
-        <h2>Verilmeyen açıyı bul!</h2>
-        <p>Renkli açı parçalarını sürükleyip boşluğa bırak. Boşluğu tam dolduran parçaların toplamı, verilmeyen açıdır. Parçaya dokunarak da yerleştirebilirsin.</p>
         <div class="aci-modes">
           <button class="btn btn-mint" data-mode="dogru">📏 Doğru Açı (180°)</button>
           <button class="btn btn-lilac" data-mode="tam">⭕ Tam Açı (360°)</button>

@@ -206,19 +206,7 @@
     const O = ORNEK;
     stage.innerHTML = `
       <div class="bl-giris">
-        <h2>🎈 Balonlama yöntemi nedir?</h2>
-        <p>İç içe kesirli bir denklemde bilinmeyenin olduğu kısmı bir <b>balonla kapat</b> ve onu tek bir sayı gibi düşün. Balonun değerini bul, sonra balonu patlat: içindeki ifade yeni, daha kısa bir denklem olur.</p>
-        <div class="bl-ornek">
-          <small>Örnek</small>
-          <div class="bl-denklem">${ifade(O, 0)} = ${O.hedef}</div>
-          <ol>
-            <li>Kesrin tamamını balona al: 15 − ${BL} = 8 → <b>${BL} = 7</b></li>
-            <li>Paydayı balona al: 42 ÷ ${BL} = 7 → <b>${BL} = 6</b></li>
-            <li>Balon patlar: 1 + <span class="bl-mini">5/<i>x</i></span> = 6 → 1 + ${BL} = 6 → <b>${BL} = 5</b></li>
-            <li>5 ÷ <i>x</i> = 5 → <b><i>x</i> = 1</b></li>
-          </ol>
-        </div>
-        <p class="bl-not">${KATMANLAR.length} soru · her soruda balonları dıştan içe doğru patlat. Takılırsan 💬 İpucu var.</p>
+        <div class="big-ic" aria-hidden="true">🎈</div>
         <div class="btns"><button class="btn btn-yellow" id="blBasla">Başla 🎈</button></div>
       </div>`;
     stage.querySelector('#blBasla').addEventListener('click', basla);

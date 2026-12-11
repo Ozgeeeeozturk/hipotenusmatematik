@@ -58,10 +58,9 @@
   let list = [], idx = 0, stars = 0;
 
   function intro() {
-    stage.innerHTML = `${NOTE}
+    stage.innerHTML = `
       <div class="g-intro">
         <div class="big-ic" aria-hidden="true">🍫</div>
-        <p>Her problemde şeridi adım adım kur: <b>bütünü</b> yaz, <b>eş parçalara</b> böl, <b>bir parçayı</b> bul ve <b>pay kadar</b> boya. Hatasız çözüme 3 yıldız!</p>
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" data-m="all">Tüm Problemler</button>
           <button class="btn btn-mint" data-m="one">Tek Adımlı</button>

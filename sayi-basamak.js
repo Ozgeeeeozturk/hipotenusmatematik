@@ -59,11 +59,6 @@
     stage.innerHTML = `
       <div class="g-intro">
         <div class="big-ic" aria-hidden="true">🟰</div>
-        <p><b>Sayı değeri</b> rakamın kendisidir. <b>Basamak değeri</b> ise rakamın bulunduğu yere göre değeridir. Peki bu ikisi hangi rakamlarda <b>aynı</b> olur? Önce etkinlikte kuralı bul, sonra soruları çöz!</p>
-        <div class="sb-ornek">
-          ${toplar('3508', { etiket: true })}
-          <div class="sb-ornek-satir"><span><b>5</b> → sayı değeri <b>5</b></span><span>basamak değeri <b>500</b></span></div>
-        </div>
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" data-m="kesif">🔍 Etkinlik</button>
           <button class="btn btn-lilac" data-m="oyun">✏️ Sorular</button>
