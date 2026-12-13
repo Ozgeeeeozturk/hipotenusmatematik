@@ -683,3 +683,90 @@ const WORKSHEETS = [
   { pdf: 'materyal/carpim-carki-paketi.pdf', thumb: 'materyal/carpim-carki-paketi.png', tur: 'set', title: 'Çarpım ve Kuvvet Çarkları · Kes-Birleştir Seti', text: 'Döndürülebilir 6 çark: 7 ×, 8 ×, (−4) ×, 2ⁿ, kare sayılar ve boş şablon. Çevir, söyle, kapağı kaldırıp kontrol et! Çark görevleri, cevap anahtarı ve öğretmen rehberiyle.', grade: 5, grades: [5, 6, 7, 8], unit: 'Sayılar ve Nicelikler (1)', info: '9 sayfa · 6 çark + görev kâğıdı', color: 'y' },
   { pdf: 'materyal/aci-turleri-testi.pdf', cevapId: 'aci-turleri', thumb: 'materyal/aci-turleri-testi.png', tur: 'test', title: 'Açı Türleri · 4 Aşamalı Test', text: 'Keşif, Kavrayış, Meydan Okuma ve Zirve aşamalarıyla 23 özgün soru: açıölçer okuma, dar-dik-geniş-doğru açı, eş açılar, tümler-bütünler ve gerçek yaşam bağlamları. Cevap anahtarı ve kısa çözümler öğretmen hesabıyla görünür.', grade: 5, unit: 'Geometrik Şekiller', info: '4 sayfa · 23 soru', color: 'l' },
 ];
+
+// ---- Ortak çarpan algoritması (fayans, eşit aralık): öğrenci bölen merdivenini ekrandaki klavyeyle kendisi doldurur ----
+const asalMi_ = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+function carpanAlgoritmasi(kutu, sayilar, tur) {
+  const ad = tur === 'ebob' ? 'EBOB' : 'EKOK';
+  const satirlar = [sayilar.slice()], bolenler = [], daire = new Set();
+  let asama = 'bol', p = null, yeni = [], yaz = '', klavye = false, mesaj = '', hata = false;
+  const son = () => satirlar[satirlar.length - 1];
+  const ortakMi = i => satirlar[i].every(n => n % bolenler[i] === 0);
+  const carpanlar = () => (tur === 'ebob' ? bolenler.filter((x, i) => ortakMi(i)) : bolenler);
+  const sonucDeger = () => carpanlar().reduce((a, b) => a * b, 1);
+  const hucre = () => `<button class="fy-al-h aktif${hata ? ' hata' : ''}" data-ac="1" aria-label="Sayı yaz">${yaz || '?'}</button>`;
+  function ciz() {
+    let rows = satirlar.map((r, i) => {
+      let sag = '';
+      if (i < bolenler.length) sag = tur === 'ebob' && asama !== 'bol'
+        ? `<button class="fy-al-p${daire.has(i) ? ' daire' : ''}" data-i="${i}" ${asama === 'daire' ? '' : 'disabled'}>${bolenler[i]}</button>`
+        : `<span class="fy-al-p">${bolenler[i]}</span>`;
+      else if (asama === 'bol' && i === satirlar.length - 1) sag = p === null ? hucre() : `<span class="fy-al-p">${p}</span>`;
+      return `<tr>${r.map(n => `<td>${n}</td>`).join('')}<td class="fy-al-bol">${sag}</td></tr>`;
+    }).join('');
+    if (asama === 'bol' && p !== null) {
+      const j = yeni.length;
+      rows += `<tr>${son().map((n, k) => `<td>${k < j ? yeni[k] : k === j ? hucre() : '<span class="fy-al-h bos"></span>'}</td>`).join('')}<td class="fy-al-bol"></td></tr>`;
+    }
+    const yon = asama === 'bol' ? (p === null ? 'Sayıları bölen bir <b>asal sayı</b> yaz. Hepsi <b>1</b> olunca dur.' : `Sayıları <b>${p}</b>’ye böl. Bölünmeyen sayıyı <b>aynen</b> aşağı yaz.`)
+      : asama === 'daire' ? 'Hepsini birden bölen <b>ortak asal çarpanlara</b> dokunup <b>yuvarlak içine al</b>.'
+      : asama === 'sonuc' ? (tur === 'ebob' ? 'Yuvarlak içindekileri çarp: <b>EBOB</b> kaç?' : 'Sağdaki <b>bütün</b> bölenleri çarp: <b>EKOK</b> kaç?') : '';
+    const sonucSatir = asama === 'sonuc' ? `<p class="fy-al-son">${ad}(${sayilar.join(', ')}) = ${hucre()}</p>`
+      : asama === 'bitti' ? `<p class="fy-al-son ok">${ad}(${sayilar.join(', ')}) = ${carpanlar().join(' × ')} = <b>${sonucDeger()}</b></p>` : '';
+    const tuslar = klavye && (asama === 'bol' || asama === 'sonuc')
+      ? `<div class="fy-al-kl">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button data-k="${d}">${d}</button>`).join('')}<button data-k="sil" aria-label="Sil">⌫</button><button data-k="ok" class="tamam" aria-label="Tamam">✓</button></div>` : '';
+    kutu.innerHTML = `<h3>🧮 Çarpan algoritması</h3>${yon ? `<p class="fy-al-yon">${yon}</p>` : ''}
+      <table class="fy-al-tablo"><tbody>${rows}</tbody></table>
+      ${asama === 'daire' ? '<div class="fy-al-ort"><button class="btn btn-yellow fy-al-kontrol">Kontrol Et</button></div>' : ''}
+      ${sonucSatir}${tuslar}
+      <p class="fy-al-fb${mesaj.startsWith('✗') ? ' no' : ''}" aria-live="polite">${mesaj}</p>`;
+    const ac = kutu.querySelector('[data-ac]');
+    if (ac) ac.addEventListener('click', () => { klavye = true; ciz(); });
+    kutu.querySelectorAll('.fy-al-kl [data-k]').forEach(b => b.addEventListener('click', () => tus(b.dataset.k)));
+    kutu.querySelectorAll('.fy-al-p[data-i]').forEach(b => b.addEventListener('click', () => {
+      if (asama !== 'daire') return; const i = +b.dataset.i; daire.has(i) ? daire.delete(i) : daire.add(i); mesaj = ''; ciz();
+    }));
+    const k = kutu.querySelector('.fy-al-kontrol');
+    if (k) k.addEventListener('click', () => {
+      const yanlis = bolenler.map((x, i) => i).filter(i => ortakMi(i) !== daire.has(i));
+      if (!yanlis.length) { asama = 'sonuc'; yaz = ''; mesaj = '✓ Doğru! Ortak asal çarpanları buldun.'; }
+      else { const f = yanlis.find(i => daire.has(i)); mesaj = f !== undefined ? `✗ ${bolenler[f]} o satırdaki sayıların hepsini bölmedi.` : '✗ Hepsini birden bölen bir asal çarpan daha var.'; }
+      ciz();
+    });
+  }
+  function tus(t) {
+    hata = false;
+    if (t === 'sil') { yaz = yaz.slice(0, -1); ciz(); return; }
+    if (t !== 'ok') { if (yaz.length < 5) yaz += t; ciz(); return; }
+    if (!yaz) return;
+    const v = +yaz; yaz = '';
+    if (asama === 'sonuc') {
+      if (v === sonucDeger()) { asama = 'bitti'; mesaj = `✓ Harika! ${ad} = ${v}`; }
+      else { hata = true; mesaj = `✗ Tekrar çarp: ${carpanlar().join(' × ')} = ?`; }
+      ciz(); return;
+    }
+    if (p === null) {
+      if (!asalMi_(v)) { hata = true; mesaj = `✗ ${v} asal sayı değil.`; }
+      else if (!son().some(n => n % v === 0)) { hata = true; mesaj = `✗ ${v}, sayıların hiçbirini tam bölmüyor.`; }
+      else { p = v; yeni = []; mesaj = ''; }
+      ciz(); return;
+    }
+    const n = son()[yeni.length], beklenen = n % p === 0 ? n / p : n;
+    if (v !== beklenen) { hata = true; mesaj = n % p === 0 ? `✗ ${n} ÷ ${p} = ? Tekrar dene.` : `✗ ${n}, ${p}’ye bölünmüyor; aynen aşağı yaz.`; ciz(); return; }
+    yeni.push(v); mesaj = '';
+    if (yeni.length === sayilar.length) {
+      bolenler.push(p); satirlar.push(yeni); p = null; yeni = [];
+      if (son().every(x => x === 1)) { asama = tur === 'ebob' ? 'daire' : 'sonuc'; mesaj = '✓ Hepsi 1 oldu!'; }
+    }
+    ciz();
+  }
+  const tustakim = e => {
+    if (!kutu.isConnected) { document.removeEventListener('keydown', tustakim); return; }
+    if (!klavye || !(asama === 'bol' || asama === 'sonuc') || (e.target.closest && e.target.closest('input,textarea'))) return;
+    if (/^[0-9]$/.test(e.key)) tus(e.key); else if (e.key === 'Backspace') tus('sil'); else if (e.key === 'Enter') tus('ok'); else return;
+    e.preventDefault();
+  };
+  document.addEventListener('keydown', tustakim);
+  ciz();
+}
+
