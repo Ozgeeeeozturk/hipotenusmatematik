@@ -12,7 +12,7 @@ const Ses = (() => {
   const ETIKET = { hepsi: ['🔊', 'Ses: müzik ve efektler açık'], efekt: ['🔉', 'Ses: yalnızca efektler (müzik kapalı)'], sessiz: ['🔇', 'Ses kapalı'] };
   let durum = (typeof store !== 'undefined' && store.get('hip_ses', 'hepsi')) || 'hepsi';
   if (!DURUMLAR.includes(durum)) durum = 'hepsi';
-  let alkisTampon = null, ctx = null, ana = null, efektK = null, muzikK = null, muzikAcik = false, zamanlayici = null, sonrakiVurus = 0, vurus = 0;
+  let ctx = null, ana = null, efektK = null, muzikK = null, muzikAcik = false, zamanlayici = null, sonrakiVurus = 0, vurus = 0;
 
   function baglam() {
     if (ctx) return ctx;
@@ -72,22 +72,9 @@ const Ses = (() => {
         nota({ hz: frekans(n), bas: t + 0.55 + i * 0.07, sure: 0.25, ses: 0.035 }));
       return 1.8;
     },
-    alkis(t) {                                                               // alkış: kısa gürültü patlamalarından oluşan el çırpma kalabalığı
-      if (!alkisTampon) {
-        const sr = ctx.sampleRate, n = Math.floor(sr * 0.035);
-        alkisTampon = ctx.createBuffer(1, n, sr);
-        const d = alkisTampon.getChannelData(0);
-        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
-      }
-      const sure = 1.4;
-      for (let k = 0; k < 75; k++) {
-        const z = t + Math.random() * sure, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-        s.buffer = alkisTampon; s.playbackRate.value = 0.75 + Math.random() * 0.5;
-        f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1800; f.Q.value = 0.9;
-        g.gain.value = 0.5 * (1 - ((z - t) / sure) * 0.75);
-        s.connect(f); f.connect(g); g.connect(efektK); s.start(z);
-      }
-      return sure + 0.2;
+    parilti(t) {                                                             // sihirli parıltı: hızlı, ışıltılı yükselen tınlama dizisi
+      [0, 4, 7, 12, 16, 19, 24, 19, 24, 28, 31, 36].forEach((d, i) => nota({ hz: frekans(84 + d), bas: t + i * 0.055, sure: 0.4, ses: 0.09 }));
+      return 1.1;
     },
     // ---- Futbol efektleri (Gol Maçı) ----
     duduk(t) {                                                               // hakem düdüğü: iki kısa titreşimli ıslık
