@@ -2583,3 +2583,8 @@ button.bd-top{cursor:pointer}
 @media (min-width:900px){.bd-tablo-ekran .bd-sayi-baslik .bd-top{font-size:1.15rem}}
 /* Basamak Değeri ve Çözümleme: büyük sayılar koyu lila */
 .bd-okunus,.bd-buyuk{color:var(--lilac-dark)}
+
+/* Doğru açı ve tam açı: derece yazıları beyaz kenarlı (kolların üstünde okunur); çözülünce tepsi gizlenir */
+.aci-board svg text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.aci-tray.bitti{display:none}
+@media (max-height:820px){.aci-board svg{max-height:44vh}}

@@ -30,7 +30,7 @@
       <line x1="0" y1="0" x2="${pt(R, a).replace(' ', '" y2="')}" stroke="${dark}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>`;
     // Dar açılarda (15°, 30°) etiket iki kolun arasına, açıortay boyunca yazılır
     const narrow = span < 40;
-    const lr = narrow ? R * 0.66 : rd * 0.62;
+    const lr = narrow ? R * 0.66 : span < 70 ? rd + 16 : rd * 0.62;
     const [lx, ly] = pt(lr, mid).split(' ');
     const m = ((mid % 360) + 360) % 360;
     const rot = narrow ? ` transform="rotate(${r2(m > 90 && m < 270 ? 180 - m : -m)} ${lx} ${ly})"` : '';
@@ -124,7 +124,9 @@
         const [lx, ly] = pt(R + 24, gapAt + q.x / 2).split(' ');
         out += `<text class="aci-x done" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central">x = ${q.x}°</text>`;
       }
-      out += `<circle r="5" fill="#2D2440"/>`;
+      const yazilar = [];
+      out = out.replace(/<text[\s\S]*?<\/text>/g, m => { yazilar.push(m); return ''; });
+      out += `<circle r="5" fill="#2D2440"/>` + yazilar.join('');
       svg.innerHTML = out;
       undo.disabled = !st.placed.length || st.solved;
       status.innerHTML = st.placed.length
@@ -152,10 +154,13 @@
       const seq = q.kind === 'dogru' ? [...q.order].reverse() : q.order; // ekranda soldan sağa okunsun
       const givens = seq.map(s => s.gap ? 'x' : s.v + '°').join(' + ');
       status.innerHTML = `<div class="aci-ok">✓ ${givens} = ${MODES[q.kind].total}° &nbsp;→&nbsp; <b>x = ${st.placed.length > 1 ? st.placed.map(v => v + '°').join(' + ') + ' = ' : ''}${q.x}°</b></div>`;
-      stage.querySelector('#aciTray').classList.add('locked');
+      stage.querySelector('#aciTray').classList.add('locked', 'bitti');
       stage.querySelector('.aci-actions').innerHTML = `<button class="btn btn-yellow" id="aciNext">${game.i + 1 < ROUNDS ? 'Sonraki Soru →' : 'Sonucu Gör 🏁'}</button>`;
       const next = stage.querySelector('#aciNext');
       next.focus({ preventScroll: true });
+      const h = document.querySelector('.site-header'), ust = h ? h.offsetHeight : 0;
+      const y = stage.querySelector('.qbox').getBoundingClientRect().top + scrollY - ust - 8;
+      requestAnimationFrame(() => { if (next.getBoundingClientRect().bottom > innerHeight - 8) scrollTo({ top: y, behavior: 'smooth' }); });
       next.addEventListener('click', () => { game.i++; game.i < ROUNDS ? round() : finish(); });
     }
 
