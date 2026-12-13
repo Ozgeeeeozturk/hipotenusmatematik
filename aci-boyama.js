@@ -42,7 +42,7 @@
   const pt = (c, ang, r) => [c[0] + r * Math.cos(rad(ang)), c[1] - r * Math.sin(rad(ang))];
 
   let idx = 0, score = 0;
-  const MAXP = ROUNDS.length * 4;
+  const MAXP = ROUNDS.length * 2; // her turda: hatasız yerleştirme +1, tek soru +1
 
   function round() {
     const R = ROUNDS[idx], G = geo(R);
@@ -164,7 +164,7 @@
       stage.querySelector('.ab-ask').hidden = true;
       if (!mistakes) score++;
       fb.className = 'pg-fb ok';
-      fb.innerHTML = `🎉 Bütün açılar yerinde${mistakes ? '' : ', hiç hata yapmadan! (+1)'}. Şimdi soruları cevapla.`;
+      fb.innerHTML = `🎉 Bütün açılar yerinde${mistakes ? '' : ', hiç hata yapmadan! (+1)'}. Şimdi soruyu cevapla.`;
       quiz();
     }
 
@@ -172,7 +172,7 @@
     function quiz() {
       const g = given[0], h = given[1], S = G.sec;
       const at = (v, k) => S[v * 4 + ((k % 4) + 4) % 4];
-      const Q = [
+      const TUM = [
         { q: `${g.name} açısının <b>ters açısı</b> hangisidir?`, right: at(0, g.k + 2), wrong: [at(0, g.k + 1), at(0, g.k + 3), at(1, g.k + 1)],
           why: `${g.name} ile ${at(0, g.k + 2).name} ters açılardır (aynı renk), ölçüleri eşittir: ${g.val}°.` },
         { q: `${h.name} açısına <b>komşu bütünler</b> olan açı hangisidir?`, right: at(1, h.k + 1), wrong: [at(1, h.k + 2), at(0, h.k), at(0, h.k + 1)],
@@ -180,11 +180,13 @@
         { q: `${g.name} açısına <b>eş</b> olan açılardan biri hangisidir? <small>(ters açısı dışında)</small>`, right: at(1, g.k), wrong: [at(1, g.k + 1), at(0, g.k + 1), at(1, g.k + 3)],
           why: `Paralel doğrularda ${g.name} ile ${at(1, g.k).name} eştir: ikisi de ${g.val}°.` },
       ];
+      // Her turda tek soru: türler sırayla döner (ters, komşu bütünler, eş)
+      const Q = [TUM[idx % TUM.length]];
       let answered = 0;
       const box = stage.querySelector('#abQuiz');
       box.innerHTML = Q.map((x, i) => {
         const opts = shuffle([x.right, ...x.wrong.filter(w => w.id !== x.right.id)].slice(0, 4));
-        return `<div class="ab-q" data-i="${i}"><p class="pg-q">${'abc'[i]}) ${x.q}</p>
+        return `<div class="ab-q" data-i="${i}"><p class="pg-q">${x.q}</p>
           <div class="g-options pg-opts">${opts.map((o, j) => `<button class="g-opt c${j}" data-s="${o.id}"><b>${'ABCD'[j]}</b>${o.name}</button>`).join('')}</div>
           <p class="pg-fb"></p></div>`;
       }).join('');
