@@ -2862,3 +2862,6 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 .sp-mat-h{font:800 1.05rem 'Baloo 2',cursive;color:var(--ink);margin:14px 0 8px}
 .sp-mat-yok{background:#F2FCF8;border:2px dashed #9EE6C9;border-radius:14px;padding:12px 14px;font-weight:700;color:#1F7A5C}
 @media (max-width:700px){.sp-kat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-kat-ik{width:50px;height:50px;font-size:1.6rem}.sp-kat-k{padding:14px 8px 10px}.sp-kat-k b{font-size:1rem}.sp-mat{grid-template-columns:84px 1fr;gap:10px}}
+a.sp-kat-k{text-decoration:none}
+.sp-kat[hidden]{display:none}
+.sp-geri{display:inline-block;margin:4px 0 6px;font-weight:800;color:var(--lilac-dark);text-decoration:none;background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 3px 0 #E2D4F4}

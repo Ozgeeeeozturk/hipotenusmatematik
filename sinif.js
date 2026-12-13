@@ -83,13 +83,13 @@
   }
 
   // ---- Kategori kartları (5–8. sınıf sayfası) ----
-  let bolum = (location.hash || '').slice(1);
+  let bolum = params.get('b') || '';
   const say = (n, t) => `${n} ${t}`;
   const KAT = [
-    { id: 'oyunlar', ik: '🎲', ad: 'Oyunlar', alt: () => say(BUILTIN_GAMES.filter(x => !yarismaMi(x) && x.grades.includes(g)).length, 'oyun') },
+    { id: 'oyunlar', href: `oyunlar.html?sinif=${g}`, ik: '🎲', ad: 'Oyunlar', alt: () => say(BUILTIN_GAMES.filter(x => !yarismaMi(x) && x.grades.includes(g)).length, 'oyun') },
     { id: 'yarisma', ik: '🎤', ad: 'Yarışmalar', alt: () => yarismalar().length ? say(yarismalar().length, 'yarışma') : 'Yakında' },
     { id: 'materyal', ik: '🧰', ad: 'Sınıf İçi Materyal', alt: () => { const m = haftaMateryal(); return m ? 'Bu hafta: ' + m.title.split('·')[0].trim() : (materyaller().length ? say(materyaller().length, 'materyal') : 'Yakında'); } },
-    { id: 'calisma', ik: '📝', ad: 'Çalışma Kâğıtları', alt: () => sheets().length ? say(sheets().length, 'kâğıt') : 'Yakında' },
+    { id: 'calisma', href: `calisma-kagitlari.html?sinif=${g}`, ik: '📝', ad: 'Çalışma Kâğıtları', alt: () => sheets().length ? say(sheets().length, 'kâğıt') : 'Yakında' },
     { id: 'etkinlik', ik: '🧩', ad: 'Öğretmen Etkinlikleri', alt: () => acts == null ? 'Yükleniyor…' : acts.length ? say(acts.length, 'etkinlik') : 'Yakında' },
     { id: 'hafta', ik: '🎯', ad: 'Bu Haftanın Kazanımı', alt: () => { const T = thisWeek(); return T ? `${T.w.no}. hafta${T.next ? ' (sıradaki)' : ''}` : 'Takvim'; } },
   ];
@@ -123,12 +123,13 @@
         <div class="wrap sp-hero-in">
           <span class="sp-num" aria-hidden="true">${g}<span class="sp-nokta">.</span></span>
           <div><h1><span class="sr-only">${g}. </span>Sınıf Matematik</h1></div>
-          <nav class="sp-switch" aria-label="Sınıf değiştir">${GRADES.map(x => `<a href="sinif.html?s=${x}" class="${x === g ? 'on' : ''}" aria-current="${x === g ? 'page' : 'false'}">${x}</a>`).join('')}</nav>
+          <nav class="sp-switch" aria-label="Sınıf değiştir">${GRADES.map(x => `<a href="sinif.html?s=${x}${bolum ? `&b=${bolum}` : ''}" class="${x === g ? 'on' : ''}" aria-current="${x === g ? 'page' : 'false'}">${x}</a>`).join('')}</nav>
         </div>
       </div>
       <div class="wrap sp-main">
-        <div class="sp-kat" role="group" aria-label="Kategoriler">
-          ${KAT.map(k => `<button type="button" class="sp-kat-k ${k.id}" data-bolum="${k.id}" aria-pressed="${bolum === k.id}"><span class="sp-kat-ik" aria-hidden="true">${k.ik}</span><b>${k.ad}</b><small>${k.alt()}</small></button>`).join('')}
+        ${bolum ? `<a class="sp-geri" href="sinif.html?s=${g}">‹ ${g}. Sınıf kategorileri</a>` : ''}
+        <div class="sp-kat" role="group" aria-label="Kategoriler"${bolum ? ' hidden' : ''}>
+          ${KAT.map(k => `<a class="sp-kat-k ${k.id}" href="${k.href || `sinif.html?s=${g}&b=${k.id}`}"><span class="sp-kat-ik" aria-hidden="true">${k.ik}</span><b>${k.ad}</b><small>${k.alt()}</small></a>`).join('')}
         </div>
         <div id="spBolum">
         ${bolum === 'oyunlar' ? `<section class="sp-sec">
@@ -161,14 +162,6 @@
   }
 
   root.addEventListener('click', e => {
-    const k = e.target.closest('.sp-kat-k');
-    if (k) {
-      bolum = bolum === k.dataset.bolum ? '' : k.dataset.bolum;
-      history.replaceState(null, '', location.pathname + location.search + (bolum ? '#' + bolum : ''));
-      render();
-      if (bolum) document.getElementById('spBolum').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
     const b = e.target.closest('.sp-un'); if (!b) return;
     oyunUnite = b.dataset.u; render();
   });
