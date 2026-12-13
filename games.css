@@ -2589,3 +2589,35 @@ button.bd-top{cursor:pointer}
 .aci-board svg text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .aci-tray.bitti{display:none}
 @media (max-height:820px){.aci-board svg{max-height:44vh}}
+
+/* Çemberle üçgen: geniş ekranda çizim solda, ayarlar ve sonuçlar sağda (kaydırmadan tek ekran) */
+@media (min-width:900px){
+  .play-wrap:has(.cu-duzen){max-width:1120px}
+  .cu-duzen{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+  .cu-duzen .cu-wrap{max-width:none;margin:0}
+  .cu-duzen .cu-board{max-height:calc(100vh - 300px);width:auto;max-width:100%;margin:0 auto}
+  .cu-yan .cu-controls{margin-top:0;justify-content:flex-start}
+  .cu-yan .cu-step span{white-space:nowrap;flex-shrink:0}
+  .cu-yan .cu-info{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cu-yan .cu-info b{font-size:1.25rem}
+  .cu-yan .cu-info span{font-size:.72rem}
+  .cu-yan .g-options.cu-opts{grid-template-columns:1fr}
+  .cu-yan .aci-actions,.cu-yan .ua-tools{justify-content:flex-start}
+}
+@media (min-width:900px){
+  .cu-not{padding:8px 14px;margin-bottom:8px;border-width:2px}
+  .cu-not .pg-def-ic{font-size:1.5rem}
+  .cu-not p{font-size:1.02rem;line-height:1.4}
+  .play-wrap:has(.cu-duzen) .qbox{padding-top:8px;padding-bottom:8px;margin-bottom:8px}
+  .cu-duzen .cu-board{max-height:calc(100vh - 400px)}
+  .cu-yan .cu-controls{gap:6px}
+  .cu-yan .cu-step{padding:3px 6px 3px 12px;gap:6px}
+  .cu-yan .cu-step button{width:28px;height:28px;font-size:1.1rem}
+  .cu-yan .cu-step b{font-size:1.05rem;min-width:40px}
+  .cu-yan .cu-info{margin-top:8px}
+  .cu-yan .cu-info>div{padding:5px;border-width:2px}
+  .cu-yan .cu-type{margin-top:6px;font-size:.98rem}
+  .cu-yan .cu-none{margin-top:8px;padding:8px;font-size:.9rem}
+  .cu-yan .pg-fb{margin:6px 0 0}
+  .cu-yan .aci-actions{margin-top:8px}
+}

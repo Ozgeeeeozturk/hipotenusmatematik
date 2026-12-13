@@ -7,7 +7,7 @@
   const VW = 640, VH = 400;
   const TYPES = { eskenar: 'Eşkenar üçgen', ikizkenar: 'İkizkenar üçgen', cesitkenar: 'Çeşitkenar üçgen' };
 
-  const NOTE = `<div class="pg-def">
+  const NOTE = `<div class="pg-def cu-not">
     <span class="pg-def-ic" aria-hidden="true">💡</span>
     <p>Bu soruların püf noktası: <mark>Çemberin üzerindeki her nokta merkeze yarıçap kadar uzaktır.</mark> Yani <b class="k1">[AC]</b> A’nın yarıçapı, <b class="k3">[BC]</b> B’nin yarıçapıdır!</p>
   </div>`;
@@ -124,14 +124,17 @@
     const rows = [];
     stage.innerHTML = `${NOTE}
       <p class="pg-step"><b>Keşfet:</b> Yarıçapları ve [AB]’yi değiştir. Çemberlerin kesiştiği <b style="color:#E5484D">C</b> noktası üçgenin üçüncü köşesi!</p>
+      <div class="cu-duzen">
       <div class="cu-wrap"><svg viewBox="0 0 ${VW} ${VH}" class="cu-board" role="img" aria-label="İki çember ve oluşan üçgen"></svg></div>
+      <div class="cu-yan">
       <div class="cu-controls"></div>
       <div id="cuInfo" aria-live="polite"></div>
       <div class="ua-tools">
         <button class="btn btn-ghost-dark" id="cuAdd">📋 Tabloya ekle</button>
         <button class="btn btn-yellow" id="cuStart">Görevlere Başla →</button>
       </div>
-      <div id="cuTable"></div>`;
+      <div id="cuTable"></div>
+      </div></div>`;
     let cur;
     bench(stage, { ab: 6, ra: 6, rb: 6 }, [], st => { cur = st; stage.querySelector('#cuInfo').innerHTML = infoHTML(st); });
     stage.querySelector('#cuAdd').addEventListener('click', () => {
@@ -150,14 +153,24 @@
     stage.innerHTML = `${NOTE}
       ${progressBar(idx, TASKS.length)}
       <p class="pg-step qbox"><span class="fy-qno">${idx + 1}. Görev</span>${T.text}</p>
+      <div class="cu-duzen">
       <div class="cu-wrap"><svg viewBox="0 0 ${VW} ${VH}" class="cu-board" role="img" aria-label="İki çember ve oluşan üçgen"></svg></div>
+      <div class="cu-yan">
       <div class="cu-controls"></div>
       <div id="cuInfo" aria-live="polite"></div>
       ${T.quiz ? `<div class="g-options pg-opts cu-opts">${Object.entries(TYPES).map(([k, n], i) => `<button class="g-opt c${i}" data-t="${k}"><b>${'ABC'[i]}</b>${n}</button>`).join('')}</div>`
         : '<div class="aci-actions"><button class="btn btn-yellow" id="cuCheck">✓ Kontrol Et</button></div>'}
       <p class="pg-fb" id="cuFb" aria-live="polite"></p>
-      <div class="aci-actions" id="cuActions"></div>`;
+      <div class="aci-actions" id="cuActions"></div>
+      </div></div>`;
     const fb = stage.querySelector('#cuFb'), info = stage.querySelector('#cuInfo');
+    // Soru + çizim + düğme tek ekranda kalsın: düğme ekran dışındaysa soruyu üst çubuğun altına getir
+    const soruyaKaydir = el => requestAnimationFrame(() => {
+      if (el.getBoundingClientRect().bottom <= innerHeight - 8) return;
+      const h = document.querySelector('.site-header'), ust = h ? h.offsetHeight : 0;
+      scrollTo({ top: stage.querySelector('.qbox').getBoundingClientRect().top + scrollY - ust - 8, behavior: 'smooth' });
+    });
+    if (idx > 0) soruyaKaydir(stage.querySelector('#cuCheck') || stage.querySelector('.cu-opts'));
     const get = bench(stage, T, T.lock, st => { if (!T.quiz || done) info.innerHTML = infoHTML(st); else info.innerHTML = ''; });
     const finish = () => {
       done = true;
@@ -165,7 +178,9 @@
       stage.querySelectorAll('.cu-step button').forEach(b => { b.disabled = true; });
       const last = idx + 1 >= TASKS.length;
       stage.querySelector('#cuActions').innerHTML = `<button class="btn btn-yellow" id="cuNext">${last ? 'Bitir 🏁' : 'Sonraki Görev →'}</button>`;
+      const kc = stage.querySelector('#cuCheck'); if (kc) kc.parentElement.remove(); // Kontrol Et yerine Sonraki
       const n = stage.querySelector('#cuNext'); n.focus({ preventScroll: true });
+      soruyaKaydir(n);
       n.addEventListener('click', () => { idx++; last ? summary() : task(); });
     };
     if (T.quiz) {
