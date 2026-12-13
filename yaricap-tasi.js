@@ -53,7 +53,7 @@
       <p class="pg-step qbox"><span class="fy-qno">${idx + 1}. Örnek</span>${who}, içinde ${n === 1 ? "bulunduğu" : "bulundukları"} ${I.gen} kenarlarına temas ediyor. Yarıçap <b>${r} cm</b>.</p>
       <div class="pg-paper-box">
         <svg viewBox="0 0 ${VW} ${VH}" class="yt-board" id="ytBoard" role="img" aria-label="${I.shape} içinde ${n} eş çember ve taşınabilir yarıçaplar"></svg>
-        <div class="pg-hint" id="ytHint" aria-live="polite">✋ Renkli yarıçapları sürükle: <b>alttaki</b> ve <b>sağdaki</b> kesikli çizgilere yerleştir. (Dokunarak da yerleştirebilirsin.)</div>
+        <div class="pg-hint" id="ytHint" aria-live="polite">✋ Renkli yarıçapları sürükle: <b>yatay</b> olanları dümdüz <b>aşağı</b>, <b>dikey</b> olanları dümdüz <b>sağa</b> taşı. (Dokunarak da yerleştirebilirsin.)</div>
       </div>
       <div class="pg-info yt-info" id="ytInfo"></div>
       <div class="pg-quiz" id="ytQuiz"></div>
@@ -142,9 +142,14 @@
     }
 
     // Yerleştirme
+    // Yatay yarıçaplar yalnız alt (yatay) kenara, dikeyler yalnız sağ (dikey) kenara gider;
+    // her parça kendi hizasındaki yuvaya iner (yatay olan dümdüz aşağı, dikey olan dümdüz sağa)
+    const ownLane = p => (isH(home(p)) ? 'b' : 'r');
+    const ownSlot = p => (ownLane(p) === 'b' ? 2 * p.c + (p.d === 'R' ? 1 : 0) : (p.d === 'U' ? 0 : 1));
     function place(p, lane) {
-      const s = lanes[lane].indexOf(null);
-      if (s < 0) return false;
+      if (lane !== ownLane(p)) return false;
+      const s = ownSlot(p);
+      if (lanes[lane][s] !== null) return false;
       lanes[lane][s] = p.id; p.at = { lane, slot: s };
       return true;
     }
@@ -157,13 +162,13 @@
       if (bFull && rFull) { hint.innerHTML = `🎉 Harika! İki kenarı da yarıçaplarla ölçtün.`; hint.classList.add('ok'); showQuiz(); }
       else if (bFull) { hint.innerHTML = `✓ ${I.names[0]} ${2 * n} yarıçap boyunda! Şimdi kalan yarıçapları <b>sağdaki</b> kenara taşı.`; hint.classList.remove('ok'); }
       else if (rFull) { hint.innerHTML = `✓ ${I.names[1]} 2 yarıçap boyunda! Şimdi kalanları <b>alttaki</b> kenara taşı.`; hint.classList.remove('ok'); }
-      else { hint.innerHTML = '✋ Renkli yarıçapları sürükle: <b>alttaki</b> ve <b>sağdaki</b> kesikli çizgilere yerleştir.'; hint.classList.remove('ok'); }
+      else { hint.innerHTML = '✋ Renkli yarıçapları sürükle: <b>yatay</b> olanları dümdüz <b>aşağı</b>, <b>dikey</b> olanları dümdüz <b>sağa</b> taşı.'; hint.classList.remove('ok'); }
       if (!(bFull && rFull)) stage.querySelector('#ytQuiz').innerHTML = '';
     }
     function tap(p) {
       if (answered) return;
       if (p.at) lift(p);
-      else if (!place(p, 'b')) place(p, 'r');
+      else place(p, ownLane(p));
       draw(); after();
     }
 
@@ -172,11 +177,6 @@
       const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
       return [pt.x, pt.y];
     };
-    function zone([x, y]) {
-      const inB = y > y0 + H + 8 && x < xR - 14, inR = x > x0 + W + 8 && y < yB - 14;
-      if (inB && inR) return (y - (y0 + H)) > (x - (x0 + W)) ? 'b' : 'r';
-      return inB ? 'b' : inR ? 'r' : null;
-    }
     svg.addEventListener('pointerdown', e => {
       const g = e.target.closest('[data-p]');
       if (!g || answered) return;
@@ -190,17 +190,20 @@
       if (!drag) return;
       if (!drag.moved && Math.hypot(e.clientX - drag.start[0], e.clientY - drag.start[1]) < 6) return;
       if (!drag.moved) { drag.moved = true; lift(drag.p); }
-      drag.pt = toPt(e);
-      const z = zone(drag.pt);
-      drag.o = z === 'b' ? 'h' : z === 'r' ? 'v' : (isH(home(drag.p)) ? 'h' : 'v');
+      // Parça yalnız kendi hizasında kayar: yatay olan aşağı-yukarı, dikey olan sağa-sola
+      const [px, py] = toPt(e), h0 = home(drag.p), hx = (h0[0] + h0[2]) / 2, hy = (h0[1] + h0[3]) / 2;
+      const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+      drag.o = ownLane(drag.p) === 'b' ? 'h' : 'v';
+      drag.pt = drag.o === 'h' ? [hx, cl(py, y0, yB + 10)] : [cl(px, x0, xR + 10), hy];
       draw();
     });
     function end(e) {
       if (!drag) return;
       const d = drag; drag = null;
       if (!d.moved) { tap(d.p); return; }
-      const z = zone(toPt(e));
-      if (z && !place(d.p, z)) hint.innerHTML = `⚠️ Bu kenar doldu! Diğer kenara taşı.`;
+      const lane = ownLane(d.p), [ex, ey] = d.pt;
+      const z = lane === 'b' ? (ey > y0 + H + 8 ? 'b' : null) : (ex > x0 + W + 8 ? 'r' : null);
+      if (z) place(d.p, z);
       draw();
       if (!(z && d.p.at)) { if (!z) after(); return; }
       after();
