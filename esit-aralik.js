@@ -20,7 +20,7 @@
       story: 'Kenar uzunlukları <b>36 m</b>, <b>48 m</b> ve <b>60 m</b> olan üçgen biçimli bir bahçenin çevresine eşit aralıklarla fidan dikilecek. <b>Her köşede</b> birer fidan olacak.', ask: 'Dikilecek fidan sayısı <b>en az</b> kaçtır?' },
   ];
 
-  const NOTE = `<div class="pg-def">
+  const NOTE = `<div class="pg-def sa-note">
     <span class="pg-def-ic" aria-hidden="true">💡</span>
     <p><b class="k1">Püf noktası:</b> Aralık uzunluğu tüm uzunlukları <mark>tam bölmeli</mark>, yani bir <b class="k2">ortak bölen</b> olmalı. Nesne sayısının <b class="k3">en az</b> olması için aralık <b class="k3">en büyük</b> olmalı: <mark>EBOB</mark>!</p>
   </div>`;
@@ -104,6 +104,37 @@
     return `<ul class="ea-check">${rows}</ul>${sum}`;
   }
 
+  // ---- EBOB algoritması: sayıları hepsini birden bölen asal sayılarla adım adım böl ----
+  function ebobKur(kutu, sayilar) {
+    const ASAL = [2, 3, 5, 7];
+    let satirlar = [sayilar.slice()], bolenler = [], bitti = false, mesaj = '';
+    const ortakVar = () => ASAL.some(p => satirlar[satirlar.length - 1].every(n => n % p === 0));
+    function ciz() {
+      const son = satirlar[satirlar.length - 1];
+      const tablo = satirlar.map((r, i) => `<tr>${r.map(n => `<td>${n}</td>`).join('')}<td class="ea-eb-bol">${bolenler[i] ? bolenler[i] : (bitti && i === satirlar.length - 1 ? '' : '<span class="ea-eb-q">?</span>')}</td></tr>`).join('');
+      const carpim = bolenler.length ? bolenler.join(' × ') : '1';
+      kutu.innerHTML = `<h3>🧮 EBOB algoritması</h3>
+        <p class="ea-eb-yon">Sayıların <b>hepsini birden</b> bölen bir asal sayı seç. Ortak bölen kalmayınca dur.</p>
+        <table class="ea-eb-tablo"><tbody>${tablo}</tbody></table>
+        ${bitti ? `<p class="ea-eb-sonuc">EBOB(${sayilar.join(', ')}) = ${carpim} = <b>${bolenler.reduce((a, b) => a * b, 1)}</b></p>`
+          : `<div class="ea-eb-sec">${ASAL.map(p => `<button class="ea-eb-b" data-p="${p}">${p}</button>`).join('')}<button class="ea-eb-b ea-eb-yok" data-p="0">Ortak bölen yok</button></div>`}
+        <p class="ea-eb-fb" aria-live="polite">${mesaj}</p>`;
+      kutu.querySelectorAll('.ea-eb-b').forEach(b => b.addEventListener('click', () => {
+        const p = +b.dataset.p;
+        if (!p) {
+          if (ortakVar()) mesaj = '✗ Bak bakalım: hepsini birden bölen bir asal sayı hâlâ var.';
+          else { bitti = true; mesaj = '✓ Ortak bölen kalmadı. Soldaki bölenleri çarp: EBOB bu!'; }
+        } else {
+          const bolmeyen = son.filter(n => n % p !== 0);
+          if (bolmeyen.length) mesaj = `✗ ${p}, ${bolmeyen.join(' ve ')} sayısını tam bölmüyor.`;
+          else { bolenler.push(p); satirlar.push(son.map(n => n / p)); mesaj = `✓ Hepsi ${p}’ye bölündü.`; }
+        }
+        ciz();
+      }));
+    }
+    ciz();
+  }
+
   let idx = 0, score = 0;
   function round() {
     const R = ROUNDS[idx], ans = count(R, best(R));
@@ -120,6 +151,9 @@
       ${progressBar(idx, ROUNDS.length)}
       ${R.ends === 'kapali' ? '<div class="ea-formula" aria-label="Nesne sayısı eşittir çevre bölü aralık">Nesne sayısı = <span class="frac"><span>Çevre</span><span>Aralık</span></span></div>' : ''}
       <p class="pg-step qbox"><span class="fy-qno">${idx + 1}. Soru</span>${R.story}</p>
+      <div class="ea-duzen">
+      <aside class="ea-ebob" id="eaEbob" aria-label="EBOB bulma algoritması"></aside>
+      <div class="ea-ana">
       <div class="ea-rule">📏 ${RULE[R.ends]}</div>
       <div id="eaBoard"></div>
       <div class="ea-try">
@@ -139,7 +173,9 @@
         <div class="g-options pg-opts">${opts.map((v, i) => `<button class="g-opt c${i}" data-v="${v}"><b>${'ABCD'[i]}</b>${v}</button>`).join('')}</div>
         <p class="pg-fb" id="eaFb" aria-live="polite"></p>
       </div>
-      <div class="aci-actions" id="eaActions"></div>`;
+      <div class="aci-actions" id="eaActions"></div>
+      </div></div>`;
+    ebobKur(stage.querySelector('#eaEbob'), [...new Set(R.lens)]);
     const board = stage.querySelector('#eaBoard'), inp = stage.querySelector('#eaX');
     const draw = () => { board.innerHTML = R.ends === 'kapali' ? shapeSVG(R, x) : lineSVG(R, x); };
     function place(v) {
