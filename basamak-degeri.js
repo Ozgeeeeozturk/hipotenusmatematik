@@ -262,7 +262,7 @@
   }
 
   // ================= ⚡ Basamak Avı (süreli oyun) =================
-  const SURE = 20;
+  const SURE = 50;
   function rasgeleSayi(min, max) {
     const uzunluk = rasgele(min, max);
     let s = String(rasgele(1, 9));
