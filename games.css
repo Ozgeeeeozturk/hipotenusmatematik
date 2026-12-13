@@ -2496,7 +2496,7 @@ button.bd-top{cursor:pointer}
 .bd-top-kutu.sb-farkli{opacity:.55}
 .sb-tablo{display:grid;gap:5px}
 .sb-tr{display:grid;grid-template-columns:52px 1.1fr 1fr 1.3fr 82px;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#F7F5FC;font-weight:700;font-size:.95rem}
-.sb-th{background:transparent;color:var(--muted);font-size:.74rem;font-weight:800;padding-block:0}
+.sb-th{background:transparent;color:var(--ink);font-size:.74rem;font-weight:800;padding-block:0}
 .sb-tr.ayni{background:var(--mint-light);box-shadow:inset 0 0 0 2px var(--mint-dark)}
 .sb-tr i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font:800 1.1rem 'Baloo 2',cursive}
 .sb-tr b{font:800 1.1rem 'Baloo 2',cursive}
