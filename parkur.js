@@ -18,6 +18,8 @@
     }
     return p;
   };
+  const HARF = 'ABCDEFGHKLMNPRSTVYZ';
+  const harfler = n => { const b = rnd(0, HARF.length - n); return HARF.slice(b, b + n).split(''); };
   const yakin = (n, alt = 2) => { const s = new Set([n]); for (const d of karistir([-1, 1, 2, -2])) { if (s.size < 3 && n + d >= alt) s.add(n + d); } return karistir([...s]); };
   const SORU = {
     // MAT.5.3.5: çokgen = ardışık kesişen doğruların oluşturduğu kapalı şekil
@@ -80,8 +82,85 @@
       return { metin: `Yarıçaplar:\nA merkezli → ${r1} cm\nB merkezli → ${r2} cm\n${AC ? '|AC|' : '|BC|'} kaç cm?`, cevap: AC ? r1 : r2, secenek: karistir([r1, r2, d]),
         sekil: { tur: 'cember', r1, r2, d, ab: true }, ipucu: 'C noktası <b>iki çemberin de üzerinde</b>. Bu yüzden |AC| A merkezli çemberin, |BC| B merkezli çemberin <b>yarıçapına</b> eşittir.' };
     },
+    // ---- Kitap tarzı yeni soru türleri (harfler, sayılar, şekiller her seferinde rastgele) ----
+    hangisiCokgen() { // üç şekilden hangisi çokgendir / değildir
+      const degilMi = Math.random() < 0.5, NON = ['acik', 'yay', 'daire', 'acik2'];
+      const tek = degilMi ? sec(NON) : 'kapali', diger = degilMi ? ['kapali', 'kapali'] : karistir(NON.slice()).slice(0, 2);
+      const tipler = karistir([tek, ...diger]), cevap = String(tipler.indexOf(tek) + 1);
+      const sekil = t => t === 'daire' ? { tur: 'daire' } : { tur: 'cokgen', pts: cokgenNokta(rnd(3, 6)), acik: t === 'acik' || t === 'acik2', yay: t === 'yay' };
+      return { metin: degilMi ? 'Hangisi\nçokgen\ndeğildir?' : 'Hangisi\nçokgendir?', cevap, secenek: ['1', '2', '3'], cevapYazi: true,
+        sekil: { tur: 'uclu', oran: 2.1, alt: tipler.map(sekil) },
+        ipucu: 'Çokgen: <b>doğru parçalarıyla</b> çevrili, <b>kapalı</b> şekildir. Ucu açık olan ya da eğri çizgi içeren şekiller çokgen değildir.' };
+    },
+    icindeki() { // köşegenle bölünmüş çokgende hangi çokgen yoktur?
+      const n = rnd(5, 6), k = rnd(2, n - 2), pts = cokgenNokta(n), var_ = new Set([n, k + 1, n - k + 1]);
+      const yok = sec([3, 4, 5, 6, 7].filter(v => !var_.has(v))), vars = karistir([...var_]).slice(0, 2);
+      return { metin: 'Şekilde hangi\nçokgen bulunmaz?', cevap: ADLAR[yok], secenek: karistir([ADLAR[yok], ...vars.map(v => ADLAR[v])]),
+        sekil: { tur: 'cokgen', pts, cizgi: [[pts[0], pts[k]]] },
+        ipucu: 'Bütün şekli ve köşegenin ayırdığı <b>iki parçayı</b> ayrı ayrı düşün. Her birinin kenarlarını say.' };
+    },
+    kosegenDegil() { // altıgen içinde çizilen parçalardan hangisi köşegen değildir?
+      const pts = cokgenNokta(6, true), L = harfler(7), s = rnd(0, 5), t = 0.3 + Math.random() * 0.4;
+      const ek = [pts[s][0] + (pts[(s + 1) % 6][0] - pts[s][0]) * t, pts[s][1] + (pts[(s + 1) % 6][1] - pts[s][1]) * t];
+      const v = (s + rnd(3, 4)) % 6, kos = karistir([[0, 2], [0, 3], [1, 3], [1, 4], [2, 4], [2, 5], [3, 5], [0, 4], [1, 5]]).slice(0, 2);
+      const ad = (a, b) => `[${a}${b}]`, yanlis = ad(L[v], L[6]);
+      return { metin: 'Hangisi bir\nköşegen\ndeğildir?', cevap: yanlis, secenek: karistir([yanlis, ...kos.map(([a, b]) => ad(L[a], L[b]))]),
+        sekil: { tur: 'cokgen', pts, harf: L.slice(0, 6), ekNokta: [{ p: ek, h: L[6] }], cizgi: [[pts[v], ek], ...kos.map(([a, b]) => [pts[a], pts[b]])] },
+        ipucu: 'Köşegen, <b>komşu olmayan iki köşeyi</b> birleştiren doğru parçasıdır. Uçlarından biri kenarın üstündeki bir noktaysa köşegen değildir.' };
+    },
+    adlandir() { // dörtgen hangi adla gösterilemez?
+      const L = harfler(4), pts = cokgenNokta(4), ters = Math.random() < 0.5;
+      const dogru = [0, 1, 2, 3].map(i => (ters ? [0, 3, 2, 1] : [0, 1, 2, 3]).map(j => L[(j + i) % 4]).join(''));
+      const yan = [L[0], L[2], L[1], L[3]].join(''), iki = karistir(dogru).slice(0, 2);
+      return { metin: 'Hangisi bu\ndörtgenin adı\nolamaz?', cevap: yan, secenek: karistir([yan, ...iki]), sekil: { tur: 'cokgen', pts, harf: L, kose: true },
+        ipucu: 'Çokgen adlandırılırken köşeler <b>sırayla</b> (saat yönünde ya da tersine) okunur. Köşe atlanamaz.' };
+    },
+    koseKosegen() { // bir köşeden kaç köşegen çizilir? (n − 3)
+      const n = rnd(4, 8), L = harfler(n), i = rnd(0, n - 1);
+      return { metin: `${ADLAR[n]} ${L.join('')}\n${L[i]} köşesinden kaç\nköşegen çizilebilir?`, cevap: n - 3, secenek: yakin(n - 3, 0),
+        sekil: { tur: 'cokgen', pts: cokgenNokta(n), harf: L, kose: true, vurgu: i },
+        ipucu: `Bir köşeden <b>kendisine</b> ve <b>iki komşu köşesine</b> köşegen çizilemez. ${n} köşeli çokgende: ${n} − 3 = ? ` };
+    },
+    kosegenYok() { // köşegen sayısından çokgeni bul
+      const k = rnd(0, 3), n = k + 3, s = new Set([ADLAR[n]]); while (s.size < 3) s.add(ADLAR[rnd(3, 7)]);
+      return { metin: k ? `Bir köşesinden\n${k} köşegen çizilebilen\nçokgen hangisidir?` : 'Hiç köşegeni\nolmayan çokgen\nhangisidir?', cevap: ADLAR[n], secenek: karistir([...s]), sekil: null,
+        ipucu: 'n köşeli bir çokgende bir köşeden <b>n − 3</b> köşegen çizilir. Üçgende 3 − 3 = 0, yani köşegen yoktur.' };
+    },
+    duzgunOzellik() { // I, II, III öncülleri
+      const D = ['Tüm kenarları eşittir.', 'Tüm iç açıları eşittir.', 'En az 3 kenarı vardır.', 'Kenar ve köşe sayısı eşittir.'];
+      const Y = ['Tüm açıları diktir.', 'Köşegeni yoktur.', 'Kenar sayısı çifttir.', 'En az 4 kenarı vardır.'];
+      const dogruSay = rnd(1, 3), list = karistir([...karistir(D.slice()).slice(0, dogruSay).map(t => [t, 1]), ...karistir(Y.slice()).slice(0, 3 - dogruSay).map(t => [t, 0])]);
+      const R = ['I', 'II', 'III'], ad = ix => ix.length === 1 ? `Yalnız ${R[ix[0]]}` : ix.length === 2 ? `${R[ix[0]]} ve ${R[ix[1]]}` : 'I, II ve III';
+      const hep = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]].map(ad), cevap = ad(list.map((x, i) => x[1] ? i : -1).filter(i => i >= 0));
+      return { metin: `${list.map((x, i) => `${R[i]}. ${x[0]}`).join('\n')}\nHangileri düzgün çokgenin\nözelliğidir?`, cevap, secenek: karistir([cevap, ...karistir(hep.filter(h => h !== cevap)).slice(0, 2)]), sekil: null,
+        ipucu: 'Düzgün çokgende <b>tüm kenarlar eşit</b> ve <b>tüm iç açılar eşittir</b>. Her çokgen gibi en az 3 kenarı vardır ve kenar sayısı köşe sayısına eşittir.' };
+    },
+    kesim() { // altıgen kâğıt köşegen boyunca kesiliyor
+      const L = harfler(6), uzun = karistir([[0, 3], [1, 4], [2, 5]]), kisa = karistir([[0, 2], [1, 3], [2, 4], [3, 5], [4, 0], [5, 1]]);
+      const ad = ([a, b]) => `[${L[a]}${L[b]}]`, olamaz = Math.random() < 0.5;
+      const cevap = olamaz ? ad(kisa[0]) : ad(uzun[0]), diger = (olamaz ? uzun : kisa).slice(0, 2).map(ad);
+      return { metin: `Altıgen kâğıt bir\nköşegeni boyunca kesilince\niki dörtgen oluşuyor.\nKesilen köşegen\nhangisi ${olamaz ? 'olamaz' : 'olabilir'}?`, cevap, secenek: karistir([cevap, ...diger]),
+        sekil: { tur: 'cokgen', pts: cokgenNokta(6, true), harf: L },
+        ipucu: 'Köşegenin iki yanında kaç köşe kaldığını say. <b>Karşılıklı</b> köşeleri birleştiren köşegen altıgeni iki dörtgene ayırır; diğerleri bir üçgen ve bir beşgen oluşturur.' };
+    },
+    duzgunMu() { // kenar uzunlukları ve aynı renkli açılarla düzgün mü?
+      const a = rnd(3, 12); let b = rnd(3, 12); if (b === a) b = a + rnd(1, 4);
+      const R1 = '#4C9BE8', R2 = '#E5484D', RS = ['#2E9E78', '#E8701E', '#7B4FA8'][rnd(0, 2)];
+      const t = sec([
+        ['Düzgün', cokgenNokta(3, true), [a, a, a], [R1, R1, R1]],
+        ['Düzgün değil', [[0.5, 0.1], [0.82, 0.86], [0.18, 0.86]], [b, a, b], [RS, R1, R1]],
+        ['Düzgün', [[0.22, 0.22], [0.78, 0.22], [0.78, 0.78], [0.22, 0.78]], [a, a, a, a], [R2, R2, R2, R2]],
+        ['Düzgün değil', [[0.1, 0.28], [0.9, 0.28], [0.9, 0.72], [0.1, 0.72]], [Math.max(a, b), Math.min(a, b), Math.max(a, b), Math.min(a, b)], [R2, R2, R2, R2]],
+        ['Düzgün değil', [[0.5, 0.16], [0.9, 0.5], [0.5, 0.84], [0.1, 0.5]], [a, a, a, a], [R1, RS, R1, RS]],
+        ['Düzgün', cokgenNokta(5, true), [a, a, a, a, a], Array(5).fill(RS)],
+        ['Düzgün', cokgenNokta(6, true), Array(6).fill(a), Array(6).fill(R1)],
+      ]);
+      return { metin: 'Aynı renkli açılar\nbirbirine eşittir.\nBu çokgen düzgün\nçokgen midir?', cevap: t[0], secenek: ['Düzgün', 'Düzgün değil'],
+        sekil: { tur: 'cokgen', pts: t[1], kenarYazi: t[2].map(v => `${v}`), aciRenk: t[3], kucuk: 0.82 },
+        ipucu: 'Düzgün çokgen için <b>iki şart</b> birlikte gerekir: tüm kenarlar eşit <b>ve</b> tüm iç açılar eşit. Biri eksikse düzgün değildir.' };
+    },
   };
-  const SIRA = [['cokgenMi', 'cokgenMi', 'enAz'], ['kacDogru', 'cokgenMi'], ['eleman', 'ad'], ['dikAci', 'karsilikli', 'eleman'], ['cemberTur'], ['cemberKenar', 'cemberTur']];
+  const SIRA = [['hangisiCokgen', 'cokgenMi', 'hangisiCokgen'], ['kacDogru', 'enAz', 'hangisiCokgen', 'icindeki'], ['eleman', 'ad', 'icindeki', 'adlandir'], ['kosegenDegil', 'koseKosegen', 'kosegenYok', 'kesim'], ['duzgunMu', 'duzgunOzellik', 'dikAci', 'karsilikli'], ['cemberTur', 'cemberKenar']];
   const soruUret = i => SORU[sec(SIRA[i])]();
 
   // ---- Tabeladaki şekil ----
@@ -91,8 +170,9 @@
     ctx.lineWidth = lw; ctx.strokeStyle = '#2D2440';
     if (f.tur === 'daire') { ctx.fillStyle = '#C9B8F0'; ctx.beginPath(); ctx.arc(x0 + b / 2, y0 + b / 2, b * 0.4, 0, 7); ctx.fill(); ctx.stroke(); }
     else if (f.tur === 'iki') { ctx.strokeStyle = '#7B4FA8'; [[[0.05, 0.2], [0.95, 0.8]], [[0.05, 0.85], [0.95, 0.15]]].forEach(([a, c]) => { ctx.beginPath(); ctx.moveTo(...P(a)); ctx.lineTo(...P(c)); ctx.stroke(); }); }
+    else if (f.tur === 'uclu') { const w = b / 3; f.alt.forEach((g, i) => { sekilCiz(g, x0 + i * w + w * 0.08, y0 + w * 0.05, w * 0.84); ctx.fillStyle = '#7B4FA8'; ctx.font = `800 ${w * 0.3}px "Baloo 2", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x0 + i * w + w / 2, y0 + w * 1.12); }); }
     else if (f.tur === 'cokgen') {
-      const p = f.pts.map(P), n = p.length;
+      const kc = f.kucuk || (f.harf ? 0.82 : 1), p = f.pts.map(([x, y]) => P([0.5 + (x - 0.5) * kc, 0.5 + (y - 0.5) * kc])), n = p.length;
       if (f.uzat) { ctx.save(); ctx.strokeStyle = '#7B4FA8'; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.rect(x0 - b * 0.08, y0 - b * 0.08, b * 1.16, b * 1.16); ctx.clip();
         for (let i = 0; i < n; i++) { const a = p[i], c = p[(i + 1) % n], dx = c[0] - a[0], dy = c[1] - a[1]; ctx.beginPath(); ctx.moveTo(a[0] - dx * 3, a[1] - dy * 3); ctx.lineTo(c[0] + dx * 3, c[1] + dy * 3); ctx.stroke(); } ctx.restore(); }
       ctx.beginPath(); ctx.moveTo(...p[0]);
@@ -106,6 +186,13 @@
       if (f.etiket) { ctx.fillStyle = '#2D2440'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${b * 0.13}px "Baloo 2", sans-serif`;
         const yh = f.yh || 0.27, kon = [[0.51, 0.5 - yh - 0.09], [0.9, 0.5], [0.51, 0.5 + yh + 0.09], [0.1, 0.5]];
         f.etiket.forEach((t, i) => { if (!t) return; ctx.fillStyle = t === '?' ? '#E5484D' : '#2D2440'; ctx.fillText(t, x0 + kon[i][0] * b, y0 + kon[i][1] * b); }); }
+      const mx = p.reduce((s, q) => s + q[0], 0) / n, my = p.reduce((s, q) => s + q[1], 0) / n, dis = (q, u) => { const dx = q[0] - mx, dy = q[1] - my, L = Math.hypot(dx, dy) || 1; return [q[0] + dx / L * u, q[1] + dy / L * u]; };
+      if (f.aciRenk) f.aciRenk.forEach((r, i) => { const v = p[i], u = p[(i + n - 1) % n], w = p[(i + 1) % n]; const a1 = Math.atan2(u[1] - v[1], u[0] - v[0]); let d = Math.atan2(w[1] - v[1], w[0] - v[0]) - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(...v); ctx.arc(v[0], v[1], b * 0.09, a1, a1 + d, d < 0); ctx.closePath(); ctx.fill(); });
+      if (f.cizgi) { ctx.strokeStyle = '#2D2440'; ctx.lineWidth = lw * 0.75; f.cizgi.forEach(([a, c]) => { ctx.beginPath(); ctx.moveTo(...P(a)); ctx.lineTo(...P(c)); ctx.stroke(); }); }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (f.kenarYazi) { ctx.font = `800 ${b * 0.12}px "Baloo 2", sans-serif`; ctx.fillStyle = '#2D2440'; f.kenarYazi.forEach((t, i) => { const q = dis([(p[i][0] + p[(i + 1) % n][0]) / 2, (p[i][1] + p[(i + 1) % n][1]) / 2], b * 0.09); ctx.fillText(t, ...q); }); }
+      if (f.harf) { ctx.font = `800 ${b * 0.13}px "Baloo 2", sans-serif`; f.harf.forEach((h, i) => { ctx.fillStyle = i === f.vurgu ? '#E5484D' : '#2D2440'; ctx.fillText(h, ...dis(p[i], b * 0.085)); }); }
+      if (f.ekNokta) f.ekNokta.forEach(e => { const q = P(e.p); ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.arc(q[0], q[1], lw * 1.2, 0, 7); ctx.fill(); ctx.fillStyle = '#2D2440'; ctx.font = `800 ${b * 0.13}px "Baloo 2", sans-serif`; ctx.fillText(e.h, ...dis(q, b * 0.085)); });
     } else if (f.tur === 'cember') {
       const { r1, r2, d } = f, cx = (d * d + r1 * r1 - r2 * r2) / (2 * d), cy = -Math.sqrt(Math.max(0, r1 * r1 - cx * cx));
       const minX = Math.min(-r1, d - r2), maxX = Math.max(r1, d + r2), H = 2 * Math.max(r1, r2), k = b * 0.98 / Math.max(maxX - minX, H);
@@ -146,7 +233,7 @@
       // kontrol noktası + kapı
       const bas = x;
       kontrol.push({ x: bas + 1, y: ZEMIN });
-      const s = soruUret(i), yazi = typeof s.cevap === 'string', bw = yazi ? 2.4 : 1.5, ara = yazi ? 0.7 : 1.1, k = s.secenek.length;
+      const s = soruUret(i), yazi = typeof s.cevap === 'string' && !s.cevapYazi, bw = yazi ? 2.4 : 1.5, ara = yazi ? 0.7 : 1.1, k = s.secenek.length;
       const x0 = bas + 5.7 - (k * bw + (k - 1) * ara) / 2;
       kapilar.push({
         soru: s, acik: false, duvar: { x: bas + 10, y: 0, w: 1, h: ZEMIN },
@@ -172,8 +259,9 @@
       <div><button class="pk-tus" data-t="sol" aria-label="Sola git">◀</button><button class="pk-tus" data-t="sag" aria-label="Sağa git">▶</button></div>
       <button class="pk-tus pk-zipla" data-t="zipla" aria-label="Zıpla">⤒ Zıpla</button>
     </div>
+    <span class="pk-sayac" hidden>Soru 1</span>
     <p class="pk-bilgi" aria-live="polite" hidden></p>
-    <p class="pk-ipucu">⌨️ Bilgisayarda: <b>← →</b> yürü, <b>boşluk</b> ya da <b>↑</b> zıpla. Doğru cevap bloğuna <b>alttan kafa at</b>!</p>`;
+    <p class="pk-ipucu">⌨️ Bilgisayarda: <b>← →</b> yürü, <b>boşluk</b> ya da <b>↑</b> zıpla. Doğru cevap bloğuna <b>alttan kafa at</b>! ✏️ Kalemle tabelanın üstüne çizebilirsin; yürümek için kalemi kapat.</p>`;
   const tuval = stage.querySelector('.pk-tuval'), ctx = tuval.getContext('2d'), kaplama = stage.querySelector('#pkKaplama'), bilgi = stage.querySelector('.pk-bilgi');
 
   // ---- Girdi ----
@@ -198,12 +286,13 @@
     if (!g || g.acik || b.durum) return;
     if (b.deger === g.soru.cevap) {
       b.durum = 'dogru'; g.acik = true; kapiNo++;
+      stage.querySelector('.pk-sayac').textContent = 'Soru ' + (kapiNo + 1); // kapı açılınca kalem çizimleri silinir
       for (let i = 0; i < 40; i++) parcacik.push({ x: g.duvar.x + 0.5, y: Math.random() * ZEMIN, vx: (Math.random() - 0.3) * 8, vy: -Math.random() * 6, o: 1, r: '#7B4FA8' });
-      mesaj = { yazi: '✓ Doğru! Kapı açıldı', renk: '#2E9E78', t: 1.4 }; bilgi.hidden = true;
+      mesaj = { yazi: sec(['✓ Harika! Kapı açıldı', '✓ Doğru! Devam et', '✓ Süpersin! Kapı açıldı']), renk: '#2E9E78', t: 1.4 }; bilgi.hidden = true;
       ses('parilti');
     } else {
-      b.durum = 'yanlis'; ceza += 5; sallan = 0.35;
-      mesaj = { yazi: '✗ Yanlış! +5 sn', renk: '#C0392B', t: 1.2 };
+      b.durum = 'yanlis'; ceza++; sallan = 0.25;
+      mesaj = { yazi: '🤔 Bir daha düşün! İpucuna bak', renk: '#C0392B', t: 1.6 };
       bilgi.innerHTML = '💡 ' + g.soru.ipucu; bilgi.hidden = false;
       ses('yanlis');
     }
@@ -238,10 +327,10 @@
     dunya.kontrol.forEach((c, i) => { if (O.x > c.x && c.x > sonKontrol.x) { sonKontrol = c; if (i > 0) mesaj = { yazi: '🚩 Kontrol noktası', renk: '#7B4FA8', t: 1 }; } });
     // lav
     if (O.y > LAV) {
-      dusme++; ses('yanlis');
+      dusme++;
       for (let i = 0; i < 20; i++) parcacik.push({ x: O.x + 0.4, y: LAV, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 8, o: 1, r: '#FF8A1E' });
       O.x = sonKontrol.x; O.y = sonKontrol.y - O.h; O.vx = O.vy = 0;
-      mesaj = { yazi: '🔥 Lava düştün! Kontrol noktasına döndün', renk: '#E8701E', t: 1.4 };
+      mesaj = { yazi: '💪 Kontrol noktasından devam!', renk: '#7B4FA8', t: 1.4 };
     }
     parcacik.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 20 * dt; p.o -= dt * 0.9; });
     parcacik = parcacik.filter(p => p.o > 0);
@@ -249,6 +338,19 @@
     sallan = Math.max(0, sallan - dt);
     if (O.x > dunya.bitis) bitir();
   }
+
+  // ---- Öğrencinin avatarı (Avatarım sayfasında yaptığı karakter) ----
+  let AV = null;
+  function avatarYukle() {
+    let a = null;
+    try { a = avatarOf(typeof Auth !== 'undefined' && Auth.current ? Auth.current() : null); } catch (e) { try { a = avatarOf(null); } catch (e2) {} }
+    let t; try { t = avatarTemiz(a) || AVATAR.varsayilan; } catch (e) { return; }
+    const svg = avatarSvg(t).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ').replace(/ clip-path="url\(#[^)]+\)"/, '')
+      .replace(/<rect width="100" height="100" fill="[^"]+"\/>/, '').replace(/<path d="M12,102[^>]*\/>/, '');
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    AV = { t, img, kendi: !!a, ten: AVATAR.ten[t.ten] || '#F2C29B', kiy: AVATAR.kiyafet[t.kiyafet] || '#9B6FD0' };
+  }
+  avatarYukle();
 
   // ---- Çizim ----
   let S = 40, GW = 20, kamX = 0;
@@ -303,22 +405,18 @@
   function oyuncuCiz() {
     const X = (O.x - kamX) * S, Y = O.y * S, w = O.w * S, h = O.h * S;
     const sal = Math.sin(O.adim * 3) * 0.35 * Math.min(1, Math.abs(O.vx) / 3);
+    const ten = AV ? AV.ten : '#F2C29B', kiy = AV ? AV.kiy : '#9B6FD0';
     ctx.save(); ctx.translate(X + w / 2, Y); ctx.scale(O.yon, 1);
-    const p = S / 10;
     // bacaklar
-    [[-1, sal], [1, -sal]].forEach(([s, a]) => { ctx.save(); ctx.translate(s * w * 0.18, h * 0.66); ctx.rotate(a); ctx.fillStyle = '#3B4A9C'; ctx.fillRect(-w * 0.17, 0, w * 0.34, h * 0.34); ctx.fillStyle = '#2D2440'; ctx.fillRect(-w * 0.17, h * 0.28, w * 0.34, h * 0.06); ctx.restore(); });
-    // gövde
-    ctx.fillStyle = '#9B6FD0'; ctx.fillRect(-w * 0.38, h * 0.36, w * 0.76, h * 0.32);
-    ctx.fillStyle = '#FFD84D'; ctx.fillRect(-w * 0.1, h * 0.42, w * 0.2, w * 0.2); // yaka rozeti
-    // kollar
-    ctx.save(); ctx.translate(-w * 0.38, h * 0.38); ctx.rotate(-sal); ctx.fillStyle = '#9B6FD0'; ctx.fillRect(-w * 0.18, 0, w * 0.18, h * 0.24); ctx.fillStyle = '#F2C29B'; ctx.fillRect(-w * 0.18, h * 0.2, w * 0.18, h * 0.07); ctx.restore();
-    ctx.save(); ctx.translate(w * 0.38, h * 0.38); ctx.rotate(sal); ctx.fillStyle = '#9B6FD0'; ctx.fillRect(0, 0, w * 0.18, h * 0.24); ctx.fillStyle = '#F2C29B'; ctx.fillRect(0, h * 0.2, w * 0.18, h * 0.07); ctx.restore();
-    // kafa
-    ctx.fillStyle = '#F2C29B'; ctx.fillRect(-w * 0.42, 0, w * 0.84, h * 0.38);
-    ctx.fillStyle = '#5A3A22'; ctx.fillRect(-w * 0.42, 0, w * 0.84, h * 0.1); ctx.fillRect(-w * 0.42, 0, w * 0.14, h * 0.22);
-    ctx.fillStyle = '#fff'; ctx.fillRect(w * 0.06, h * 0.15, p * 1.6, p * 1.6); ctx.fillRect(w * 0.26, h * 0.15, p * 1.6, p * 1.6);
-    ctx.fillStyle = '#2D2440'; ctx.fillRect(w * 0.1, h * 0.17, p, p * 1.2); ctx.fillRect(w * 0.3, h * 0.17, p, p * 1.2);
-    ctx.fillStyle = '#C9785B'; ctx.fillRect(w * 0.12, h * 0.29, w * 0.22, p * 0.7);
+    [[-1, sal], [1, -sal]].forEach(([s, a]) => { ctx.save(); ctx.translate(s * w * 0.18, h * 0.68); ctx.rotate(a); ctx.fillStyle = '#3B4A9C'; ctx.fillRect(-w * 0.17, 0, w * 0.34, h * 0.32); ctx.fillStyle = '#2D2440'; ctx.fillRect(-w * 0.17, h * 0.26, w * 0.34, h * 0.06); ctx.restore(); });
+    // kollar ve gövde (avatarın kıyafet ve ten rengi)
+    [[-1, -sal], [1, sal]].forEach(([s, a]) => { ctx.save(); ctx.translate(s * w * 0.38, h * 0.47); ctx.rotate(a); ctx.fillStyle = kiy; ctx.fillRect(s < 0 ? -w * 0.18 : 0, 0, w * 0.18, h * 0.2); ctx.fillStyle = ten; ctx.fillRect(s < 0 ? -w * 0.18 : 0, h * 0.17, w * 0.18, h * 0.07); ctx.restore(); });
+    ctx.fillStyle = kiy; ctx.fillRect(-w * 0.38, h * 0.45, w * 0.76, h * 0.25);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-w * 0.38, h * 0.45, w * 0.76, h * 0.04);
+    // kafa: avatar
+    const hb = S * 1.3;
+    if (AV && AV.img.complete && AV.img.naturalWidth) ctx.drawImage(AV.img, -hb / 2, h * 0.47 - hb * 0.74, hb, hb);
+    else { ctx.fillStyle = ten; ctx.fillRect(-w * 0.42, 0, w * 0.84, h * 0.42); }
     ctx.restore();
   }
 
@@ -368,6 +466,8 @@
         ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(X, Y + S - 3, S, 3); ctx.fillRect(X + ((y % 2) ? S / 2 : 0), Y, 3, S);
       }
       if (!g.acik) { ctx.font = `${S * 0.7}px sans-serif`; ctx.fillText('🔒', (d.x - kamX + 0.5) * S, (ZEMIN - 1.6) * S); }
+      ctx.font = `800 ${S * 0.62}px "Baloo 2", sans-serif`;
+      const fsG = Math.min(...g.bloklar.map(b => { const mw = ctx.measureText(String(b.deger)).width, w = b.w * S; return mw > w - 12 ? S * 0.62 * (w - 12) / mw : S * 0.62; }));
       g.bloklar.forEach(b => {
         const X = (b.x - kamX) * S, Y = b.y * S, w = b.w * S, h = b.h * S;
         const renk = b.durum === 'dogru' ? ['#4CC38A', '#2E9E78'] : b.durum === 'yanlis' ? ['#F08A8A', '#C0392B'] : ['#FFD84D', '#D9A400'];
@@ -375,7 +475,7 @@
         ctx.fillStyle = renk[0]; ctx.fillRect(X + 3, Y + 3, w - 6, h - 9);
         ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(X + 3, Y + 3, w - 6, h * 0.12);
         const yz = b.durum === 'yanlis' ? '✕' : String(b.deger);
-        let fs = S * 0.62; ctx.font = `800 ${fs}px "Baloo 2", sans-serif`; const mw = ctx.measureText(yz).width; if (mw > w - 10) fs *= (w - 10) / mw;
+        const fs = fsG;
         ctx.fillStyle = '#2D2440'; ctx.font = `800 ${fs}px "Baloo 2", sans-serif`;
         ctx.fillText(yz, X + w / 2, Y + h / 2 + 2);
       });
@@ -384,14 +484,14 @@
         const bl = g.bloklar, orta = (bl[0].x + bl[bl.length - 1].x + bl[bl.length - 1].w) / 2;
         const satir = g.soru.metin.split('\n'), fs = S * 0.43;
         ctx.font = `800 ${fs}px "Baloo 2", sans-serif`;
-        const yw = Math.max(...satir.map(t => ctx.measureText(t).width)), kb = S * 3.3, pw = kb + yw + S * 0.9, ph = S * 3.7;
+        const yw = Math.max(...satir.map(t => ctx.measureText(t).width)), sk = g.soru.sekil, kh = sk ? (sk.tur === 'uclu' ? S * 3.0 : S * 3.3) : 0, kb = sk ? kh * (sk.oran || 1) : 0, pw = kb + yw + S * (sk ? 0.9 : 0.8), ph = S * 3.7;
         const px = Math.round(Math.min((orta - kamX) * S - pw / 2, (g.duvar.x - 0.25 - kamX) * S - pw)), py = Math.round(S * 1.25);
         ctx.fillStyle = '#7A4E2A'; ctx.fillRect((orta - kamX) * S - S * 0.08, py + ph, S * 0.16, 5.9 * S - py - ph);
         ctx.fillStyle = '#C98A4B'; ctx.fillRect(px, py, pw, ph);
         ctx.fillStyle = '#FFF6E6'; ctx.fillRect(px + 4, py + 4, pw - 8, ph - 8);
-        sekilCiz(g.soru.sekil, px + S * 0.3, py + (ph - kb) / 2, kb);
+        if (sk) sekilCiz(sk, px + S * 0.3, py + (ph - kh) / 2 - (sk.tur === 'uclu' ? S * 0.25 : 0), kb);
         ctx.fillStyle = '#2D2440'; ctx.textAlign = 'left'; ctx.font = `800 ${fs}px "Baloo 2", sans-serif`;
-        satir.forEach((t, i) => ctx.fillText(t, px + kb + S * 0.5, py + ph / 2 + (i - (satir.length - 1) / 2) * fs * 1.25));
+        satir.forEach((t, i) => ctx.fillText(t, px + kb + S * (sk ? 0.5 : 0.4), py + ph / 2 + (i - (satir.length - 1) / 2) * fs * 1.25));
         ctx.textAlign = 'center';
       }
     });
@@ -407,9 +507,9 @@
     ctx.restore();
     // üst bilgi
     const pad = S * 0.3;
-    ctx.fillStyle = 'rgba(45,36,64,.72)'; ctx.fillRect(pad, pad, S * 8.4, S * 0.9);
+    ctx.fillStyle = 'rgba(45,36,64,.72)'; ctx.fillRect(pad, pad, S * 5.6, S * 0.9);
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = `800 ${S * 0.46}px "Baloo 2", sans-serif`;
-    ctx.fillText(`🔓 ${kapiNo}/${KAPI}   ⏱ ${Math.floor(sure + ceza)} sn   🔥 ${dusme}`, pad * 2, pad + S * 0.47);
+    ctx.fillText(`🔓 ${kapiNo}/${KAPI}   ⏱ ${Math.floor(sure)} sn`, pad * 2, pad + S * 0.47);
     if (mesaj) {
       ctx.textAlign = 'center'; ctx.font = `800 ${S * 0.6}px "Baloo 2", sans-serif`;
       const mw = ctx.measureText(mesaj.yazi).width + S;
@@ -431,24 +531,27 @@
   // ---- Ekranlar ----
   function giris() {
     kaplama.hidden = false;
-    kaplama.innerHTML = `<div class="pk-kart"><div class="pk-logo">🧱🏃‍♂️🔥</div><h2>Çokgen Parkuru</h2>
-      <p>Lavın üstünden zıpla, <b>kontrol noktalarına</b> ulaş. Tabeladaki <b>çokgen sorusunu</b> çöz, kilitli duvarı açmak için <b>doğru cevap bloğuna alttan kafa at!</b></p>
-      <ul><li>🔓 ${KAPI} kilitli kapı</li><li>✗ Yanlış blok: <b>+5 saniye</b></li><li>🔥 Lava düşersen: son kontrol noktası</li></ul>
+    kaplama.innerHTML = `<div class="pk-kart"><div class="pk-bas"><div class="pk-av">${AV ? avatarSvg(AV.t) : ''}</div><h2>Çokgen Parkuru</h2></div>
+      <p class="pk-avnot">${AV && AV.kendi ? 'Parkurda <b>kendi avatarınla</b> koşacaksın!' : 'Kendi avatarını yap, parkurda onunla koş!'} <a href="avatarim.html">🎨 Avatarını ${AV && AV.kendi ? 'değiştir' : 'oluştur'}</a></p>
+      <p>Tabeladaki <b>çokgen sorusunu</b> çöz, <b>doğru cevap bloğuna alttan kafa at</b> ve kilitli kapıyı aç!</p>
+      <ul><li>🔓 ${KAPI} kilitli kapı, ${KAPI} çokgen sorusu</li><li>💡 Yanlış blokta <b>ipucu</b> çıkar, tekrar dene</li><li>🚩 Düşersen son kontrol noktasından devam</li><li>⭐ İlk denemede doğru cevaplar yıldız kazandırır</li></ul>
       <button class="btn btn-yellow pk-basla">▶ Başla</button></div>`;
     kaplama.querySelector('.pk-basla').addEventListener('click', basla);
   }
   function basla() {
+    avatarYukle();
     dunyaKur(); Object.assign(O, { x: 2, y: ZEMIN - O.h, vx: 0, vy: 0, yon: 1 });
     sure = 0; ceza = 0; dusme = 0; kapiNo = 0; sonKontrol = { x: 2, y: ZEMIN }; parcacik = []; mesaj = { yazi: 'Hadi başla! ▶', renk: '#7B4FA8', t: 1.5 };
+    stage.querySelector('.pk-sayac').textContent = 'Soru 0'; requestAnimationFrame(() => { stage.querySelector('.pk-sayac').textContent = 'Soru 1'; });
     kaplama.hidden = true; durum = 'oyun'; tuval.focus?.();
   }
   function bitir() {
     durum = 'bitti'; tus = { sol: false, sag: false, zipla: false };
-    const toplam = Math.floor(sure + ceza), yildiz = toplam < 90 && dusme <= 2 ? 3 : toplam < 150 ? 2 : 1;
+    const toplam = Math.floor(sure), ilk = KAPI - dunya.kapilar.filter(g => g.bloklar.some(b => b.durum === 'yanlis')).length, yildiz = ilk === KAPI ? 3 : ilk >= KAPI - 2 ? 2 : 1;
     ses('tebrik'); try { confetti(); } catch (e) {}
     kaplama.hidden = false;
     kaplama.innerHTML = `<div class="pk-kart"><div class="g-stars">${[1, 2, 3].map(k => `<span class="${k <= yildiz ? 'on' : ''}">★</span>`).join('')}</div>
-      <h2>Parkur tamam! 🏁</h2><p>Süre: <b>${toplam} sn</b> (cezalar dahil) · Lava düşme: <b>${dusme}</b></p>
+      <h2>Parkur tamam! 🏁</h2><p>İlk denemede doğru: <b>${ilk}/${KAPI}</b> · Süre: <b>${toplam} sn</b></p>
       <div class="btns"><button class="btn btn-yellow pk-basla">↻ Yeni parkur</button><a class="btn btn-lilac" href="oyun-adasi.html">🏝️ Oyun Adası</a></div></div>`;
     kaplama.querySelector('.pk-basla').addEventListener('click', basla);
   }
