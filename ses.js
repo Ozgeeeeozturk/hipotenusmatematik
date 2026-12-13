@@ -72,6 +72,10 @@ const Ses = (() => {
         nota({ hz: frekans(n), bas: t + 0.55 + i * 0.07, sure: 0.25, ses: 0.035 }));
       return 1.8;
     },
+    ziplama(t) {                                                             // kısa, yükselen "hop"
+      nota({ hz: frekans(64), bas: t, sure: 0.14, tur: 'square', ses: 0.05, suzgec: 2400, kayma: 2 });
+      return 0.15;
+    },
     parilti(t) {                                                             // sihirli parıltı: hızlı, ışıltılı yükselen tınlama dizisi
       [0, 4, 7, 12, 16, 19, 24, 19, 24, 28, 31, 36].forEach((d, i) => nota({ hz: frekans(84 + d), bas: t + i * 0.055, sure: 0.4, ses: 0.09 }));
       return 1.1;

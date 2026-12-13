@@ -2748,3 +2748,26 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 .om-secim .om-isl-sec .btn{min-width:170px;font-size:1.15rem;padding:12px 22px}
 .om-panel{max-width:520px;margin:0 auto}
 @media (min-width:900px){#stage:has(.om-panel){min-height:calc(100vh - 90px)}}
+/* Matematik Parkuru */
+.pk-alan{position:relative;border-radius:18px;overflow:hidden;border:3px solid #2D2440;box-shadow:0 6px 0 rgba(45,36,64,.18)}
+.pk-tuval{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(62vh,520px);background:#8FD3FF;touch-action:none}
+.pk-kaplama{position:absolute;inset:0;display:grid;place-items:center;background:rgba(45,36,64,.35);backdrop-filter:blur(2px)}
+.pk-kaplama[hidden]{display:none}
+.pk-kart{background:#fff;border-radius:20px;padding:18px 22px;max-width:420px;width:calc(100% - 32px);text-align:center;box-shadow:0 8px 0 rgba(45,36,64,.25);border:3px solid #2D2440}
+.pk-kart h2{font:800 1.8rem 'Baloo 2',cursive;color:var(--lilac-dark);margin:2px 0 6px}
+.pk-kart p{line-height:1.45;margin:0 0 8px}
+.pk-kart ul{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:4px;font-weight:700}
+.pk-logo{font-size:2.2rem;letter-spacing:4px}
+.pk-kart .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pk-kontrol{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+.pk-kontrol>div{display:flex;gap:10px}
+.pk-tus{width:74px;height:64px;border:0;border-radius:16px;background:var(--lilac);color:var(--ink);font:800 1.6rem 'Baloo 2',cursive;box-shadow:0 5px 0 #A57FC7;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.pk-tus.on{transform:translateY(4px);box-shadow:0 1px 0 #A57FC7}
+.pk-tus.pk-zipla{width:140px;background:var(--yellow);box-shadow:0 5px 0 #D9A400;font-size:1.3rem}
+.pk-tus.pk-zipla.on{box-shadow:0 1px 0 #D9A400}
+.pk-ipucu{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;margin:8px 0 0}
+@media (hover:hover) and (pointer:fine){.pk-kontrol{display:none}}
+@media (max-width:700px){.pk-tuval{aspect-ratio:1/1}}
+@media (hover:none){.pk-ipucu{display:none}}
+.pk-bilgi{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#FFF4D6;border:2px solid #F2C94C;font-weight:600;line-height:1.45}
+.pk-bilgi[hidden]{display:none}
