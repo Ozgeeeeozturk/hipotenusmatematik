@@ -72,6 +72,10 @@ function bilgiSovu(cfg) {
       ${jokerHtml()}
       <p class="pg-fb" id="svFb" aria-live="polite"></p>
       <div class="aci-actions" id="svDevam"></div>`;
+    // Soru ekranı: HUD sayfanın üstüne gelsin, soru + şıklar + Sonraki düğmesi tek ekranda kalsın
+    const h = document.querySelector('.site-header'), ust = h ? h.offsetHeight : 0;
+    const hudY = stage.querySelector('.sv-hud').getBoundingClientRect().top + scrollY - Math.max(0, ust) - 8;
+    if (Math.abs(scrollY - hudY) > 4) scrollTo({ top: hudY, behavior: 'smooth' });
     const btns = [...stage.querySelectorAll('.g-opt')];
     btns.forEach(b => b.addEventListener('click', () => cevapla(+b.dataset.j)));
     stage.querySelectorAll('.sv-joker').forEach(b => b.addEventListener('click', () => joker(b.dataset.j)));
@@ -152,6 +156,8 @@ function bilgiSovu(cfg) {
     dev.innerHTML = `<button class="btn btn-yellow" id="svIleri">${etiket}</button>`;
     dev.querySelector('#svIleri').addEventListener('click', ileri);
     dev.querySelector('#svIleri').focus({ preventScroll: true });
+    // Sonraki soru düğmesi ekranın altında kalmasın
+    requestAnimationFrame(() => dev.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
 
   function ileri() {

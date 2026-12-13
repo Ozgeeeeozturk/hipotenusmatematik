@@ -2547,3 +2547,16 @@ button.bd-top{cursor:pointer}
 .btn-login.btn-ev{background:var(--mint);color:var(--ink);box-shadow:0 4px 0 var(--mint-dark)}
 .btn-login.btn-ev:active{box-shadow:0 2px 0 var(--mint-dark)}
 .btn-ev .ev-ik{display:block;flex-shrink:0}
+/* Bilgi şovu: soru + şıklar + Sonraki düğmesi tek ekrana sığsın */
+.sv-svg{height:min(26vh,240px);width:auto;max-width:100%}
+.sv-soru{padding:12px 14px;gap:6px}
+.sv-siklar .g-opt{min-height:52px}
+.sv-jokerler{margin-top:8px}
+@media (max-width:640px){
+  .sv-svg{height:min(20vh,170px)}
+  .sv-soru{font-size:1rem;padding:10px}
+  .sv-siklar .g-opt{min-height:44px;padding-top:6px;padding-bottom:6px}
+  .sv-siklar{gap:8px}
+  .sv-jokerler{margin-top:6px}
+  .sv-joker{padding:4px 10px}
+}
