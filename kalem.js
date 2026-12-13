@@ -96,7 +96,31 @@
       sonRenk = b.dataset.renk;
       renkBtn.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
-    silBtn.addEventListener('click', () => ctx.clearRect(0, 0, tuval.width, tuval.height));
+    const temizle = () => ctx.clearRect(0, 0, tuval.width, tuval.height);
+    silBtn.addEventListener('click', temizle);
+
+    // Yeni soruya geçince çizimleri otomatik sil.
+    // Soru sayacı varsa (ilerleme çubuğu ya da "Soru 3" yazısı) sayaç değişince silinir;
+    // yoksa oyun ekranı baştan çizildiğinde (kutunun doğrudan içeriği değiştiğinde) silinir.
+    const imza = () => {
+      const p = kutu.querySelector('.g-progress[aria-valuenow]');
+      if (p) return 'p' + p.getAttribute('aria-valuenow') + '/' + p.getAttribute('aria-valuemax');
+      const m = (kutu.textContent || '').match(/Soru\s*(\d+)|(\d+)\.\s*Soru/i);
+      return m ? 's' + (m[1] || m[2]) : null;
+    };
+    let sonImza = imza(), dogrudan = false, bekliyor = false;
+    new MutationObserver(kayitlar => {
+      if (kayitlar.some(k => k.target === kutu && k.type === 'childList')) dogrudan = true;
+      if (bekliyor) return;
+      bekliyor = true;
+      requestAnimationFrame(() => {
+        bekliyor = false;
+        const yeni = imza();
+        const degisti = (yeni !== null || sonImza !== null) ? yeni !== sonImza : dogrudan;
+        sonImza = yeni; dogrudan = false;
+        if (degisti) temizle();
+      });
+    }).observe(kutu, { childList: true, subtree: true });
   }
   window.Kalem = { ekle };
 
