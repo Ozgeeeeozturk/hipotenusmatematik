@@ -11,13 +11,13 @@
     '.kl-acik .kl-tuval{pointer-events:auto;touch-action:none;cursor:crosshair}' +
     '.kl-acik,.kl-acik *{-webkit-user-select:none;user-select:none}' +
     '.kl-acik{outline:3px dashed #FFD84D;outline-offset:-3px}' +
-    '.kl-arac{position:static!important;display:flex!important;flex-direction:column;align-items:center;gap:8px;padding:6px;border-radius:16px;background:#fff;border:2px solid #E9DDF7;-webkit-user-select:none;user-select:none}' +
+    '.kl-arac{position:sticky!important;top:84px;display:flex!important;flex-direction:column;align-items:center;gap:8px;padding:6px;border-radius:16px;background:#fff;border:2px solid #E9DDF7;-webkit-user-select:none;user-select:none}' +
     '.kl-btn{width:42px;height:42px;border-radius:12px;border:2px solid #C8A2E8;background:#fff;font-size:1.25rem;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #E9DDF7;padding:0}' +
     '.kl-btn[aria-pressed="true"]{background:#FFD84D;border-color:#E5B800;box-shadow:0 3px 0 #E5B800}' +
     '.kl-renk{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #E9DDF7;cursor:pointer;padding:0}' +
     '.kl-renk[aria-pressed="true"]{box-shadow:0 0 0 3px #2D2440;transform:scale(1.08)}' +
     '.kl-arac [hidden]{display:none!important}' +
-    '@media (max-width:640px){.kl-sar{gap:6px}.kl-arac{padding:4px;gap:6px;border-radius:12px}.kl-btn{width:34px;height:34px;font-size:1rem}.kl-renk{width:24px;height:24px}}';
+    '@media (max-width:640px){.kl-sar{gap:6px}.kl-arac{padding:4px;gap:6px;border-radius:12px;top:72px}.kl-btn{width:34px;height:34px;font-size:1rem}.kl-renk{width:24px;height:24px}}';
   function stilEkle() {
     if (document.getElementById('kl-stil')) return;
     const st = document.createElement('style'); st.id = 'kl-stil'; st.textContent = CSS; document.head.appendChild(st);
@@ -95,4 +95,13 @@
     silBtn.addEventListener('click', () => ctx.clearRect(0, 0, tuval.width, tuval.height));
   }
   window.Kalem = { ekle };
+
+  // Otomatik: <script src="kalem.js" data-kalem=".secici, .secici2"> ile eklenen sayfalarda
+  // seçiciye uyan her soru kutusuna (sonradan çizilenler dahil) kalem çubuğu eklenir.
+  const betik = document.currentScript, SECICI = betik && betik.dataset.kalem;
+  if (SECICI) {
+    const tara = () => document.querySelectorAll(SECICI).forEach(k => { if (!k.closest('.kl-sar')) ekle(k); });
+    const basla = () => { tara(); new MutationObserver(tara).observe(document.body, { childList: true, subtree: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
+  }
 })();
