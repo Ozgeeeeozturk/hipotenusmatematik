@@ -9,9 +9,9 @@
   const etiket = ([e, ad], k) => `<div class="om-urun"><span class="om-e">${e}</span><b>${ad}</b><span class="om-fiyat">${yaz(k)} TL</span></div>`;
 
   // ---- Virgül hizalama etkinliği: alttaki sayıyı kaydır, virgülleri hizala, sonucu yaz ----
-  const hizala = (a, b, isl) => (kutu, bitir) => {
-    const parca = k => { const [t, o = ''] = kisa(Math.abs(k)).split(','); return { t, o }; };
-    const A = parca(a), Bp = parca(b);
+  const hizala = (a, b, isl, ustTam) => (kutu, bitir) => {
+    const parca = (k, tam) => { const [t, o = ''] = (tam ? yaz(Math.abs(k)) : kisa(Math.abs(k))).split(','); return { t, o }; };
+    const A = parca(a, ustTam), Bp = parca(b); // ustTam: 50 → 50,00 (tam sayının virgülü ve sıfırları görünsün)
     const SOL = 5, N = 11; // virgül sütunu = 5
     const satir = (p, kay) => {
       const h = Array(N).fill(''), bas = SOL - p.t.length + kay;
@@ -74,10 +74,32 @@
     return { tip: 'secim', soru: `🕵️ <b>Hata avcısı!</b> Üç öğrenci <b>${as} + ${bs}</b> işlemini alt alta yaptı. Hangisinin sonucu doğru?`, secenekler: ops.map(o => o[0]), dogru: ops.findIndex(o => o[1]),
       aciklama: `Virgüller alt alta gelmeli: ${as}0 + ${bs} = ${kisa(dogru)}. Sayıları sağa yaslayan öğrenci ${kisa(kaymis)} buldu (virgüller kaydı); bir diğeri eldeyi yanlış ekledi.` };
   };
+  // Para üstü: önce işlemi seç, sonra virgülleri hizala, sonra hesapla (hepsi tek ekranda)
   const paraUstu = () => {
     const t = fiyat() + rnd(0, 2) * 1000, ver = t < 5000 ? 5000 : t < 10000 ? 10000 : 20000, u = sec(URUN);
-    return { tip: 'sayi', soru: `💵 <b>Kasiyer sensin!</b> Müşteri ${u[0]} <b>${u[1]}</b> aldı ve kasaya <b>${ver / 100} TL</b> verdi. Para üstü kaç TL?`, gorsel: `<div class="om-para"><span class="om-banknot">💵 ${ver / 100} TL</span><span class="om-eksi">−</span>${etiket(u, t)}</div>`,
-      cevap: (ver - t) / 100, birim: 'TL', aciklama: `${ver / 100},00 − ${yaz(t)} = ${yaz(ver - t)} TL. İpucu: ${ver / 100} tam sayısını ${ver / 100},00 diye yaz, sonra alt alta çıkar.` };
+    return { tip: 'ozel', soru: `💵 <b>Kasiyer sensin!</b> Müşteri ${u[0]} <b>${u[1]}</b> aldı (${yaz(t)} TL) ve kasaya <b>${ver / 100} TL</b> verdi. Para üstü kaç TL?`,
+      kur: (kutu, bitir) => {
+        kutu.innerHTML = `<div class="om-pu"><div class="om-adim"><p class="om-adim-s"><b>1. adım:</b> Para üstünü bulmak için hangi işlemi yapmalısın?</p>
+          <div class="om-isl-sec"><button type="button" class="btn btn-mint" data-i="+">➕ Toplama</button><button type="button" class="btn btn-lilac" data-i="−">➖ Çıkarma</button></div>
+          <p class="om-adim-fb" aria-live="polite"></p></div><div class="om-adim2"><p class="om-adim-s soluk"><b>2. adım:</b> Virgülleri alt alta getir, sonra çıkar.</p></div></div>`;
+        // Bilgisayarda soru, adımlar ve sonuç tek ekranda kalsın: soruyu üst çubuğun altına getir
+        if (innerWidth >= 900) requestAnimationFrame(() => { const q = document.querySelector('#stage .qbox'), h = document.querySelector('.site-header'); if (q) scrollTo({ top: q.getBoundingClientRect().top + scrollY - (h ? h.offsetHeight : 0) - 8 }); });
+        const fb = kutu.querySelector('.om-adim-fb');
+        kutu.querySelectorAll('.om-isl-sec [data-i]').forEach(b => b.addEventListener('click', () => {
+          if (b.dataset.i === '+') {
+            fb.className = 'om-adim-fb no'; fb.innerHTML = '✗ Müşteri fazla para verdi. Verilen paradan ürünün fiyatını <b>çıkarmalısın</b>.';
+            b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400);
+            try { Ses.cal('yanlis'); } catch (e) {}
+            return;
+          }
+          kutu.querySelectorAll('.om-isl-sec button').forEach(x => { x.disabled = true; x.classList.toggle('secili', x === b); });
+          fb.className = 'om-adim-fb ok'; fb.innerHTML = `✓ Çıkarma: <b>${ver / 100} − ${kisa(t)}</b>`;
+          try { Ses.cal('dogru'); } catch (e) {}
+          const k2 = kutu.querySelector('.om-adim2');
+          k2.innerHTML = '<p class="om-adim-s"><b>2. adım:</b> Alttaki sayıyı kaydırıp <b>virgülleri alt alta</b> getir, sonra çıkar.</p><div></div>';
+          hizala(ver, t, '−', true)(k2.lastElementChild, bitir);
+        }));
+      } };
   };
 
   // ---- 6. sınıf ----
@@ -97,7 +119,7 @@
   temaOyunu({
     siniflar: [6],
     unvan: 'Market ustası! 🛒',
-    not: () => '<div class="pg-def om-not"><span class="pg-def-ic" aria-hidden="true">🛒</span><p>Ondalık sayıları toplarken ya da çıkarırken <mark>virgülleri alt alta</mark> getir. Eksik basamaklara 0 yazabilirsin: 4,5 = 4,50</p></div>',
+    not: () => '<div class="pg-def om-not sa-note"><span class="pg-def-ic" aria-hidden="true">🛒</span><p>Ondalık sayıları toplarken ya da çıkarırken <mark>virgülleri alt alta</mark> getir. Eksik basamaklara 0 yazabilirsin: 4,5 = 4,50</p></div>',
     uret: () => temaKaristir(S6, 8),
     kural: () => 'Virgül virgülün altına, onda birler onda birlerin altına!',
   });

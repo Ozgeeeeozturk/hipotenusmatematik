@@ -2719,3 +2719,28 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 /* Ondalık çark: virgül tahtası panelin genişliğine sığsın */
 .oc-panel{container-type:inline-size;overflow:hidden}
 .oc-panel .oc-tahta{--w:min(2.4rem,calc((100cqi - 2.6rem) / var(--n)));font-size:min(1.75rem,calc(var(--w) * .74))}
+/* Ondalık market: para üstü adım adım */
+.om-adim-s{text-align:center;font-weight:700;margin:0 0 8px}
+.om-isl-sec{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.om-isl-sec .btn{padding:8px 18px}
+.om-isl-sec .btn:disabled{opacity:.45}
+.om-isl-sec .btn.secili:disabled{opacity:1;outline:3px solid var(--mint-dark);outline-offset:2px}
+.om-adim-fb{text-align:center;font-weight:700;min-height:1.3em;margin:8px 0 0}
+.om-adim-fb.ok{color:var(--mint-dark)}
+.om-adim-fb.no{color:#C0392B}
+.om-adim2:not(:empty){border-top:2px dashed var(--lilac-light);margin-top:8px;padding-top:10px}
+.om-adim2 .om-tablo{font-size:1.5rem;padding:8px 14px}
+.om-adim-s.soluk{color:var(--muted);opacity:.7}
+@media (min-width:900px){
+  .om-pu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;align-items:start}
+  .om-pu .om-adim2{border-top:0;margin-top:0;padding-top:0;border-left:2px dashed var(--lilac-light);padding-left:18px}
+  .om-pu .om-isl-sec{flex-direction:column;align-items:center}
+  .om-pu .om-isl-sec .btn{min-width:170px}
+  .om-pu .om-hizala{gap:6px}
+}
+@media (min-width:900px){
+  #stage:has(.om-pu){min-height:calc(100vh - 90px)}
+  .om-pu .om-kaydir{flex-wrap:nowrap;gap:6px}
+  .om-pu .om-kaydir .btn-ghost-dark{min-width:44px}
+  .om-pu .om-durum{font-size:.85rem}
+}

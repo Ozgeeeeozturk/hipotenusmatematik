@@ -96,6 +96,8 @@
     });
   };
 
+  const alkisla = () => { try { Ses.cal('alkis'); } catch (e) {} };
+
   // ---- Sağ panel: iki sayıyı kaydırıp virgülleri hizala, sonucu basamak basamak yaz ----
   const panel = (yer, o, bitir) => {
     const A = parca(o.a), B = parca(o.b);
@@ -147,7 +149,7 @@
     };
     const kontrolEt = () => {
       if (hizali || bitti) return;
-      if (ka === kb) { hizali = true; ciz(); sonucKur(); }
+      if (ka === kb) { hizali = true; ciz(); sonucKur(); alkisla(); }
     };
     const kaydir = (r, k) => {
       if (hizali || bitti) return;
@@ -221,6 +223,7 @@
         yer.querySelector('.oc-kontrol').hidden = true;
         yer.querySelector('.oc-durum').innerHTML = '';
         const tamYaz = v => { const t = Math.floor(v / 100), r = v % 100; return D === 0 ? String(t) : D === 1 ? `${t},${r / 10}` : `${t},${String(r).padStart(2, '0')}`; };
+        if (ok) alkisla();
         bitir(ok, `${ok ? '' : `Doğru sonuç <b>${duz(o.s)}</b>. `}<span class="to-aciklama">${tamYaz(o.a.v)} ${o.op} ${tamYaz(o.b.v)} = ${tamYaz(o.s)}</span>`);
       }
     };
