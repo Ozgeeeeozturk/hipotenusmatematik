@@ -875,7 +875,7 @@ textarea.input{resize:vertical;min-height:64px;font-family:inherit}
 .bd-top-kutu.vurgu{background:var(--yellow-light);box-shadow:0 0 0 3px var(--yellow)}
 .bd-top{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;font:800 1.9rem/1 'Baloo 2',cursive;
   background:var(--c);
-  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55) 0 18%,transparent 19%),radial-gradient(circle at 50% 50%,var(--c) 60%,color-mix(in srgb,var(--c) 75%,#000) 100%);
+  background:radial-gradient(circle at 50% 50%,var(--c) 60%,color-mix(in srgb,var(--c) 75%,#000) 100%);
   box-shadow:0 4px 0 rgba(0,0,0,.18);text-shadow:0 2px 0 rgba(0,0,0,.25);padding-top:3px}
 button.bd-top{cursor:pointer}
 .bd-top.kucuk{width:36px;height:36px;font-size:1.3rem}
