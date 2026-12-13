@@ -76,6 +76,7 @@ function bilgiSovu(cfg) {
     const h = document.querySelector('.site-header'), ust = h ? h.offsetHeight : 0;
     const hudY = stage.querySelector('.sv-hud').getBoundingClientRect().top + scrollY - Math.max(0, ust) - 8;
     if (Math.abs(scrollY - hudY) > 4) scrollTo({ top: hudY, behavior: 'smooth' });
+    if (window.Kalem) Kalem.ekle(stage.querySelector('.sv-soru'));
     const btns = [...stage.querySelectorAll('.g-opt')];
     btns.forEach(b => b.addEventListener('click', () => cevapla(+b.dataset.j)));
     stage.querySelectorAll('.sv-joker').forEach(b => b.addEventListener('click', () => joker(b.dataset.j)));
@@ -210,6 +211,7 @@ function bilgiSovu(cfg) {
       <div class="g-options sv-siklar">${S.o.map((o, j) => `<button class="g-opt c${j}" data-j="${j}"><b>${HARF[j]}</b><span>${o}</span></button>`).join('')}</div>
       <p class="pg-fb" id="svFb" aria-live="polite"></p>
       <div class="aci-actions" id="svDevam"></div>`;
+    if (window.Kalem) Kalem.ekle(stage.querySelector('.sv-soru'));
     const btns = [...stage.querySelectorAll('.g-opt')];
     btns.forEach(b => b.addEventListener('click', () => {
       const j = +b.dataset.j, ok = j === S.d, fb = stage.querySelector('#svFb');

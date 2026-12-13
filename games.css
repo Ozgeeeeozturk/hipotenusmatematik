@@ -2560,3 +2560,13 @@ button.bd-top{cursor:pointer}
   .sv-jokerler{margin-top:6px}
   .sv-joker{padding:4px 10px}
 }
+/* Kalem: soru kutusu üstüne çizim */
+.kl-tuval{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:2;touch-action:auto}
+.kl-acik .kl-tuval{pointer-events:auto;touch-action:none;cursor:crosshair}
+.kl-arac{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
+.kl-btn{width:42px;height:42px;border-radius:12px;border:2px solid var(--lilac);background:#fff;font-size:1.25rem;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 var(--lilac-light,#E9DDF7);padding:0}
+.kl-btn[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow-dark,#E5B800);box-shadow:0 3px 0 var(--yellow-dark,#E5B800)}
+.kl-acik{outline:3px dashed var(--yellow);outline-offset:-3px}
+@media (max-width:640px){.kl-btn{width:36px;height:36px;font-size:1.05rem}.kl-arac{top:6px;right:6px}}
+.sv-soru:has(.kl-arac) .sv-q{padding:0 50px}
+@media (max-width:640px){.sv-soru:has(.kl-arac) .sv-q{padding:0 40px}}
