@@ -775,3 +775,156 @@ function carpanAlgoritmasi(kutu, sayilar, tur) {
   ciz();
 }
 
+
+// ---- Ortak ondalık işlem paneli (ondalık çark, alışveriş problemleri) ----
+// o = { a: {v, b}, b: {v, b}, op: '+' | '−', s }: v yüzde bir cinsinden tam sayı, b gösterilen ondalık basamak sayısı
+const ondalikPanel = (() => {
+  const N = 9;
+  const sec = a => a[Math.floor(Math.random() * a.length)];
+  const yaz = x => { const t = Math.floor(x.v / 100), o = x.v % 100; return x.b === 0 ? String(t) : x.b === 1 ? `${t},${o / 10}` : `${t},${String(o).padStart(2, '0')}`; };
+  const parca = x => { const [t, o = ''] = yaz(x).split(','); return { t, o }; };
+  const duz = v => { const t = Math.floor(v / 100), o = v % 100; return o === 0 ? String(t) : o % 10 === 0 ? `${t},${o / 10}` : `${t},${String(o).padStart(2, '0')}`; };
+const kutla = () => { try { Ses.cal('parilti'); } catch (e) {} };
+
+// ---- Sağ panel: iki sayıyı kaydırıp virgülleri hizala, sonucu basamak basamak yaz ----
+const panel = (yer, o, bitir, ilkMesaj) => {
+  const A = parca(o.a), B = parca(o.b);
+  const D = Math.max(A.o.length, B.o.length), S = parca({ v: o.s, b: D });
+  // Başlangıç: iki sayı da sağa yaslı (sık yapılan hata); virgüller zaten hizalıysa alttakini biraz kaydır
+  const sag = N - 3; // sayılar tahtanın ortasına yakın başlasın (sağa taşmasın)
+  const vk = p => sag - p.o.length; // sağa yaslıyken virgülün sütunu
+  let ka = vk(A), kb = vk(B);
+  if (ka === kb) kb += sec([-2, -1, 1]);
+  const sinir = (p, k) => Math.max(p.t.length, Math.min(N - 1 - p.o.length, k));
+  ka = sinir(A, ka); kb = sinir(B, kb);
+  let hizali = false, bitti = false;
+
+  yer.innerHTML = `
+    <div class="oc-tahta" style="--n:${N}">
+      <div class="oc-izgara">${Array.from({ length: N }, (_, i) => `<span data-c="${i}"></span>`).join('')}</div>
+      <div class="oc-satir" data-r="a"></div>
+      <div class="oc-satir" data-r="b"><span class="oc-isaret">${o.op}</span></div>
+      <div class="oc-cizgi"></div>
+      <div class="oc-sonuc" hidden></div>
+    </div>
+    <div class="oc-kaydir">
+      <div><small>Üstteki</small><button type="button" class="btn-ghost-dark" data-r="a" data-k="-1" aria-label="Üstteki sayıyı sola kaydır">◀</button><button type="button" class="btn-ghost-dark" data-r="a" data-k="1" aria-label="Üstteki sayıyı sağa kaydır">▶</button></div>
+      <div><small>Alttaki</small><button type="button" class="btn-ghost-dark" data-r="b" data-k="-1" aria-label="Alttaki sayıyı sola kaydır">◀</button><button type="button" class="btn-ghost-dark" data-r="b" data-k="1" aria-label="Alttaki sayıyı sağa kaydır">▶</button></div>
+    </div>
+    <p class="oc-durum" aria-live="polite"></p>
+    <div class="aci-actions oc-kontrol" hidden><button type="button" class="btn btn-yellow">✓ Kontrol Et</button></div>`;
+
+  const satirA = yer.querySelector('[data-r="a"].oc-satir'), satirB = yer.querySelector('[data-r="b"].oc-satir');
+  const hucreler = (p, k, sifir) => {
+    const h = [];
+    [...p.t].forEach((d, i) => h.push({ c: k - p.t.length + i, d }));
+    if (p.o || sifir) h.push({ c: k, d: ',', vir: 1, hayalet: !p.o });
+    [...p.o].forEach((d, i) => h.push({ c: k + 1 + i, d }));
+    if (sifir) for (let i = p.o.length; i < D; i++) h.push({ c: k + 1 + i, d: '0', hayalet: 1 });
+    return h;
+  };
+  const ciz = () => {
+    [[satirA, A, ka], [satirB, B, kb]].forEach(([s, p, k]) => {
+      s.querySelectorAll('.oc-r').forEach(x => x.remove());
+      s.classList.toggle('hz', hizali);
+      s.insertAdjacentHTML('beforeend', hucreler(p, k, hizali).map((x, i, h) => `<span class="oc-r${i === 0 ? ' ilk' : ''}${i === h.length - 1 ? ' son' : ''}${x.vir ? ' vir' : ''}${x.hayalet ? ' hayalet' : ''}" style="--c:${x.c}">${x.d}</span>`).join(''));
+      s.style.setProperty('--k', k);
+    });
+    yer.querySelector('.oc-tahta').classList.toggle('hizali', hizali);
+    yer.querySelector('.oc-durum').innerHTML = hizali
+      ? '✅ Virgüller alt alta! Boş basamaklara <b>0</b> yazılmış gibi düşün. Şimdi sonucu <b>sağdan sola</b> kutulara yaz.'
+      : (ilkMesaj || '👆 Sayıları <b>sürükle</b> ya da oklarla kaydır: <b>virgül virgülün altına</b> gelsin.');
+  };
+  const kontrolEt = () => {
+    if (hizali || bitti) return;
+    if (ka === kb) { hizali = true; ciz(); sonucKur(); kutla(); }
+  };
+  const kaydir = (r, k) => {
+    if (hizali || bitti) return;
+    if (r === 'a') ka = sinir(A, k); else kb = sinir(B, k);
+    ciz(); kontrolEt();
+  };
+  yer.querySelectorAll('.oc-kaydir [data-k]').forEach(b => b.addEventListener('click', () => kaydir(b.dataset.r, (b.dataset.r === 'a' ? ka : kb) + +b.dataset.k)));
+
+  // Sürükleme: satırı tut, sütun genişliği kadar kaydırınca yerine oturur
+  [[satirA, 'a'], [satirB, 'b']].forEach(([s, r]) => {
+    let x0 = null, k0 = 0, gen = 1;
+    s.addEventListener('pointerdown', e => {
+      if (hizali || bitti) return;
+      x0 = e.clientX; k0 = r === 'a' ? ka : kb;
+      gen = yer.querySelector('.oc-izgara span').getBoundingClientRect().width || 30;
+      s.classList.add('tutuldu'); try { s.setPointerCapture(e.pointerId); } catch (er) {}
+      e.preventDefault();
+    });
+    s.addEventListener('pointermove', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0, k = sinir(r === 'a' ? A : B, k0 + Math.round(dx / gen));
+      s.style.setProperty('--surukle', `${dx - (k - k0) * gen}px`);
+      if (k !== (r === 'a' ? ka : kb)) { if (r === 'a') ka = k; else kb = k; ciz(); }
+    });
+    const birak = () => { if (x0 === null) return; x0 = null; s.classList.remove('tutuldu'); s.style.setProperty('--surukle', '0px'); kontrolEt(); };
+    s.addEventListener('pointerup', birak); s.addEventListener('pointercancel', birak);
+  });
+
+  // Sonuç kutuları: virgül aynı sütunda sabit, rakamlar kutulara
+  const sonucKur = () => {
+    yer.querySelector('.oc-kaydir').hidden = true;
+    const k = ka, enSol = Math.min(k - A.t.length, k - B.t.length, k - S.t.length);
+    const so = yer.querySelector('.oc-sonuc'); so.hidden = false;
+    let h = '';
+    for (let c = Math.max(0, enSol - (o.op === '+' ? 1 : 0)); c < k; c++) h += `<input class="oc-k" style="--c:${c}" data-c="${c}" inputmode="numeric" autocomplete="off" aria-label="Sonucun ${k - c}. tam basamağı">`;
+    if (D) h += `<span class="oc-r vir" style="--c:${k}">,</span>`;
+    for (let i = 0; i < D; i++) h += `<input class="oc-k" style="--c:${k + 1 + i}" data-c="${k + 1 + i}" inputmode="numeric" autocomplete="off" aria-label="Sonucun virgülden sonraki ${i + 1}. basamağı">`;
+    so.innerHTML = h;
+    const kutular = [...so.querySelectorAll('.oc-k')];
+    const odak = i => { const x = kutular[i]; if (x) try { x.focus({ preventScroll: true }); x.select(); } catch (e) {} };
+    kutular.forEach((x, i) => {
+      x.addEventListener('input', () => {
+        x.value = x.value.replace(/\D/g, '').slice(-1);
+        if (x.value) odak(i - 1); // işlem sağdan sola yapılır
+      });
+      x.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !x.value) { e.preventDefault(); odak(i + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); odak(i - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); odak(i + 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); denetle(); }
+      });
+    });
+    yer.querySelector('.oc-kontrol').hidden = false;
+    yer.querySelector('.oc-kontrol button').addEventListener('click', denetle);
+    setTimeout(() => odak(kutular.length - 1), 60);
+
+    function denetle() {
+      if (bitti) return;
+      const tam = kutular.slice(0, kutular.length - D), ond = kutular.slice(kutular.length - D);
+      const tamYazi = tam.map(x => x.value).join('');
+      const eksik = ond.some(x => !x.value) || !tam[tam.length - 1].value || tam.some((x, i) => !x.value && tam.slice(0, i).some(y => y.value));
+      if (eksik) {
+        yer.querySelector('.oc-durum').innerHTML = '✏️ Önce tüm kutuları doldur: virgülün iki yanındaki her basamağa bir rakam yaz.';
+        so.classList.add('shake'); setTimeout(() => so.classList.remove('shake'), 400); return;
+      }
+      const deger0 = Number(tamYazi || '0') * 100 + (D ? Number(ond.map(x => x.value).join('').padEnd(2, '0')) : 0);
+      if (deger0 !== o.s) { // yanlışsa soru başa döner; doğru yapılana kadar sonraki soruya geçilmez
+        try { Ses.cal('yanlis'); } catch (e) {}
+        kutular.forEach(x => { x.disabled = true; }); so.classList.add('bad');
+        yer.querySelector('.oc-kontrol').hidden = true;
+        yer.querySelector('.oc-durum').innerHTML = '❌ Sonuç doğru değil. Soru baştan başlıyor, tekrar dene!';
+        setTimeout(() => { if (yer.isConnected) panel(yer, o, bitir, '🔁 Tekrar dene: önce <b>virgülleri alt alta</b> getir, sonra işlemi dikkatle yap.'); }, 1800);
+        return;
+      }
+      bitti = true;
+      const deger = Number(tamYazi || '0') * 100 + (D ? Number(ond.map(x => x.value).join('').padEnd(2, '0')) : 0);
+      const ok = deger === o.s;
+      kutular.forEach(x => { x.disabled = true; });
+      so.classList.add(ok ? 'ok' : 'bad');
+      yer.querySelector('.oc-kontrol').hidden = true;
+      yer.querySelector('.oc-durum').innerHTML = '';
+      const tamYaz = v => { const t = Math.floor(v / 100), r = v % 100; return D === 0 ? String(t) : D === 1 ? `${t},${r / 10}` : `${t},${String(r).padStart(2, '0')}`; };
+      if (ok) kutla();
+      bitir(ok, `${ok ? '' : `Doğru sonuç <b>${duz(o.s)}</b>. `}<span class="to-aciklama">${tamYaz(o.a.v)} ${o.op} ${tamYaz(o.b.v)} = ${tamYaz(o.s)}</span>`);
+    }
+  };
+  ciz();
+};
+  return panel;
+})();

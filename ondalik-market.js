@@ -1,126 +1,83 @@
-/* Ondalık Market: ondalık gösterimlerle toplama ve çıkarma (pozitif ondalık sayılar) */
+/* Ondalık Market: market problemlerinde ondalık gösterimlerle toplama ve çıkarma.
+   Her soruda: 1) öğrenci işlemi seçer (toplama / çıkarma), 2) işlem paneli açılır, virgülleri hizalar,
+   3) sonucu her basamak için ayrı kutucuğa yazar. Hepsi tek ekranda. */
 (function () {
   const { rnd, sec } = R_;
-  // Tüm hesaplar kuruş (yüzde bir) cinsinden tam sayıyla yapılır; kayan nokta hatası olmaz
-  const yaz = k => (k < 0 ? '−' : '') + (Math.abs(k) / 100).toFixed(2).replace('.', ',');
-  const kisa = k => yaz(k).replace(/(,\d*?)0+$/, '$1').replace(/,$/, ''); // 3,50 → 3,5 ; 4,00 → 4
+  // Tutarlar yüzde bir (kuruş) cinsinden tam sayı: { v, b } → b gösterilen ondalık basamak sayısı
+  const tl = (enAz, enCok, b) => {
+    const t = rnd(enAz, enCok);
+    if (b === 0) return { v: t * 100, b };
+    const o = b === 1 ? rnd(1, 9) * 10 : rnd(1, 9) * 10 + rnd(1, 9);
+    return { v: t * 100 + o, b };
+  };
+  const yaz = x => { const t = Math.floor(x.v / 100), o = x.v % 100; return x.b === 0 ? String(t) : x.b === 1 ? `${t},${o / 10}` : `${t},${String(o).padStart(2, '0')}`; };
   const URUN = [['🍎', 'Elma'], ['🧃', 'Meyve suyu'], ['🍞', 'Ekmek'], ['🥛', 'Süt'], ['🧀', 'Peynir'], ['🍫', 'Çikolata'], ['✏️', 'Kalem'], ['📒', 'Defter'], ['🍌', 'Muz'], ['🧁', 'Kek'], ['🍪', 'Bisküvi'], ['🥚', 'Yumurta']];
-  const fiyat = () => rnd(2, 40) * 100 + sec([0, 25, 50, 75, 5, 15, 45, 90, 35, 60]);
-  const etiket = ([e, ad], k) => `<div class="om-urun"><span class="om-e">${e}</span><b>${ad}</b><span class="om-fiyat">${yaz(k)} TL</span></div>`;
+  const KISI = ['Elif', 'Can', 'Zeynep', 'Ali', 'Defne', 'Mert', 'Ece', 'Ayaz'];
+  const b12 = () => sec([1, 2, 2]);
 
-  // ---- Virgül hizalama etkinliği: alttaki sayıyı kaydır, virgülleri hizala, sonucu yaz ----
-  const hizala = (a, b, isl, ustTam) => (kutu, bitir) => {
-    const parca = (k, tam) => { const [t, o = ''] = (tam ? yaz(Math.abs(k)) : kisa(Math.abs(k))).split(','); return { t, o }; };
-    const A = parca(a, ustTam), Bp = parca(b); // ustTam: 50 → 50,00 (tam sayının virgülü ve sıfırları görünsün)
-    const SOL = 5, N = 11; // virgül sütunu = 5
-    const satir = (p, kay) => {
-      const h = Array(N).fill(''), bas = SOL - p.t.length + kay;
-      [...p.t].forEach((d, i) => { if (bas + i >= 0 && bas + i < N) h[bas + i] = d; });
-      if (p.o) h[SOL + kay] = ',';
-      [...p.o].forEach((d, i) => { const j = SOL + kay + 1 + i; if (j >= 0 && j < N) h[j] = d; });
-      return h;
-    };
-    let kay = Bp.o ? sec([-2, -1, 1, 2]) : 2, bitti = false;
-    const hucre = (h, isl) => `<div class="om-satir"><span class="om-isl">${isl}</span>${h.map((c, i) => `<span class="${i === SOL ? 'vs' : ''}${c === ',' ? ' vir' : ''}">${c}</span>`).join('')}</div>`;
-    const ciz = () => {
-      const hizali = kay === 0;
-      kutu.querySelector('.om-tablo').innerHTML = hucre(satir(A, 0), '') + hucre(satir(Bp, kay), isl) + '<div class="om-cizgi"></div>';
-      kutu.querySelector('.om-durum').innerHTML = hizali ? '✅ Virgüller alt alta! Şimdi işlemi yap.' : '🧲 Alttaki sayıyı kaydırıp <b>virgülleri</b> alt alta getir.';
-      kutu.querySelector('.om-sonuc').hidden = !hizali;
-      kutu.querySelector('.om-tablo').classList.toggle('hizali', hizali);
-      if (hizali) setTimeout(() => { const i = kutu.querySelector('.om-sonuc input'); if (i && !bitti) try { i.focus({ preventScroll: true }); } catch (e) {} }, 50);
-    };
-    kutu.innerHTML = `<div class="om-hizala"><div class="om-tablo"></div><div class="om-kaydir"><button class="btn-ghost-dark" data-k="-1" aria-label="Sola kaydır">◀</button><span class="om-durum"></span><button class="btn-ghost-dark" data-k="1" aria-label="Sağa kaydır">▶</button></div>
-      <form class="to-giris om-sonuc" hidden autocomplete="off"><span>Sonuç =</span><input inputmode="decimal" aria-label="Sonuç"><button class="btn btn-yellow">✓ Kontrol Et</button></form></div>`;
-    ciz();
-    kutu.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (bitti) return; kay = Math.max(-2, Math.min(2, kay + +b.dataset.k)); ciz(); }));
-    kutu.querySelector('.om-sonuc').addEventListener('submit', e => {
-      e.preventDefault(); if (bitti) return;
-      const inp = kutu.querySelector('.om-sonuc input'); if (!inp.value.trim()) return;
-      const v = Math.round(Number(inp.value.trim().replace(',', '.').replace('−', '-')) * 100); if (Number.isNaN(v)) return;
-      bitti = true; kutu.querySelectorAll('button,input').forEach(x => { x.disabled = true; });
-      const dogru = isl === '+' ? a + b : a - b;
-      bitir(v === dogru, `${kisa(a)} ${isl} ${kisa(b)} = <b>${kisa(dogru)}</b>. Eksik basamakları 0 ile doldurmak işini kolaylaştırır: ${yaz(a)} ${isl} ${yaz(b)}`);
-    });
-  };
-
-  // ---- Hedef sepet: raftan seçerek hedef tutarı tuttur ----
-  const hedefSepet = () => (kutu, bitir) => {
-    const ur = shuffle(URUN).slice(0, 6), fy = ur.map(() => fiyat());
-    const [i, j] = shuffle([0, 1, 2, 3, 4, 5]).slice(0, 2), hedef = fy[i] + fy[j];
-    const secili = new Set(); let bitti = false;
-    const top = () => [...secili].reduce((s, k) => s + fy[k], 0);
-    const ciz = () => {
-      kutu.querySelector('.om-raf').innerHTML = ur.map((u, k) => `<button class="om-raf-urun${secili.has(k) ? ' secili' : ''}" data-k="${k}">${etiket(u, fy[k])}</button>`).join('');
-      kutu.querySelector('.om-sepet').innerHTML = `🛒 Sepet: <b>${yaz(top())} TL</b> &nbsp;/&nbsp; 🎯 Hedef: <b>${yaz(hedef)} TL</b>`;
-      kutu.querySelectorAll('.om-raf-urun').forEach(b => b.addEventListener('click', () => { if (bitti) return; const k = +b.dataset.k; secili.has(k) ? secili.delete(k) : secili.add(k); ciz(); }));
-    };
-    kutu.innerHTML = `<div class="om-raf"></div><p class="om-sepet"></p><div class="aci-actions"><button class="btn btn-yellow" id="omOk">🧾 Kasaya git</button></div>`;
-    ciz();
-    kutu.querySelector('#omOk').addEventListener('click', () => {
-      if (bitti || !secili.size) return; bitti = true; kutu.querySelectorAll('button').forEach(x => { x.disabled = true; });
-      const ok = top() === hedef;
-      bitir(ok, ok ? `${[...secili].map(k => yaz(fy[k])).join(' + ')} = ${yaz(hedef)} TL 🎯` : `Sepetin ${yaz(top())} TL tuttu. Örneğin ${ur[i][1]} (${yaz(fy[i])}) + ${ur[j][1]} (${yaz(fy[j])}) = ${yaz(hedef)} TL`);
-    });
-  };
-
-  // ---- Hata avcısı: alt alta yapılmış üç işlemden doğrusu ----
-  const hataAvcisi = () => {
-    const A = rnd(2, 9) * 100 + rnd(1, 9) * 10, B = rnd(1, 9) * 100 + rnd(11, 99); // ör. 4,5 ve 2,35
-    const dogru = A + B, kaymis = Math.round(A / 10) + B;
-    const as = kisa(A), bs = kisa(B);
-    const sut = (ust, alt, sonuc, kay) => `<span class="om-dik"><span${kay ? ' class="kay"' : ''}>${ust}</span><span>+ ${alt}</span><span class="cz">${sonuc}</span></span>`;
-    const ops = shuffle([[sut(as + '0', bs, kisa(dogru)), 1], [sut(as, bs, kisa(kaymis), 1), 0], [sut(as + '0', bs, kisa(dogru + 100)), 0]]);
-    return { tip: 'secim', soru: `🕵️ <b>Hata avcısı!</b> Üç öğrenci <b>${as} + ${bs}</b> işlemini alt alta yaptı. Hangisinin sonucu doğru?`, secenekler: ops.map(o => o[0]), dogru: ops.findIndex(o => o[1]),
-      aciklama: `Virgüller alt alta gelmeli: ${as}0 + ${bs} = ${kisa(dogru)}. Sayıları sağa yaslayan öğrenci ${kisa(kaymis)} buldu (virgüller kaydı); bir diğeri eldeyi yanlış ekledi.` };
-  };
-  // Para üstü: önce işlemi seç, sonra virgülleri hizala, sonra hesapla (hepsi tek ekranda)
-  const paraUstu = () => {
-    const t = fiyat() + rnd(0, 2) * 1000, ver = t < 5000 ? 5000 : t < 10000 ? 10000 : 20000, u = sec(URUN);
-    return { tip: 'ozel', soru: `💵 <b>Kasiyer sensin!</b> Müşteri ${u[0]} <b>${u[1]}</b> aldı (${yaz(t)} TL) ve kasaya <b>${ver / 100} TL</b> verdi. Para üstü kaç TL?`,
-      kur: (kutu, bitir) => {
-        kutu.innerHTML = `<div class="om-pu"><div class="om-adim"><p class="om-adim-s"><b>1. adım:</b> Para üstünü bulmak için hangi işlemi yapmalısın?</p>
-          <div class="om-isl-sec"><button type="button" class="btn btn-mint" data-i="+">➕ Toplama</button><button type="button" class="btn btn-lilac" data-i="−">➖ Çıkarma</button></div>
-          <p class="om-adim-fb" aria-live="polite"></p></div><div class="om-adim2"><p class="om-adim-s soluk"><b>2. adım:</b> Virgülleri alt alta getir, sonra çıkar.</p></div></div>`;
-        // Bilgisayarda soru, adımlar ve sonuç tek ekranda kalsın: soruyu üst çubuğun altına getir
-        if (innerWidth >= 900) requestAnimationFrame(() => { const q = document.querySelector('#stage .qbox'), h = document.querySelector('.site-header'); if (q) scrollTo({ top: q.getBoundingClientRect().top + scrollY - (h ? h.offsetHeight : 0) - 8 }); });
-        const fb = kutu.querySelector('.om-adim-fb');
-        kutu.querySelectorAll('.om-isl-sec [data-i]').forEach(b => b.addEventListener('click', () => {
-          if (b.dataset.i === '+') {
-            fb.className = 'om-adim-fb no'; fb.innerHTML = '✗ Müşteri fazla para verdi. Verilen paradan ürünün fiyatını <b>çıkarmalısın</b>.';
-            b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400);
-            try { Ses.cal('yanlis'); } catch (e) {}
-            return;
-          }
-          kutu.querySelectorAll('.om-isl-sec button').forEach(x => { x.disabled = true; x.classList.toggle('secili', x === b); });
-          fb.className = 'om-adim-fb ok'; fb.innerHTML = `✓ Çıkarma: <b>${ver / 100} − ${kisa(t)}</b>`;
-          try { Ses.cal('dogru'); } catch (e) {}
-          const k2 = kutu.querySelector('.om-adim2');
-          k2.innerHTML = '<p class="om-adim-s"><b>2. adım:</b> Alttaki sayıyı kaydırıp <b>virgülleri alt alta</b> getir, sonra çıkar.</p><div></div>';
-          hizala(ver, t, '−', true)(k2.lastElementChild, bitir);
-        }));
-      } };
-  };
-
-  // ---- 6. sınıf ----
-  const S6 = [
-    () => { const a = rnd(2, 40) * 100 + sec([25, 5, 75, 45, 60]), b = rnd(1, 9) * 100 + sec([5, 50, 25, 75]); return { tip: 'ozel', soru: `<b>${kisa(a)} + ${kisa(b)}</b> işlemini alt alta yapalım.`, kur: hizala(a, b, '+') }; },
-    () => { const a = rnd(22, 60) * 100 + sec([25, 5, 75, 4, 6]), b = rnd(1, 9) * 100 + sec([5, 50, 25]); return { tip: 'ozel', soru: `<b>${kisa(a)} − ${kisa(b)}</b> işlemini alt alta yapalım.`, kur: hizala(a, b, '−') }; },
-    () => { const ur = shuffle(URUN).slice(0, 3), fy = ur.map(() => fiyat()), t = fy.reduce((x, y) => x + y, 0);
-      return { tip: 'sayi', soru: '🧾 <b>Kasa sensin!</b> Sepetteki ürünlerin toplam tutarı kaç TL?', gorsel: `<div class="om-raf sabit">${ur.map((u, k) => etiket(u, fy[k])).join('')}</div>`, cevap: t / 100, birim: 'TL', aciklama: `${fy.map(yaz).join(' + ')} = ${yaz(t)} TL` }; },
-    paraUstu,
-    () => ({ tip: 'ozel', soru: '🎯 <b>Hedef sepet!</b> Raftan ürün seçerek sepeti tam hedef tutara getir.', kur: hedefSepet() }),
-    hataAvcisi,
-    () => { const a = fiyat(), b = fiyat(), t = a + b, alt = Math.floor(t / 100), ta = Math.floor(a / 100) + Math.floor(b / 100);
-      return { tip: 'secim', soru: `🔮 <b>Tahmin et:</b> ${kisa(a)} + ${kisa(b)} sonucu hangi iki ardışık doğal sayı arasındadır?`, ...temaSecenek(`${alt} ile ${alt + 1}`, [`${alt - 1} ile ${alt}`, `${alt + 1} ile ${alt + 2}`, `${alt - 2} ile ${alt - 1}`]),
-        aciklama: `Tam kısımlar: ${Math.floor(a / 100)} + ${Math.floor(b / 100)} = ${ta}. Ondalık kısımlar ${kisa(a % 100)} ve ${kisa(b % 100)}${t % 100 < (a % 100) + (b % 100) ? ' toplamı 1’i geçiyor, 1 eklenir' : ''} → sonuç ${kisa(t)}` }; },
+  // Problem kalıpları: { op, a, b, soru } (çıkarmada a > b)
+  const TOPLAMA = [
+    () => { const [u1, u2] = shuffle(URUN).slice(0, 2), a = tl(5, 40, b12()), b = tl(2, 30, b12()), k = sec(KISI);
+      return { a, b, soru: `🛒 ${k} markette ${u1[0]} <b>${u1[1]}</b> (${yaz(a)} TL) ve ${u2[0]} <b>${u2[1]}</b> (${yaz(b)} TL) aldı. Kasada <b>toplam kaç TL</b> ödeyecek?` }; },
+    () => { const a = tl(1, 4, b12()), b = tl(1, 3, b12());
+      return { a, b, soru: `⚖️ Manavdan <b>${yaz(a)} kg</b> elma ve <b>${yaz(b)} kg</b> portakal alındı. <b>Toplam kaç kg</b> meyve alındı?` }; },
+    () => { const a = tl(20, 60, b12()), b = tl(5, 30, b12());
+      return { a, b, soru: `🧾 Kasada <b>${yaz(a)} TL</b> vardı. Bir müşteri alışverişi için <b>${yaz(b)} TL</b> ödedi. Kasada <b>kaç TL</b> oldu?` }; },
+    () => { const a = tl(10, 45, b12()), b = tl(5, 25, sec([0, 1, 2])), k = sec(KISI);
+      return { a, b, soru: `🐷 ${k}'in market harçlığı için kumbarasında <b>${yaz(a)} TL</b> vardı. Dedesi <b>${yaz(b)} TL</b> daha verdi. ${k}'in <b>kaç TL</b> parası oldu?` }; },
   ];
+  const CIKARMA = [
+    () => { const u = sec(URUN), b = tl(3, 45, b12()), a = { v: (b.v < 2000 ? 20 : b.v < 5000 ? 50 : 100) * 100, b: 0 }, k = sec(KISI);
+      return { a, b, soru: `💵 ${k} ${u[0]} <b>${u[1]}</b> aldı (${yaz(b)} TL) ve kasaya <b>${yaz(a)} TL</b> verdi. <b>Para üstü</b> kaç TL?` }; },
+    () => { const [u1, u2] = shuffle(URUN).slice(0, 2); let a = tl(15, 45, b12()), b = tl(3, 14, b12());
+      return { a, b, soru: `🏷️ Markette ${u1[0]} <b>${u1[1]}</b> ${yaz(a)} TL, ${u2[0]} <b>${u2[1]}</b> ${yaz(b)} TL. İki ürünün fiyatları arasındaki <b>fark kaç TL</b>?` }; },
+    () => { const u = sec(URUN), a = tl(20, 60, b12()), b = tl(4, 18, b12()), k = sec(KISI);
+      return { a, b, soru: `👛 ${k}'in cüzdanında <b>${yaz(a)} TL</b> vardı. Markette ${u[0]} <b>${u[1]}</b> için <b>${yaz(b)} TL</b> harcadı. Cüzdanında <b>kaç TL kaldı</b>?` }; },
+    () => { const u = sec(URUN), a = tl(12, 50, b12()), b = tl(1, 9, b12());
+      return { a, b, soru: `🔖 ${u[0]} <b>${u[1]}</b> ürününün fiyatı <b>${yaz(a)} TL</b> idi. İndirimde <b>${yaz(b)} TL</b> ucuzladı. <b>Yeni fiyatı</b> kaç TL?` }; },
+  ];
+
+  const kur = (P, op) => (kutu, bitir) => {
+    kutu.innerHTML = `<div class="om-pu"><div class="om-adim"><p class="om-adim-s"><b>1. adım:</b> Bu problemi çözmek için hangi işlemi yapmalısın?</p>
+        <div class="om-isl-sec"><button type="button" class="btn btn-mint" data-i="+">➕ Toplama</button><button type="button" class="btn btn-lilac" data-i="−">➖ Çıkarma</button></div>
+        <p class="om-adim-fb" aria-live="polite"></p></div>
+      <div class="om-adim2"><p class="om-adim-s soluk"><b>2. adım:</b> Virgülleri alt alta getir, sonra her basamağı kutucuklara yaz.</p><div class="oc-panel om-panel" hidden></div></div></div>`;
+    const fb = kutu.querySelector('.om-adim-fb');
+    kutu.querySelectorAll('.om-isl-sec [data-i]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.i !== op) {
+        fb.className = 'om-adim-fb no';
+        fb.innerHTML = op === '−' ? '✗ Tekrar düşün: bir miktardan bir kısmı <b>gidiyor / azalıyor</b> ya da iki fiyat <b>karşılaştırılıyor</b>.' : '✗ Tekrar düşün: miktarlar <b>bir araya geliyor / artıyor</b>.';
+        b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400);
+        try { Ses.cal('yanlis'); } catch (e) {}
+        return;
+      }
+      kutu.querySelectorAll('.om-isl-sec button').forEach(x => { x.disabled = true; x.classList.toggle('secili', x === b); });
+      fb.className = 'om-adim-fb ok';
+      fb.innerHTML = `✓ ${op === '+' ? 'Toplama' : 'Çıkarma'}: <b>${yaz(P.a)} ${op} ${yaz(P.b)}</b>`;
+      try { Ses.cal('dogru'); } catch (e) {}
+      kutu.querySelector('.om-adim2 .om-adim-s').classList.remove('soluk');
+      const pn = kutu.querySelector('.om-panel'); pn.hidden = false;
+      ondalikPanel(pn, { a: P.a, b: P.b, op, s: op === '+' ? P.a.v + P.b.v : P.a.v - P.b.v }, bitir);
+    }));
+    // Bilgisayarda soru, adımlar ve sonuç tek ekranda kalsın
+    if (innerWidth >= 900) requestAnimationFrame(() => { const q = document.querySelector('#stage .qbox'), h = document.querySelector('.site-header'); if (q) scrollTo({ top: q.getBoundingClientRect().top + scrollY - (h ? h.offsetHeight : 0) - 8 }); });
+  };
+
+  const uret = () => {
+    const t = shuffle(TOPLAMA.slice()), c = shuffle(CIKARMA.slice());
+    const liste = shuffle([...t.map(f => [f, '+']), ...c.map(f => [f, '−'])]);
+    return liste.map(([f, op]) => {
+      let P;
+      for (let i = 0; i < 30; i++) { P = f(); if (P.a.v !== P.b.v && (op === '+' || P.a.v > P.b.v) && P.a.v + P.b.v < 10000) break; }
+      return { tip: 'ozel', soru: P.soru, kur: kur(P, op) };
+    });
+  };
 
   temaOyunu({
     siniflar: [6],
     unvan: 'Market ustası! 🛒',
-    not: () => '<div class="pg-def om-not sa-note"><span class="pg-def-ic" aria-hidden="true">🛒</span><p>Ondalık sayıları toplarken ya da çıkarırken <mark>virgülleri alt alta</mark> getir. Eksik basamaklara 0 yazabilirsin: 4,5 = 4,50</p></div>',
-    uret: () => temaKaristir(S6, 8),
-    kural: () => 'Virgül virgülün altına, onda birler onda birlerin altına!',
+    not: () => '<div class="pg-def om-not sa-note"><span class="pg-def-ic" aria-hidden="true">🛒</span><p>Önce <b class="k1">toplama mı çıkarma mı</b> karar ver. Sonra <mark>virgülleri alt alta</mark> getir; eksik basamaklara 0 yazabilirsin: 4,5 = 4,50</p></div>',
+    uret,
+    kural: () => 'Artıyor, bir araya geliyorsa toplama; azalıyor, kalıyor ya da fark soruluyorsa çıkarma. Virgül virgülün altına!',
   });
 })();
