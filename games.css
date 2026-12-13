@@ -2820,3 +2820,12 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 @media (max-width:600px){.oa-patika{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.oa-patika li{padding:12px 8px 10px}.oa-tas{width:62px;height:62px}.oa-tas-ik{font-size:1.8rem}.oa-bilgi b{font-size:.9rem}}
 .oa-tas .oa-kar{width:84%;height:84%}
 .oa-patika li.bitti .oa-tas{background:#FFF1B8}
+/* Ada haritası ekrana sığsın: harita yüksekliği ekran boyuna göre, adalar daha küçük */
+@media (min-width:861px){
+  .oa-deniz{height:clamp(430px,calc(100vh - 190px),560px)}
+  .oa-ada{width:15%;max-width:180px}
+  .oa-ad{font-size:.9rem;padding:3px 12px;margin-top:-10px}
+}
+/* Ada haritası arka planı: nane denizi */
+.oa-deniz{background:linear-gradient(180deg,#D9F7EE 0%,#9EE6C9 50%,#4FC1B0 100%)}
+.oa-yol path{stroke:rgba(255,255,255,.9)}
