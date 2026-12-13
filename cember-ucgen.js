@@ -7,10 +7,7 @@
   const VW = 640, VH = 400;
   const TYPES = { eskenar: 'Eşkenar üçgen', ikizkenar: 'İkizkenar üçgen', cesitkenar: 'Çeşitkenar üçgen' };
 
-  const NOTE = `<div class="pg-def cu-not">
-    <span class="pg-def-ic" aria-hidden="true">💡</span>
-    <p>Bu soruların püf noktası: <mark>Çemberin üzerindeki her nokta merkeze yarıçap kadar uzaktır.</mark> Yani <b class="k1">[AC]</b> A’nın yarıçapı, <b class="k3">[BC]</b> B’nin yarıçapıdır!</p>
-  </div>`;
+  const NOTE = '';
 
   // Görevler: başlangıç değerleri, kilitli olanlar ve hedef
   const TASKS = [
