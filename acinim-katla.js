@@ -156,7 +156,7 @@
     $('akSayac').textContent = `Soru ${S.no}/${TUR}`;
     $('akPuan').textContent = `⭐ İlk denemede: ${S.ilk}`;
     $('akGeri').textContent = ''; $('akGeri').className = 'ak-geri';
-    const serbest = S.mod === 'yuz'; // karşılıklı yüzler: öğrenci istediği kadar açıp kapatır, döndürür
+    const serbest = true; // her modda öğrenci istediği kadar açıp kapatır, döndürür
     $('akSonraki').hidden = true; $('akKatla').hidden = serbest; $('akKatla').textContent = '📦 Katlayıp bak';
     $('akKatlama').hidden = !serbest;
     $('akSurukle').hidden = !serbest;
@@ -215,6 +215,8 @@
     uygula();
   }
   function uygula() {
+    // Ayrıt/köşe modunda katlanırken yüzler yarı saydam: kırmızı ayrıt ve mavi noktalar her açıdan görünsün
+    sahne.classList.toggle('cam', S.mod !== 'yuz' && S.f > 0.02);
     $('akAralik').value = Math.round(S.f * 100);
     $('akAcKapa').textContent = S.f > 0.5 ? '📂 Aç' : '📦 Kapat';
     dunya.style.setProperty('--f', S.f);
@@ -270,7 +272,7 @@
     $('akPuan').textContent = `⭐ İlk denemede: ${S.ilk}`;
     $('akKatla').hidden = true;
     vurgula(); katla(1, () => { $('akSonraki').hidden = false; $('akSurukle').hidden = false; });
-    if (S.mod === 'yuz') $('akSonraki').hidden = false;
+    $('akSonraki').hidden = false;
   }
   function yanlis(el) {
     S.yanlis++; ses('yanlis');
@@ -281,7 +283,7 @@
   sahne.addEventListener('click', e => {
     if (S.surukledi) { S.surukledi = false; return; }
     if (S.kilit) return;
-    if (S.f > 0.01) { if (S.mod === 'yuz') geri('📂 Cevap vermek için önce açınımı <b>aç</b>: “Aç” düğmesine bas ya da kaydırıcıyı “Açık”a getir.', 'dikkat'); return; }
+    if (S.f > 0.01) { geri('📂 Cevap vermek için önce açınımı <b>aç</b>: “Aç” düğmesine bas ya da kaydırıcıyı “Açık”a getir.', 'dikkat'); return; }
     const K = S.soru;
     if (S.mod === 'yuz') {
       const f = e.target.closest('.ak-yuz'); if (!f) return;
@@ -308,7 +310,7 @@
     $('akKatla').hidden = true;
     katla(1, () => setTimeout(() => katla(0, () => { S.kilit = false; $('akKatla').hidden = false; }), 1600));
   });
-  $('akAcKapa').addEventListener('click', () => { if (S.mod === 'yuz') katla(S.f > 0.5 ? 0 : 1); });
+  $('akAcKapa').addEventListener('click', () => katla(S.f > 0.5 ? 0 : 1));
   $('akAralik').addEventListener('input', e => {
     cancelAnimationFrame(anim);
     S.f = e.target.value / 100;
@@ -337,7 +339,6 @@
   let drag = null;
   sahne.addEventListener('pointerdown', e => {
     S.surukledi = false;
-    if (S.mod !== 'yuz' && S.f < 0.99) return;
     drag = { x: e.clientX, y: e.clientY, rx: S.rx, rz: S.rz, id: e.pointerId, oynadi: false };
   });
   sahne.addEventListener('pointermove', e => {
