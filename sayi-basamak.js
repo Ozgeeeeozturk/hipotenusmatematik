@@ -87,7 +87,6 @@
                 <span role="cell"><i style="--c:${RENK[k]}">${r[k]}</i></span><span role="cell">${ADLAR[k]}</span><span role="cell"><b>${r[k]}</b></span><span role="cell"><b>${fmt(bd(r[k], k))}</b></span>
                 <span role="cell" class="sb-isaret">${ayni(r[k], k) ? '🟰 Aynı' : '≠ Farklı'}</span></div>`).join('')}
             </div>
-            <p class="sb-kalan">${acik.size < r.length ? `Açılmayan rakam: <b>${r.length - acik.size}</b>` : ''}</p>
           </div>
           <div id="sbSoru"></div>`;
         stage.querySelectorAll('button.bd-top').forEach(b => b.addEventListener('click', () => {

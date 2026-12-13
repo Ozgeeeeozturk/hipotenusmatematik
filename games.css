@@ -2503,7 +2503,6 @@ button.bd-top{cursor:pointer}
 .sb-isaret{font-weight:900;text-align:right}
 .sb-tr.ayni .sb-isaret{color:var(--mint-dark)}
 .sb-tr.farkli .sb-isaret{color:var(--muted)}
-.sb-kalan{text-align:center;color:var(--muted);font-weight:700;min-height:1.2em;margin:0}
 .sb-eylem{display:flex;justify-content:center;margin-top:10px}
 .sb-sayi{display:inline-block;font:800 2.3rem/1.2 'Baloo 2',cursive;letter-spacing:.04em;margin-bottom:6px;white-space:pre}
 .sb-renkli{color:#fff;background:var(--c);border-radius:10px;padding:0 6px;margin:0 1px}
