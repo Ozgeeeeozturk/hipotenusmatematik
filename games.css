@@ -2573,3 +2573,6 @@ button.bd-top{cursor:pointer}
   .sb-yan #sbSoru .g-opt{min-height:52px}
   .sb-yan #sbSoru .pg-fb{font-size:.92rem}
 }
+/* Sayı değeri tablosu: sütunlar arasında lila çizgi */
+.sb-tr>span+span{border-left:2px solid var(--lilac);align-self:stretch;display:flex;align-items:center;justify-content:center;padding-left:6px}
+.sb-tr>span.sb-isaret{justify-content:flex-end}
