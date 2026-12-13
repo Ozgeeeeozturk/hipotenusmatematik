@@ -101,7 +101,7 @@
     const A = parca(o.a), B = parca(o.b);
     const D = Math.max(A.o.length, B.o.length), S = parca({ v: o.s, b: D });
     // Başlangıç: iki sayı da sağa yaslı (sık yapılan hata); virgüller zaten hizalıysa alttakini biraz kaydır
-    const sag = N - 2;
+    const sag = N - 3; // sayılar tahtanın ortasına yakın başlasın (sağa taşmasın)
     const vk = p => sag - p.o.length; // sağa yaslıyken virgülün sütunu
     let ka = vk(A), kb = vk(B);
     if (ka === kb) kb += sec([-2, -1, 1]);
