@@ -110,6 +110,8 @@
   function oyunKart(g, ek = '') {
     const s = slug(g), y = yildizlar[s] || 0, odev = odevOyun.get(s);
     const rozet = `${odev ? `<span class="oy-rz odev" title="${esc(odev)}">📚 Ödev</span>` : ''}${g.yeni ? '<span class="oy-rz yeni">YENİ</span>' : ''}${y ? `<span class="oy-rz yildiz" aria-label="${y} yıldız">${'★'.repeat(y)}${'☆'.repeat(3 - y)}</span>` : ''}`;
+    // Sınıf sayfasındaki kare oyun kutularıyla aynı görünüm (mini: ödev şeridi)
+    if (!ek) return builtinCard(g, Number(f.grade) || null).replace(/\s*<\/a>\s*$/, `${rozet ? `<span class="oy-rozetler">${rozet}</span>` : ''}</a>`);
     return `<a class="oy-kart ${g.color || ''}${ek}" href="${g.href}">
       <span class="oy-ik" aria-hidden="true">${g.icon}</span>
       <span class="oy-ic"><b>${esc(g.title)}</b><small>${esc(g.text)}</small>${rozet ? `<span class="oy-rozetler">${rozet}</span>` : ''}</span>
@@ -166,9 +168,9 @@
       const gruplar = units.map(u => ({ u, oy: l.filter(g => temaOf(g) === u || (u === 'Diğer' && !UNITS[f.grade].includes(temaOf(g)))) })).filter(x => x.oy.length);
       list.innerHTML = gruplar.map(({ u, oy }) => {
         const i = UNITS[f.grade].indexOf(u), no = i > -1 && UNIT_NO[f.grade] ? `${UNIT_NO[f.grade][i]}. Tema · ` : i > -1 ? `${i + 1}. Ünite · ` : '';
-        return `<h2 class="oy-tema-h">${no}${esc(u === 'Diğer' ? 'Diğer oyunlar' : unitLabel(f.grade, u))}</h2><div class="oy-grid">${oy.sort((a, b) => sira(a) - sira(b)).map(g => oyunKart(g)).join('')}</div>`;
+        return `<h2 class="oy-tema-h">${no}${esc(u === 'Diğer' ? 'Diğer oyunlar' : unitLabel(f.grade, u))}</h2><div class="grid home-games sp-oyun-grid">${oy.sort((a, b) => sira(a) - sira(b)).map(g => oyunKart(g)).join('')}</div>`;
       }).join('');
-    } else list.innerHTML = `<div class="oy-grid">${l.sort((a, b) => sira(a) - sira(b)).map(g => oyunKart(g)).join('')}</div>`;
+    } else list.innerHTML = `<div class="grid home-games sp-oyun-grid">${l.sort((a, b) => sira(a) - sira(b)).map(g => oyunKart(g)).join('')}</div>`;
   }
 
   let reqNo = 0;
