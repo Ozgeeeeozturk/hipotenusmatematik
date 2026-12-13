@@ -218,7 +218,7 @@
 
   const URET = { 5: S5, 6: S6, 7: S7, 8: S8 };
   temaOyunu({
-    siniflar: [5, 6, 7, 8],
+    siniflar: [6, 7, 8],
     unvan: 'Veri dedektifi!',
     not: g => `<div class="pg-def"><span class="pg-def-ic" aria-hidden="true">🔎</span><p>${{
       5: 'Veriler <b>çetele</b>, <b>sıklık tablosu</b> ve <b>sütun grafiği</b> ile gösterilir. En çok tekrar eden değer <mark>tepe değerdir</mark>.',

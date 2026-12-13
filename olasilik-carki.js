@@ -160,7 +160,7 @@
 
   const URET = { 5: S5, 6: S6, 7: S7, 8: S8 };
   temaOyunu({
-    siniflar: [5, 6, 7, 8],
+    siniflar: [6, 7, 8],
     unvan: 'Olasılık ustası!',
     not: g => `<div class="pg-def"><span class="pg-def-ic" aria-hidden="true">🎲</span><p>${{
       5: 'Olaylar <b>imkânsız</b>, <b>az olası</b>, <b>eşit olası</b>, <b>çok olası</b> ya da <b>kesin</b> olabilir. Olasılık <mark>0 ile 1 arasındadır</mark>.',

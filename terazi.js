@@ -149,7 +149,7 @@
 
   const URET = { 5: S5, 6: S6, 7: S7, 8: S8 };
   temaOyunu({
-    siniflar: [5, 6, 7, 8],
+    siniflar: [6, 7, 8],
     unvan: 'Denge ustası!',
     not: g => `<div class="pg-def"><span class="pg-def-ic" aria-hidden="true">⚖️</span><p>${{
       5: 'Eşitlik bir terazi gibidir: <mark>iki tarafa aynı işlemi</mark> yaparsan denge bozulmaz.',
