@@ -2576,3 +2576,8 @@ button.bd-top{cursor:pointer}
 /* Sayı değeri tablosu: sütunlar arasında lila çizgi */
 .sb-tr>span+span{border-left:2px solid var(--lilac);align-self:stretch;display:flex;align-items:center;justify-content:center;padding-left:6px}
 .sb-tr>span.sb-isaret{justify-content:flex-end}
+/* Basamak Tablosu: sayının rakamları her zaman TEK SATIRDA (iki satıra bölünmesi kavram yanılgısı yaratır) */
+.bd-tablo-ekran .bd-sayi-baslik .bd-toplar{flex-wrap:nowrap;max-width:none;width:100%;gap:3px}
+.bd-tablo-ekran .bd-sayi-baslik .bd-top-kutu{flex:1 1 0;min-width:0;max-width:44px;padding:1px}
+.bd-tablo-ekran .bd-sayi-baslik .bd-top{width:100%;height:auto;aspect-ratio:1;font-size:clamp(.85rem,3.2vw,1.35rem)}
+@media (min-width:900px){.bd-tablo-ekran .bd-sayi-baslik .bd-top{font-size:1.15rem}}
