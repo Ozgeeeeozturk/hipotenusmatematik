@@ -99,7 +99,7 @@
   const alkisla = () => { try { Ses.cal('alkis'); } catch (e) {} };
 
   // ---- Sağ panel: iki sayıyı kaydırıp virgülleri hizala, sonucu basamak basamak yaz ----
-  const panel = (yer, o, bitir) => {
+  const panel = (yer, o, bitir, ilkMesaj) => {
     const A = parca(o.a), B = parca(o.b);
     const D = Math.max(A.o.length, B.o.length), S = parca({ v: o.s, b: D });
     // Başlangıç: iki sayı da sağa yaslı (sık yapılan hata); virgüller zaten hizalıysa alttakini biraz kaydır
@@ -145,7 +145,7 @@
       yer.querySelector('.oc-tahta').classList.toggle('hizali', hizali);
       yer.querySelector('.oc-durum').innerHTML = hizali
         ? '✅ Virgüller alt alta! Boş basamaklara <b>0</b> yazılmış gibi düşün. Şimdi sonucu <b>sağdan sola</b> kutulara yaz.'
-        : '👆 Sayıları <b>sürükle</b> ya da oklarla kaydır: <b>virgül virgülün altına</b> gelsin.';
+        : (ilkMesaj || '👆 Sayıları <b>sürükle</b> ya da oklarla kaydır: <b>virgül virgülün altına</b> gelsin.');
     };
     const kontrolEt = () => {
       if (hizali || bitti) return;
@@ -214,6 +214,15 @@
         if (eksik) {
           yer.querySelector('.oc-durum').innerHTML = '✏️ Önce tüm kutuları doldur: virgülün iki yanındaki her basamağa bir rakam yaz.';
           so.classList.add('shake'); setTimeout(() => so.classList.remove('shake'), 400); return;
+        }
+        const deger0 = Number(tamYazi || '0') * 100 + (D ? Number(ond.map(x => x.value).join('').padEnd(2, '0')) : 0);
+        if (deger0 !== o.s) { // yanlışsa soru başa döner; doğru yapılana kadar sonraki soruya geçilmez
+          try { Ses.cal('yanlis'); } catch (e) {}
+          kutular.forEach(x => { x.disabled = true; }); so.classList.add('bad');
+          yer.querySelector('.oc-kontrol').hidden = true;
+          yer.querySelector('.oc-durum').innerHTML = '❌ Sonuç doğru değil. Soru baştan başlıyor, tekrar dene!';
+          setTimeout(() => { if (yer.isConnected) panel(yer, o, bitir, '🔁 Tekrar dene: önce <b>virgülleri alt alta</b> getir, sonra işlemi dikkatle yap.'); }, 1800);
+          return;
         }
         bitti = true;
         const deger = Number(tamYazi || '0') * 100 + (D ? Number(ond.map(x => x.value).join('').padEnd(2, '0')) : 0);

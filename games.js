@@ -708,7 +708,7 @@ function carpanAlgoritmasi(kutu, sayilar, tur) {
       const j = yeni.length;
       rows += `<tr>${son().map((n, k) => `<td>${k < j ? yeni[k] : k === j ? hucre() : '<span class="fy-al-h bos"></span>'}</td>`).join('')}<td class="fy-al-bol"></td></tr>`;
     }
-    const yon = asama === 'bol' ? (p === null ? 'Sayıları bölen bir <b>asal sayı</b> yaz. Hepsi <b>1</b> olunca dur.' : `Sayıları <b>${p}</b>’ye böl. Bölünmeyen sayıyı <b>aynen</b> aşağı yaz.`)
+    const yon = asama === 'bol' ? 'Sayılardan en az birini bölen bir <b>asal sayı</b> yaz. Hepsi <b>1</b> olunca dur.'
       : asama === 'daire' ? 'Hepsini birden bölen <b>ortak asal çarpanlara</b> dokunup <b>yuvarlak içine al</b>.'
       : asama === 'sonuc' ? (tur === 'ebob' ? 'Yuvarlak içindekileri çarp: <b>EBOB</b> kaç?' : 'Sağdaki <b>bütün</b> bölenleri çarp: <b>EKOK</b> kaç?') : '';
     const sonucSatir = asama === 'sonuc' ? `<p class="fy-al-son">${ad}(${sayilar.join(', ')}) = ${hucre()}</p>`
@@ -748,7 +748,12 @@ function carpanAlgoritmasi(kutu, sayilar, tur) {
     if (p === null) {
       if (!asalMi_(v)) { hata = true; mesaj = `✗ ${v} asal sayı değil.`; }
       else if (!son().some(n => n % v === 0)) { hata = true; mesaj = `✗ ${v}, sayıların hiçbirini tam bölmüyor.`; }
-      else { p = v; yeni = []; mesaj = ''; }
+      else {
+        // bölen doğruysa alt satırı oyun kendisi yazar: bölünen sayı bölünür, bölünmeyen aynen iner
+        bolenler.push(v); satirlar.push(son().map(n => (n % v === 0 ? n / v : n)));
+        mesaj = son().every(x => x === 1) ? '✓ Hepsi 1 oldu!' : `✓ ${v} ile böldük.`;
+        if (son().every(x => x === 1)) asama = tur === 'ebob' ? 'daire' : 'sonuc';
+      }
       ciz(); return;
     }
     const n = son()[yeni.length], beklenen = n % p === 0 ? n / p : n;
