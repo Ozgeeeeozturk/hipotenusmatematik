@@ -1,17 +1,18 @@
-/* Hipotenüs · Kalem: soru kutusunun üstüne çizim yapma.
-   Kullanım: Kalem.ekle(kutuElemani)
+/* Hipotenüs · Kalem: soru kutusunun ya da oyun alanının üstüne çizim yapma.
+   Kullanım: Kalem.ekle(kutuElemani)  ya da  <script src="kalem.js" data-kalem="#stage">
    Kutunun soluna dikey bir araç çubuğu eklenir: ✏️ kalem aç/kapat; kalem açıkken
    renkler (kırmızı, mavi, yeşil, siyah) ve 🧽 silgi görünür.
-   Kalem kapalıyken çizimler görünür kalır, dokunuşlar alttaki şekle geçer. */
+   Çizim tuvali kutunun İÇİNE değil, yanına (sarmalayıcıya) konur; böylece oyun kendi
+   içeriğini yeniden çizse de kalem bozulmaz. Kalem kapalıyken dokunuşlar alttaki oyuna geçer. */
 (function () {
   'use strict';
   const RENKLER = [['#E5484D', 'Kırmızı'], ['#2F6FDB', 'Mavi'], ['#2E9E78', 'Yeşil'], ['#2D2440', 'Siyah']];
-  const CSS = '.kl-sar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch;width:100%}.kl-arac{align-self:start}' +
-    '.kl-tuval{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;border-radius:inherit;pointer-events:none;z-index:2;background:transparent;-webkit-user-select:none;user-select:none}' +
-    '.kl-acik .kl-tuval{pointer-events:auto;touch-action:none;cursor:crosshair}' +
-    '.kl-acik,.kl-acik *{-webkit-user-select:none;user-select:none}' +
-    '.kl-acik{outline:3px dashed #FFD84D;outline-offset:-3px}' +
-    '.kl-arac{position:sticky!important;top:84px;display:flex!important;flex-direction:column;align-items:center;gap:8px;padding:6px;border-radius:16px;background:#fff;border:2px solid #E9DDF7;-webkit-user-select:none;user-select:none}' +
+  const CSS = '.kl-sar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;width:100%}' +
+    '.kl-sar>.kl-hedef{min-width:0}' +
+    '.kl-tuval{position:absolute!important;pointer-events:none;z-index:5;background:transparent;border-radius:14px;-webkit-user-select:none;user-select:none}' +
+    '.kl-sar.kl-acik>.kl-tuval{pointer-events:auto;touch-action:none;cursor:crosshair;outline:3px dashed #FFD84D;outline-offset:-3px}' +
+    '.kl-sar.kl-acik,.kl-sar.kl-acik *{-webkit-user-select:none;user-select:none}' +
+    '.kl-arac{position:sticky!important;top:84px;z-index:6;display:flex!important;flex-direction:column;align-items:center;gap:8px;padding:6px;border-radius:16px;background:#fff;border:2px solid #E9DDF7;-webkit-user-select:none;user-select:none}' +
     '.kl-btn{width:42px;height:42px;border-radius:12px;border:2px solid #C8A2E8;background:#fff;font-size:1.25rem;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #E9DDF7;padding:0}' +
     '.kl-btn[aria-pressed="true"]{background:#FFD84D;border-color:#E5B800;box-shadow:0 3px 0 #E5B800}' +
     '.kl-renk{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #E9DDF7;cursor:pointer;padding:0}' +
@@ -25,10 +26,9 @@
   let sonRenk = RENKLER[0][0]; // sorudan soruya seçili renk korunur
 
   function ekle(kutu) {
-    if (!kutu || !kutu.parentNode || kutu.querySelector('.kl-tuval')) return;
+    if (!kutu || !kutu.parentNode || kutu.closest('.kl-sar')) return;
     stilEkle();
-    if (getComputedStyle(kutu).position === 'static') kutu.style.position = 'relative';
-    // Kutuyu sarmala: solda araç çubuğu, sağda soru kutusu
+    // Kutuyu sarmala: solda araç çubuğu, sağda kutu; tuval kutunun üstünde ama dışında
     const sar = document.createElement('div');
     sar.className = 'kl-sar';
     kutu.parentNode.insertBefore(sar, kutu);
@@ -39,20 +39,22 @@
     arac.innerHTML = '<button type="button" class="kl-btn kl-kalem" aria-pressed="false" title="Kalem" aria-label="Kalem">✏️</button>' +
       RENKLER.map(([r, ad]) => `<button type="button" class="kl-renk" data-renk="${r}" style="background:${r}" title="${ad}" aria-label="${ad} kalem" aria-pressed="${r === sonRenk}" hidden></button>`).join('') +
       '<button type="button" class="kl-btn kl-sil" title="Çizimleri sil" aria-label="Çizimleri sil" hidden>🧽</button>';
-    sar.append(arac, kutu);
     const tuval = document.createElement('canvas');
     tuval.className = 'kl-tuval';
-    kutu.append(tuval);
+    kutu.classList.add('kl-hedef');
+    sar.append(arac, kutu, tuval);
     const ctx = tuval.getContext('2d');
     const kalemBtn = arac.querySelector('.kl-kalem'), silBtn = arac.querySelector('.kl-sil'), renkBtn = [...arac.querySelectorAll('.kl-renk')];
     let acik = false, ciziyor = false, son = null;
 
+    // Tuvali kutunun konumuna ve boyutuna oturt (kutu içeriği değişse de)
     function boyutla() {
-      const r = kutu.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (!kutu.isConnected) return;
+      const L = kutu.offsetLeft, T = kutu.offsetTop, W = kutu.offsetWidth, H = kutu.offsetHeight;
+      Object.assign(tuval.style, { left: L + 'px', top: T + 'px', width: W + 'px', height: H + 'px' });
+      const dpr = window.devicePixelRatio || 1, w = Math.round(W * dpr), h = Math.round(H * dpr);
       if (tuval.width === w && tuval.height === h) return;
-      if (!w || !h || w * h > 12e6) return; // aşırı büyük tuval tarayıcıyı çökertmesin
-      // Boyut değişince eski çizimi koru
+      if (!w || !h || w * h > 16e6) return; // aşırı büyük tuval tarayıcıyı çökertmesin
       let kopya = null;
       if (tuval.width && tuval.height) { kopya = document.createElement('canvas'); kopya.width = tuval.width; kopya.height = tuval.height; kopya.getContext('2d').drawImage(tuval, 0, 0); }
       tuval.width = w; tuval.height = h;
@@ -67,6 +69,7 @@
     tuval.addEventListener('pointerdown', e => {
       if (!acik) return;
       e.preventDefault();
+      boyutla();
       ciziyor = true; son = nokta(e); ayarla(son.dpr);
       tuval.setPointerCapture(e.pointerId);
       ctx.beginPath(); ctx.arc(son.x, son.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
@@ -83,8 +86,9 @@
 
     kalemBtn.addEventListener('click', () => {
       acik = !acik;
+      boyutla();
       kalemBtn.setAttribute('aria-pressed', String(acik));
-      kutu.classList.toggle('kl-acik', acik);
+      sar.classList.toggle('kl-acik', acik);
       silBtn.hidden = !acik;
       renkBtn.forEach(b => { b.hidden = !acik; });
     });
@@ -97,7 +101,7 @@
   window.Kalem = { ekle };
 
   // Otomatik: <script src="kalem.js" data-kalem=".secici, .secici2"> ile eklenen sayfalarda
-  // seçiciye uyan her soru kutusuna (sonradan çizilenler dahil) kalem çubuğu eklenir.
+  // seçiciye uyan her kutuya (sonradan çizilenler dahil) kalem çubuğu eklenir.
   const betik = document.currentScript, SECICI = betik && betik.dataset.kalem;
   if (SECICI) {
     const tara = () => document.querySelectorAll(SECICI).forEach(k => { if (!k.closest('.kl-sar')) ekle(k); });
