@@ -104,33 +104,56 @@
     return `<ul class="ea-check">${rows}</ul>${sum}`;
   }
 
-  // ---- EBOB algoritması: sayıları hepsini birden bölen asal sayılarla adım adım böl ----
+  // ---- EBOB algoritması: sayılar 1 olana kadar asal sayılarla bölünür; hepsini birden bölen (ortak) asallar yuvarlak içine alınır ----
   function ebobKur(kutu, sayilar) {
     const ASAL = [2, 3, 5, 7];
-    let satirlar = [sayilar.slice()], bolenler = [], bitti = false, mesaj = '';
-    const ortakVar = () => ASAL.some(p => satirlar[satirlar.length - 1].every(n => n % p === 0));
+    const satirlar = [sayilar.slice()], bolenler = [], daire = new Set();
+    let asama = 'bol', mesaj = '';
+    const ortakMi = i => satirlar[i].every(n => n % bolenler[i] === 0);
+    const ebob = () => bolenler.reduce((a, p, i) => (ortakMi(i) ? a * p : a), 1);
     function ciz() {
       const son = satirlar[satirlar.length - 1];
-      const tablo = satirlar.map((r, i) => `<tr>${r.map(n => `<td>${n}</td>`).join('')}<td class="ea-eb-bol">${bolenler[i] ? bolenler[i] : (bitti && i === satirlar.length - 1 ? '' : '<span class="ea-eb-q">?</span>')}</td></tr>`).join('');
-      const carpim = bolenler.length ? bolenler.join(' × ') : '1';
+      const tablo = satirlar.map((r, i) => {
+        const p = bolenler[i];
+        const hucre = p ? (asama === 'bol' ? `<span class="ea-eb-p">${p}</span>`
+            : `<button class="ea-eb-p ea-eb-dbtn${daire.has(i) ? ' daire' : ''}${asama === 'bitti' && ortakMi(i) !== daire.has(i) ? ' hata' : ''}" data-i="${i}" aria-pressed="${daire.has(i)}" aria-label="${p}, yuvarlak içine al">${p}</button>`)
+          : (asama === 'bol' ? '<span class="ea-eb-q">?</span>' : '');
+        return `<tr>${r.map(n => `<td>${n}</td>`).join('')}<td class="ea-eb-bol">${hucre}</td></tr>`;
+      }).join('');
+      const ortaklar = bolenler.filter((p, i) => ortakMi(i));
+      let alt = '';
+      if (asama === 'bol') alt = `<div class="ea-eb-sec">${ASAL.map(p => `<button class="ea-eb-b" data-p="${p}">${p}</button>`).join('')}</div>`;
+      else if (asama === 'daire') alt = `<div class="ea-eb-sec"><button class="btn btn-yellow ea-eb-kontrol">Kontrol Et</button></div>`;
+      else alt = `<p class="ea-eb-sonuc">EBOB(${sayilar.join(', ')}) = ${ortaklar.join(' × ')} = <b>${ebob()}</b></p>`;
+      const yon = asama === 'bol' ? 'Sayıları <b>asal sayılarla</b> böl. Bölünmeyen sayıyı aynen aşağı yaz. Hepsi <b>1</b> olunca dur.'
+        : 'Şimdi sayıların <b>hepsini birden</b> bölen <b>ortak asal çarpanlara</b> dokunarak onları <b>yuvarlak içine al</b>.';
       kutu.innerHTML = `<h3>🧮 EBOB algoritması</h3>
-        <p class="ea-eb-yon">Sayıların <b>hepsini birden</b> bölen bir asal sayı seç. Ortak bölen kalmayınca dur.</p>
+        <p class="ea-eb-yon">${yon}</p>
         <table class="ea-eb-tablo"><tbody>${tablo}</tbody></table>
-        ${bitti ? `<p class="ea-eb-sonuc">EBOB(${sayilar.join(', ')}) = ${carpim} = <b>${bolenler.reduce((a, b) => a * b, 1)}</b></p>`
-          : `<div class="ea-eb-sec">${ASAL.map(p => `<button class="ea-eb-b" data-p="${p}">${p}</button>`).join('')}<button class="ea-eb-b ea-eb-yok" data-p="0">Ortak bölen yok</button></div>`}
-        <p class="ea-eb-fb" aria-live="polite">${mesaj}</p>`;
+        ${alt}<p class="ea-eb-fb" aria-live="polite">${mesaj}</p>`;
       kutu.querySelectorAll('.ea-eb-b').forEach(b => b.addEventListener('click', () => {
         const p = +b.dataset.p;
-        if (!p) {
-          if (ortakVar()) mesaj = '✗ Bak bakalım: hepsini birden bölen bir asal sayı hâlâ var.';
-          else { bitti = true; mesaj = '✓ Ortak bölen kalmadı. Soldaki bölenleri çarp: EBOB bu!'; }
-        } else {
-          const bolmeyen = son.filter(n => n % p !== 0);
-          if (bolmeyen.length) mesaj = `✗ ${p}, ${bolmeyen.join(' ve ')} sayısını tam bölmüyor.`;
-          else { bolenler.push(p); satirlar.push(son.map(n => n / p)); mesaj = `✓ Hepsi ${p}’ye bölündü.`; }
-        }
+        if (!son.some(n => n % p === 0)) { mesaj = `✗ ${p}, sayıların hiçbirini tam bölmüyor.`; ciz(); return; }
+        bolenler.push(p); satirlar.push(son.map(n => (n % p === 0 ? n / p : n)));
+        const tam = son.every(n => n % p === 0);
+        mesaj = tam ? `✓ ${p} sayıların hepsini böldü.` : `✓ ${p} bazılarını böldü; bölünmeyenleri aynen yazdık.`;
+        if (satirlar[satirlar.length - 1].every(n => n === 1)) { asama = 'daire'; mesaj = '✓ Hepsi 1 oldu!'; }
         ciz();
       }));
+      kutu.querySelectorAll('.ea-eb-dbtn').forEach(b => b.addEventListener('click', () => {
+        if (asama !== 'daire') return;
+        const i = +b.dataset.i; daire.has(i) ? daire.delete(i) : daire.add(i); mesaj = ''; ciz();
+      }));
+      const k = kutu.querySelector('.ea-eb-kontrol');
+      if (k) k.addEventListener('click', () => {
+        const yanlis = bolenler.map((p, i) => i).filter(i => ortakMi(i) !== daire.has(i));
+        if (!yanlis.length) { asama = 'bitti'; mesaj = '✓ Doğru! Yuvarlak içindeki ortak asal çarpanları çarp: EBOB bu.'; }
+        else {
+          const fazla = yanlis.find(i => daire.has(i)), eksik = yanlis.find(i => !daire.has(i));
+          mesaj = fazla !== undefined ? `✗ ${bolenler[fazla]} o satırda sayıların hepsini bölmedi, ortak değil.` : `✗ Hepsini birden bölen bir asal çarpan daha var.`;
+        }
+        ciz();
+      });
     }
     ciz();
   }

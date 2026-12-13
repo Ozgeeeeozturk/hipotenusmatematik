@@ -2657,3 +2657,8 @@ button.bd-top{cursor:pointer}
   .ea-duzen>.ea-ana{grid-column:1;grid-row:1}
   .ea-ebob{position:sticky;top:84px;margin-bottom:0}
 }
+.ea-eb-p{display:inline-grid;place-items:center;min-width:34px;height:34px;font:800 1.15rem 'Baloo 2',cursive;color:var(--lilac-dark)}
+.ea-eb-dbtn{border:2px dashed #CDBFE0;border-radius:50%;background:#fff;cursor:pointer;padding:0}
+.ea-eb-dbtn.daire{border:3px solid #D6456B;color:#D6456B}
+.ea-eb-dbtn.hata{box-shadow:0 0 0 3px #F6C2C9}
+.ea-eb-tablo td{padding:2px 12px}
