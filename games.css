@@ -2632,3 +2632,7 @@ button.bd-top{cursor:pointer}
   .kk-sag .kk-ileri{justify-content:flex-start}
 }
 @media (max-width:560px){.kk-sahne canvas{height:min(300px,calc(100vh - 330px))}}
+/* Şerit modeli: soru çerçevesiz, soru işaretleri siyah */
+.pg-step.qbox.sm-soru{border:0;background:none;padding:4px 2px;margin-bottom:10px}
+.sm-soruisaret{font:800 1.25rem 'Baloo 2',cursive;color:#1E1A2B;margin-right:4px}
+#smAsk input::placeholder{color:#1E1A2B;opacity:1}

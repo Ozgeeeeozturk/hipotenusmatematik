@@ -78,9 +78,8 @@
     const P = list[idx];
     let si = 0, phase = 'whole', paint = [], mistakes = 0;
     const done = [];
-    stage.innerHTML = `${NOTE}
-      ${progressBar(idx, list.length)}
-      <p class="pg-step qbox"><span class="fy-qno">${idx + 1}. Problem</span>${mathFmt(P.text)}</p>
+    stage.innerHTML = `${progressBar(idx, list.length)}${NOTE}
+      <p class="pg-step qbox sm-soru"><span class="fy-qno">${idx + 1}. Problem</span>${mathFmt(P.text)}</p>
       <div id="smDone"></div>
       <div id="smCur"></div>
       <div id="smAsk"></div>
@@ -109,7 +108,7 @@
       if (phase === 'cut') ctl = `<div class="sm-nums">${PIECES.map(n => `<button class="sm-n" data-n="${n}">${n}</button>`).join('')}</div>`;
       else if (phase === 'paint') ctl = '<div class="aci-actions"><button class="btn btn-yellow" id="smPaint">Kontrol Et</button></div>';
       else ctl = `<div class="ea-try"><input type="number" id="smIn" inputmode="numeric" placeholder="?" aria-label="Cevap"><button class="btn btn-yellow" id="smGo">Kontrol Et</button></div>`;
-      $('#smAsk').innerHTML = `<p class="pg-q">❓ ${Q}</p>${ctl}`;
+      $('#smAsk').innerHTML = `<p class="pg-q"><span class="sm-soruisaret">?</span> ${Q}</p>${ctl}`;
 
       if (phase === 'cut') stage.querySelectorAll('.sm-n').forEach(b => b.addEventListener('click', () => {
         if (+b.dataset.n === S.den) { paint = Array(S.den).fill(false); go('part'); }
