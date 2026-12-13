@@ -2829,3 +2829,4 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 /* Ada haritası arka planı: nane denizi */
 .oa-deniz{background:linear-gradient(180deg,#D9F7EE 0%,#9EE6C9 50%,#4FC1B0 100%)}
 .oa-yol path{stroke:rgba(255,255,255,.9)}
+.oa-yol{display:none!important}
