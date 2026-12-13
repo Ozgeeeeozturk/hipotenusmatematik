@@ -236,7 +236,7 @@ initPage();
         const y = yd[o.slug] || 0;
         return `<li class="${y ? 'bitti' : ''}${i === ilkEksik ? ' siradaki' : ''}">
           <a href="${o.href}" class="oa-tas" aria-label="${o.title}">${y ? '<span class="oa-tik">✓</span>' : ''}<span class="oa-tas-ik">${o.icon}</span></a>
-          <div class="oa-bilgi"><a href="${o.href}"><b>${o.title}</b></a><div class="oa-meta"><small>${o.grades.join(', ')}. sınıf${o.etkinlik ? ' · etkinlik' : ''}</small>${o.etkinlik ? '' : yildizlar(y)}</div></div>
+          <div class="oa-bilgi"><a href="${o.href}"><b>${o.title}</b></a><div class="oa-meta"><small>${o.grades.join(', ')}. sınıf${o.etkinlik ? ' · etkinlik' : ''}</small>${o.etkinlik ? '' : yildizlar(y)}</div>${y ? '<span class="oa-rozet-yazi">Rozet kazanıldı</span>' : ''}</div>
           <a class="btn btn-yellow oa-basla" href="${o.href}">▶ Başla</a>
         </li>`;
       }).join('')}</ol>` : `<p class="oa-bos">Bu adada ${sinif}. sınıfa uygun oyun henüz yok. <button class="kz-mini" id="oaTum">Tüm sınıfları göster</button></p>`}`;
