@@ -2744,3 +2744,7 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
   .om-pu .om-kaydir .btn-ghost-dark{min-width:44px}
   .om-pu .om-durum{font-size:.85rem}
 }
+.om-secim{display:grid;gap:4px;justify-items:center}
+.om-secim .om-isl-sec .btn{min-width:170px;font-size:1.15rem;padding:12px 22px}
+.om-panel{max-width:520px;margin:0 auto}
+@media (min-width:900px){#stage:has(.om-panel){min-height:calc(100vh - 90px)}}

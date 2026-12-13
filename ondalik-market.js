@@ -38,10 +38,8 @@
   ];
 
   const kur = (P, op) => (kutu, bitir) => {
-    kutu.innerHTML = `<div class="om-pu"><div class="om-adim"><p class="om-adim-s"><b>1. adım:</b> Bu problemi çözmek için hangi işlemi yapmalısın?</p>
-        <div class="om-isl-sec"><button type="button" class="btn btn-mint" data-i="+">➕ Toplama</button><button type="button" class="btn btn-lilac" data-i="−">➖ Çıkarma</button></div>
-        <p class="om-adim-fb" aria-live="polite"></p></div>
-      <div class="om-adim2"><p class="om-adim-s soluk"><b>2. adım:</b> Virgülleri alt alta getir, sonra her basamağı kutucuklara yaz.</p><div class="oc-panel om-panel" hidden></div></div></div>`;
+    kutu.innerHTML = `<div class="om-secim"><div class="om-isl-sec"><button type="button" class="btn btn-mint" data-i="+">➕ Toplama</button><button type="button" class="btn btn-lilac" data-i="−">➖ Çıkarma</button></div>
+        <p class="om-adim-fb" aria-live="polite"></p></div><div class="oc-panel om-panel" hidden></div>`;
     const fb = kutu.querySelector('.om-adim-fb');
     kutu.querySelectorAll('.om-isl-sec [data-i]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.i !== op) {
@@ -51,11 +49,8 @@
         try { Ses.cal('yanlis'); } catch (e) {}
         return;
       }
-      kutu.querySelectorAll('.om-isl-sec button').forEach(x => { x.disabled = true; x.classList.toggle('secili', x === b); });
-      fb.className = 'om-adim-fb ok';
-      fb.innerHTML = `✓ ${op === '+' ? 'Toplama' : 'Çıkarma'}: <b>${yaz(P.a)} ${op} ${yaz(P.b)}</b>`;
       try { Ses.cal('dogru'); } catch (e) {}
-      kutu.querySelector('.om-adim2 .om-adim-s').classList.remove('soluk');
+      kutu.querySelector('.om-secim').remove(); // seçenekler gider, işlem gelir
       const pn = kutu.querySelector('.om-panel'); pn.hidden = false;
       ondalikPanel(pn, { a: P.a, b: P.b, op, s: op === '+' ? P.a.v + P.b.v : P.a.v - P.b.v }, bitir);
     }));
