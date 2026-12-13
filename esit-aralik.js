@@ -177,7 +177,7 @@
       <div class="ea-duzen">
       <aside class="ea-ebob" id="eaEbob" aria-label="EBOB bulma algoritması"></aside>
       <div class="ea-ana">
-      <div class="ea-rule">📏 ${RULE[R.ends]}</div>
+      <div class="ea-rule">📏 ${RULE[R.ends].replace(/→ (.*)$/, '→ <span class="ea-formul">$1</span>')}</div>
       <div id="eaBoard"></div>
       <div class="ea-try">
         <span>Aralığı dene:</span>
