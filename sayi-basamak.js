@@ -61,7 +61,7 @@
         <div class="big-ic" aria-hidden="true">🟰</div>
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" data-m="kesif">🔍 Etkinlik</button>
-          <button class="btn btn-lilac" data-m="oyun">✏️ Sorular</button>
+          <button class="btn btn-lilac" data-m="oyun">✏️ Test</button>
         </div>
       </div>`;
     stage.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => ac(b.dataset.m)));
@@ -237,7 +237,7 @@
         ${KURAL}
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" id="sbTekrar">↻ Tekrar</button>
-          <button class="btn btn-mint" id="sbDiger">${mod === 'kesif' ? '✏️ Sorular' : '🔍 Etkinlik'}</button>
+          <button class="btn btn-mint" id="sbDiger">${mod === 'kesif' ? '✏️ Test' : '🔍 Etkinlik'}</button>
           <a class="btn btn-lilac" href="basamak-degeri.html">🔢 Basamak Değeri</a>
         </div>
       </div>`;
