@@ -2563,3 +2563,13 @@ button.bd-top{cursor:pointer}
 /* Açı adı: harflerin üstünde çatı şeklinde şapka */
 .aci-sapka{position:relative;display:inline-block;padding-top:.34em;line-height:1;white-space:nowrap}
 .aci-sapka::before{content:'';position:absolute;left:6%;right:6%;top:.02em;height:.36em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpolyline points='1,9 50,1.2 99,9' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpolyline points='1,9 50,1.2 99,9' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+
+/* Sayı değeri keşif: soru tablonun sağında (geniş ekranda) */
+@media (min-width:900px){
+  .sb-yan:has(#sbSoru:not(:empty)){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+  .sb-yan #sbSoru:not(:empty){position:sticky;top:84px}
+  .sb-yan #sbSoru .g-question{font-size:1.15rem;padding:16px 14px}
+  .sb-yan #sbSoru .g-options{grid-template-columns:1fr 1fr;gap:10px}
+  .sb-yan #sbSoru .g-opt{min-height:52px}
+  .sb-yan #sbSoru .pg-fb{font-size:.92rem}
+}

@@ -78,6 +78,7 @@
       const ciz = () => {
         stage.innerHTML = `
           ${progressBar(i, sayilar.length)}
+          <div class="sb-yan">
           <div class="g-card sb-kesif">
             <p class="sb-yonerge">👆 Her rakama dokun: <b>sayı değeri</b> ile <b>basamak değeri</b> aynı mı?</p>
             <div class="sb-buyuk">${toplar(n, { tikla: true, acik })}</div>
@@ -88,7 +89,8 @@
                 <span role="cell" class="sb-isaret">${ayni(r[k], k) ? '🟰 Aynı' : '≠ Farklı'}</span></div>`).join('')}
             </div>
           </div>
-          <div id="sbSoru"></div>`;
+          <div id="sbSoru"></div>
+          </div>`;
         stage.querySelectorAll('button.bd-top').forEach(b => b.addEventListener('click', () => {
           const k = +b.dataset.k; if (acik.has(k)) return;
           acik.add(k); try { if (window.Ses) Ses.tik && Ses.tik(); } catch {}
