@@ -18,7 +18,7 @@
     { t: 'ekok', a: 15, b: 20, ask: 'alan', story: 'Eni <b>15 cm</b>, boyu <b>20 cm</b> olan dikdörtgen fayanslar <b>aynı yönde</b> dizilerek <b>kare biçimli</b> bir zemin oluşturulacak.', q: 'Kare zeminin <b>alanı en az</b> kaç cm² olur?' },
   ];
 
-  const NOTE = `<div class="pg-def">
+  const NOTE = `<div class="pg-def sa-note">
     <span class="pg-def-ic" aria-hidden="true">🧱</span>
     <p><b class="k1">Zemin büyük, fayans küçük</b> → fayans kenarı zemini <mark>tam bölmeli</mark>: <b class="k2">EBOB</b>. <b class="k1">Fayans verili, kare zemin</b> yapılacak → zemin kenarı fayans kenarlarının <mark>ortak katı</mark>: <b class="k3">EKOK</b>.</p>
   </div>`;
