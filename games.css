@@ -2663,3 +2663,56 @@ button.bd-top{cursor:pointer}
 .ea-eb-dbtn.hata{box-shadow:0 0 0 3px #F6C2C9}
 .ea-eb-tablo td{padding:2px 12px}
 .ea-formul{display:inline-block;border:2.5px solid #E5484D;border-radius:6px;padding:0 6px;margin-left:2px}
+/* Fayans: çarpan algoritması (öğrenci ekran klavyesiyle doldurur) ve tek ekran düzeni */
+.fy-alg{background:#fff;border:2px solid var(--lilac-light);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.fy-alg h3{font:800 1.05rem 'Baloo 2',cursive;color:var(--lilac-dark);margin:0 0 2px}
+.fy-al-yon{font-size:.85rem;color:var(--muted);line-height:1.35;margin:0 0 6px}
+.fy-al-tablo{border-collapse:collapse;margin:0 auto;font:800 1.1rem 'Baloo 2',cursive;color:var(--ink)}
+.fy-al-tablo td{padding:1px 8px;text-align:right;min-width:48px;height:32px}
+.fy-al-tablo td.fy-al-bol{border-left:3px solid var(--ink);text-align:left;min-width:44px}
+.fy-al-h{display:inline-grid;place-items:center;min-width:44px;height:30px;border-radius:8px;font:800 1.05rem 'Baloo 2',cursive}
+.fy-al-h.aktif{border:2px solid var(--lilac-dark);background:var(--lilac-light);color:var(--ink);cursor:pointer;animation:fyNabiz 1.4s ease-in-out infinite}
+.fy-al-h.hata{border-color:#E5484D;background:#FDECEA}
+.fy-al-h.bos{border:2px dashed #E2D8EE}
+@keyframes fyNabiz{50%{box-shadow:0 0 0 4px rgba(123,79,168,.18)}}
+.fy-al-p{display:inline-grid;place-items:center;min-width:32px;height:30px;font:800 1.05rem 'Baloo 2',cursive;color:var(--lilac-dark);background:none;border:0;padding:0}
+button.fy-al-p{border:2px dashed #CDBFE0;border-radius:50%;width:32px;cursor:pointer;background:#fff}
+button.fy-al-p:disabled{cursor:default;border-color:transparent}
+button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;color:#D6456B}
+.fy-al-kl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.fy-al-kl button{height:36px;border:0;border-radius:10px;background:var(--lilac-light);color:var(--ink);font:800 1.1rem 'Baloo 2',cursive;box-shadow:0 3px 0 #CDBFE0;cursor:pointer}
+.fy-al-kl button.tamam{background:var(--mint);box-shadow:0 3px 0 var(--mint-dark)}
+.fy-al-ort{display:flex;justify-content:center;margin-top:6px}
+.fy-al-ort .btn{padding:6px 16px;font-size:.95rem}
+.fy-al-son{text-align:center;font-weight:800;margin:8px 0 0}
+.fy-al-son.ok{background:var(--mint-light);border-radius:10px;padding:6px}
+.fy-al-son.ok b{color:var(--mint-dark);font-size:1.15rem}
+.fy-al-fb{min-height:1.1em;margin:6px 0 0;font-size:.85rem;font-weight:700;text-align:center;color:var(--mint-dark)}
+.fy-al-fb.no{color:#C0392B}
+@media (min-width:900px){
+  .play-wrap:has(.fy-duzen){max-width:1180px}
+  .fy-duzen{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  .fy-sag{position:sticky;top:80px}
+  .fy-duzen .fy-qbox{padding:8px 12px;margin-bottom:8px;font-size:.95rem;line-height:1.4}
+  .fy-duzen .fy-type{margin-bottom:6px;padding:4px 12px;font-size:.9rem}
+  .fy-duzen .fy-ctrl{margin-bottom:6px}
+  .fy-duzen .fy-board{max-height:calc(100vh - 470px);min-height:200px;width:auto;max-width:100%}
+  .fy-sag .pg-quiz .pg-q{margin-bottom:6px;font-size:1rem}
+  .fy-sag .g-options.pg-opts{grid-template-columns:1fr 1fr;gap:6px}
+  .fy-sag .pg-opts .g-opt{min-height:42px;padding:6px;font-size:1rem}
+  .fy-sag .pg-fb{font-size:.9rem;margin-top:6px}
+  .fy-sag .aci-actions{margin-top:8px}
+}
+@media (min-width:900px){
+  .fy-al-tablo td{height:27px;padding:0 8px}
+  .fy-al-h{height:26px}
+  .fy-al-p,button.fy-al-p{height:26px;min-width:28px;width:auto}
+  button.fy-al-p{width:28px}
+  .fy-alg h3{font-size:.98rem}
+  .fy-al-yon{font-size:.8rem;margin-bottom:4px}
+  .fy-al-son{margin-top:6px;font-size:.92rem}
+  .fy-al-kl button{height:32px}
+  .play-wrap:has(.fy-duzen) .sa-note{padding:8px 14px;margin-bottom:8px}
+  .play-wrap:has(.fy-duzen) .sa-note p{font-size:.95rem;line-height:1.4}
+  .play-wrap:has(.fy-duzen) .sa-note .pg-def-ic{font-size:1.4rem}
+}
