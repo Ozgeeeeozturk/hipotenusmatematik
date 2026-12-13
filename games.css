@@ -2621,3 +2621,14 @@ button.bd-top{cursor:pointer}
   .cu-yan .pg-fb{margin:6px 0 0}
   .cu-yan .aci-actions{margin-top:8px}
 }
+/* Kâğıt katlama: tek ekran — kâğıt solda, düğme ve sorular sağda */
+.kk-sahne canvas{height:min(360px,calc(100vh - 330px));min-height:240px}
+@media (min-width:900px){
+  .kk-duzen{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+  .kk-duzen:has(.kk-sahne[hidden]){grid-template-columns:1fr}
+  .kk-sahne canvas{height:min(440px,calc(100vh - 250px))}
+  .kk-sag .kk-butonlar{margin-top:0;justify-content:flex-start}
+  .kk-sag .kk-dusun,.kk-sag .kk-neden{margin-top:10px;text-align:left}
+  .kk-sag .kk-ileri{justify-content:flex-start}
+}
+@media (max-width:560px){.kk-sahne canvas{height:min(300px,calc(100vh - 330px))}}

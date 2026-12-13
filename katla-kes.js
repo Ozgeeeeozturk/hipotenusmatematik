@@ -31,13 +31,14 @@
   const yansit = ([x, y]) => [[x, y], [2 * FX - x, y], [x, 2 * FY - y], [2 * FX - x, 2 * FY - y]];
 
   stage.innerHTML = `
-    <div class="pg-def"><span class="pg-def-ic" aria-hidden="true">✂️</span>
-      <p><b class="k1">Katla, kes, aç!</b> Kâğıt katlanınca katlar <mark>ayna gibi</mark> davranır: kestiğin parça, katların her birinde <b class="k3">simetriğiyle</b> birlikte düşer.</p></div>
     <div class="kk-ust"><span>Deneme:</span><div class="kk-denemeler" id="kkDen"></div></div>
+    <div class="kk-duzen"><div class="kk-sol">
     <div class="kk-sahne"><canvas id="kkCv" aria-label="Kâğıt"></canvas><span class="kk-adim" id="kkAdim"></span></div>
     <div class="kk-renk"><span><i style="background:#D9C2F2"></i>Kâğıdın ön yüzü</span><span><i style="background:#A8E8CF"></i>Kâğıdın arka yüzü</span></div>
+    </div><div class="kk-sag">
     <div class="kk-butonlar" id="kkBtn"></div>
-    <div id="kkSoru"></div>`;
+    <div id="kkSoru"></div>
+    </div></div>`;
   const cv = stage.querySelector('#kkCv'), btnKutu = stage.querySelector('#kkBtn'), soruKutu = stage.querySelector('#kkSoru');
   let i = 0, durum, anim = null; const gorulen = new Set();
 
