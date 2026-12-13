@@ -2833,3 +2833,4 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 /* Oyunlar sayfası: kare kartlarda ödev/yeni/yıldız rozetleri */
 .kare-oyun .oy-rozetler{position:relative;z-index:1;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 #list .oy-tema-h + .home-games{margin-bottom:22px}
+.kare-oyun .kare-ic .oa-kar{width:86%;height:86%}
