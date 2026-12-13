@@ -21,7 +21,6 @@
     <span class="pg-def-ic" aria-hidden="true">⏰</span>
     <div>
       <p>Saat kadranı <mark>12 eş parçaya</mark> bölünmüştür; ardışık iki sayı arası <b class="k2">30°</b>’dir. <b class="k1">Akrep</b> ile <b class="k1">yelkovan</b> arasında <b class="k3">3 aralık (15 dakikalık uzaklık)</b> olduğunda aralarındaki açı 3 × 30° = <b class="k2">90°</b>, yani <mark>dik açıdır</mark>.</p>
-      <small>⚠️ Dikkat: Akrep de yavaş yavaş ilerler. Örneğin saat 12.15’te akrep 12’den biraz ayrılmıştır; bu yüzden açı 90°’den biraz küçüktür. Tam dik açıyı saat 3.00 ve 9.00’da görürüz.</small>
     </div>
   </div>`;
 
