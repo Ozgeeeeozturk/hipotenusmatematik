@@ -192,10 +192,10 @@ textarea.input{resize:vertical;min-height:64px;font-family:inherit}
 .aci-board.hover{border-color:var(--yellow-dark);background:var(--yellow-light)}
 .aci-board svg{display:block;width:100%;max-width:470px;max-height:52vh;margin:0 auto;touch-action:none;font-family:'Baloo 2',cursive;font-weight:800;fill:#2D2440}
 .aci-board text{fill:#2D2440;pointer-events:none}
-.aci-gap{fill:var(--yellow-light);stroke:var(--yellow-dark);stroke-width:2.5;stroke-dasharray:8 6;transition:fill .2s}
+.aci-gap{fill:var(--yellow-light);stroke:var(--yellow-dark);stroke-width:2;stroke-dasharray:5 4;transition:fill .2s}
 .aci-gap.bad{fill:#F4B7C3;stroke:var(--danger);animation:gapBad .35s}
 @keyframes gapBad{25%,75%{opacity:.55}50%{opacity:1}}
-.aci-x{font-size:30px;font-style:italic;fill:var(--lilac-dark)!important}
+.aci-x{font-size:20px;font-style:italic;fill:var(--lilac-dark)!important}
 .aci-x.done{font-size:22px;font-style:normal;fill:#2E9E78!important}
 .aci-placed.pop{animation:piecePop .3s ease-out;transform-origin:0 0}
 @keyframes piecePop{from{transform:scale(.8);opacity:.3}to{transform:scale(1);opacity:1}}

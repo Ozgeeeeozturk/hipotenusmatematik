@@ -111,13 +111,14 @@
       const f = filled(), rest = q.x - f, g0 = gapAt + f;
       if (rest > 0) {
         const a1 = g0 + rest;
-        out += `<path class="aci-gap${bad ? ' bad' : ''}" d="M0 0 L${pt(R, g0)} A${R} ${R} 0 ${rest > 180 ? 1 : 0} 0 ${pt(R, a1)} Z"/>`;
+        // x açısı da verilen açılar gibi küçük yayla gösterilir (büyük yay, açıyı büyük sandırabilir)
+        out += `<path class="aci-gap${bad ? ' bad' : ''}" d="M0 0 L${pt(rd, g0)} A${rd} ${rd} 0 ${rest > 180 ? 1 : 0} 0 ${pt(rd, a1)} Z"/>`;
       }
       out += givens;
       let a = gapAt;
       st.placed.forEach((v, k) => { out += wedge(a, v, COLORS[v], v + '°', { R, rd, cls: 'aci-placed' + (k === st.placed.length - 1 && !bad ? ' pop' : '') }); a += v; });
       if (rest > 0) {
-        const [lx, ly] = pt(rest < 40 ? R + 22 : R * 0.72, g0 + rest / 2).split(' ');
+        const [lx, ly] = pt(rest < 40 ? rd + 16 : rd * 0.62, g0 + rest / 2).split(' ');
         out += `<text class="aci-x" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central">x</text>`;
       } else {
         const [lx, ly] = pt(R + 24, gapAt + q.x / 2).split(' ');
