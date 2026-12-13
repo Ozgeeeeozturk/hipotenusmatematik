@@ -32,7 +32,7 @@
     const sec = [];
     for (let v = 0; v < 2; v++) for (let k = 0; k < 4; k++) {
       const s = bounds[k], e = bounds[k + 1], r = rays[v];
-      const name = R.n[r[(k + 1) % 4]] + R.n[v ? 'T' : 'R'] + R.n[r[k]];
+      const name = aciSapka(R.n[r[(k + 1) % 4]] + R.n[v ? 'T' : 'R'] + R.n[r[k]]);
       sec.push({ id: v * 4 + k, v, k, s, e, val: Math.round(e - s), name, color: COL[v][k % 2] });
     }
     return { P, up, sec };
@@ -185,7 +185,7 @@
       box.innerHTML = Q.map((x, i) => {
         const opts = shuffle([x.right, ...x.wrong.filter(w => w.id !== x.right.id)].slice(0, 4));
         return `<div class="ab-q" data-i="${i}"><p class="pg-q">${'abc'[i]}) ${x.q}</p>
-          <div class="g-options pg-opts">${opts.map((o, j) => `<button class="g-opt c${j}" data-s="${o.id}"><b>${'ABCD'[j]}</b>∠${o.name}</button>`).join('')}</div>
+          <div class="g-options pg-opts">${opts.map((o, j) => `<button class="g-opt c${j}" data-s="${o.id}"><b>${'ABCD'[j]}</b>${o.name}</button>`).join('')}</div>
           <p class="pg-fb"></p></div>`;
       }).join('');
       box.querySelectorAll('.ab-q').forEach(qe => qe.addEventListener('click', e => {
@@ -196,7 +196,7 @@
         qe.querySelectorAll('.g-opt').forEach(o => { o.disabled = true; if (+o.dataset.s === x.right.id) o.classList.add('right'); });
         if (!ok) b.classList.add('wrong');
         const f = qe.querySelector('.pg-fb'); f.className = 'pg-fb ' + (ok ? 'ok' : 'no');
-        f.innerHTML = `${ok ? '✓ Doğru!' : `✗ Doğru cevap ∠${x.right.name}.`} ${x.why}`;
+        f.innerHTML = `${ok ? '✓ Doğru!' : `✗ Doğru cevap ${x.right.name}.`} ${x.why}`;
         if (++answered === Q.length) nextBtn();
       }));
     }

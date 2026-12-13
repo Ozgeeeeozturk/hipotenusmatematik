@@ -113,10 +113,10 @@
     const [A, B, C, X] = harfler(4), x = sec([40, 55, 70, 110, 125, 140]);
     const g = aciCiz(x, { adlar: [A, B, C] });
     const v = varyant || sec(['kose', 'ad', 'kol']);
-    const ACK = `Köşe ${B} noktası, kollar [${B}${A} ve [${B}${C} ışınları. Açı adı yazılırken köşe ortaya yazılır: ∠${A}${B}${C} ya da ∠${C}${B}${A}.`;
+    const ACK = `Köşe ${B} noktası, kollar [${B}${A} ve [${B}${C} ışınları. Açı adı yazılırken köşe ortaya yazılır: ${aciSapka(A + B + C)} ya da ${aciSapka(C + B + A)}.`;
     if (v === 'kose') return soru('Şekildeki açının köşesi hangi noktadır?', g, B, [A, C, X], ACK);
     if (v === 'kol') return soru('Şekildeki açının kolları hangileridir?', g, `[${B}${A} ve [${B}${C}`, [`[${A}${B} ve [${C}${B}`, `[${A}${C}] ve [${B}${C}]`, `[${A}${C} ve [${C}${B}`], ACK);
-    return soru('Şekildeki açı nasıl isimlendirilir?', g, `∠${A}${B}${C}`, [`∠${B}${A}${C}`, `∠${A}${C}${B}`, `∠${B}${C}${A}`], ACK);
+    return soru('Şekildeki açı nasıl isimlendirilir?', g, aciSapka(A + B + C), [aciSapka(B + A + C), aciSapka(A + C + B), aciSapka(B + C + A)], ACK);
   }
 
   // 5) Açıölçer okuma: iki ölçek var; kolun 0'da olduğu ölçekten okumak gerekir
@@ -142,7 +142,7 @@
     s += nokta(O, B, 270) + nokta(P(O, 62, k2), A, k2 + 90);
     s += nokta(P(O, Rr - 4, k1), C, 270);
     const ACK = `Kollardan biri açıölçerin ${sagdan ? 'sağdaki' : 'soldaki'} 0 çizgisi üzerinde. O 0'dan başlayan ölçekten sayınca ${x}° bulunur. Öbür ölçekten okursan ${180 - x}° gibi yanlış bir sonuç çıkar.`;
-    return soru(`Açıölçere göre <b>∠${A}${B}${C}</b> kaç derecedir?`, svg(s, 215), `${x}°`, [`${180 - x}°`, `${x + 10}°`, `${x - 10}°`], ACK);
+    return soru(`Açıölçere göre <b>m(${aciSapka(A + B + C)})</b> kaç derecedir?`, svg(s, 215), `${x}°`, [`${180 - x}°`, `${x + 10}°`, `${x - 10}°`], ACK);
   }
 
   // 6) Kesişen iki doğrunun oluşturduğu açılar

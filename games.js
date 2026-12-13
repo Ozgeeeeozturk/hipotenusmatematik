@@ -30,6 +30,8 @@ function mathFmt(text) {
   return s;
 }
 
+// Açı adı: harflerin üstünde çatı şeklinde şapka (ders kitaplarındaki gösterim), ör. aciSapka('SEB')
+const aciSapka = s => `<span class="aci-sapka">${s}</span>`;
 const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmtTime = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} sn` : `${Math.floor(s / 60)} dk ${s % 60} sn`; };
 const shortName = name => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0].toLocaleUpperCase('tr')}.` : (p[0] || 'Oyuncu'); };
