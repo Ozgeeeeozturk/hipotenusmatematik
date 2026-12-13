@@ -183,7 +183,7 @@
       let ilk = true; // yalnızca ilk denemede doğruysa puan
       ekran('bd-coz-ekran'); stage.innerHTML = `
         ${progressBar(i, COZ.length)}
-        <p class="pg-step qbox"><span class="fy-qno">${i + 1}. Soru</span>Aşağıdaki kartlardan doğru olanları seçerek <b>${fmt(S.n)}</b> sayısını <b>basamak değerlerinin toplamı</b> şeklinde yaz.</p>
+        <p class="pg-step qbox"><span class="fy-qno">${i + 1}. Soru</span>Aşağıda verilen sayının <b>çözümlemesini</b> yapınız.</p>
         <p class="bd-buyuk">${fmt(S.n)} =</p>
         <div class="bd-denklem" id="bdDenklem"></div>
         <p class="bd-toplam" id="bdToplam"></p>
