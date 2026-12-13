@@ -89,7 +89,7 @@
   ];
 
   temaOyunu({
-    siniflar: [6, 7],
+    siniflar: [7],
     unvan: 'Alan ustası!',
     not: g => `<div class="pg-def"><span class="pg-def-ic" aria-hidden="true">📐</span><p>${g === 6
       ? '<b>Paralelkenar</b> = taban × yükseklik, <b>üçgen</b> = taban × yükseklik ÷ 2. Çemberin uzunluğu ≈ <b>3 × çap</b>.'
