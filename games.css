@@ -2902,3 +2902,4 @@ a.sp-kat-k{text-decoration:none}
 .ak-son .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 @media (max-width:700px){.ak-modlar{grid-template-columns:1fr}.ak-mod{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:12px}.ak-mod span{grid-row:span 2}.ak-mod small{text-align:left}.ak-soru{font-size:1rem}}
 @media (max-width:700px){.ak-sahne{height:360px}}
+.ak-katlama{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}.ak-katlama[hidden]{display:none}

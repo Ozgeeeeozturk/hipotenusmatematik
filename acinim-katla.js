@@ -106,6 +106,10 @@
       <p class="ak-geri" id="akGeri" aria-live="polite"></p>
       <div class="ak-tuslar">
         <button class="btn btn-lilac" id="akKatla">📦 Katlayıp bak</button>
+        <div class="ak-katlama" id="akKatlama" hidden>
+          <button class="btn btn-lilac" id="akAcKapa">📦 Kapat</button>
+          <label class="an-slider"><span>Açık</span><input type="range" id="akAralik" min="0" max="100" value="0" aria-label="Kapanma miktarı"><span>Kapalı</span></label>
+        </div>
         <button class="btn btn-yellow" id="akSonraki" hidden>Sonraki ▶</button>
       </div>
       <button class="ak-degis" id="akDegis">↺ Etkinliği değiştir</button>
@@ -123,7 +127,8 @@
   $('akDegis').addEventListener('click', () => { cancelAnimationFrame(anim); stage.querySelector('.ak-ust').hidden = false; stage.querySelector('.ak-oyun').hidden = true; $('akSon').hidden = true; });
 
   function yeniSoru() {
-    S.no++; S.yanlis = 0; S.bulunan = []; S.kilit = false; S.f = 0; S.rx = 0; S.rz = 0;
+    S.no++; S.yanlis = 0; S.bulunan = []; S.kilit = false; S.f = 0; S.rx = 0; S.rz = 0; S.dondu = false;
+    sahne.classList.remove('katli');
     // Küp ile başla, ilerledikçe prizmalar gelsin
     const cisim = S.no <= 2 ? CISIMLER[0] : CISIMLER[rnd(CISIMLER.length)];
     S.net = kur(NETLER[rnd(NETLER.length)], cisim);
@@ -151,8 +156,10 @@
     $('akSayac').textContent = `Soru ${S.no}/${TUR}`;
     $('akPuan').textContent = `⭐ İlk denemede: ${S.ilk}`;
     $('akGeri').textContent = ''; $('akGeri').className = 'ak-geri';
-    $('akSonraki').hidden = true; $('akKatla').hidden = false; $('akKatla').textContent = '📦 Katlayıp bak';
-    $('akSurukle').hidden = true;
+    const serbest = S.mod === 'yuz'; // karşılıklı yüzler: öğrenci istediği kadar açıp kapatır, döndürür
+    $('akSonraki').hidden = true; $('akKatla').hidden = serbest; $('akKatla').textContent = '📦 Katlayıp bak';
+    $('akKatlama').hidden = !serbest;
+    $('akSurukle').hidden = !serbest;
     ciz();
   }
 
@@ -208,6 +215,8 @@
     uygula();
   }
   function uygula() {
+    $('akAralik').value = Math.round(S.f * 100);
+    $('akAcKapa').textContent = S.f > 0.5 ? '📂 Aç' : '📦 Kapat';
     dunya.style.setProperty('--f', S.f);
     const kok = S.net.hucre[0], z = S.net.cisim[EKSEN[kok.s.t]];
     // Katlandıkça dönme merkezi açınımın ortasından cismin ortasına kaysın
@@ -217,7 +226,9 @@
   function katla(hedef, sonra) {
     cancelAnimationFrame(anim);
     const f0 = S.f, rx0 = S.rx, rz0 = S.rz, t0 = performance.now(), dur = 1500;
-    const rxH = hedef ? 55 : 0, rzH = hedef ? -30 : 0;
+    const kendi = hedef && S.dondu;
+    const rxH = kendi ? rx0 : hedef ? 55 : 0, rzH = kendi ? rz0 : hedef ? -30 : 0;
+    if (!hedef) S.dondu = false;
     const adim = now => {
       const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       S.f = f0 + (hedef - f0) * e; S.rx = rx0 + (rxH - rx0) * e; S.rz = rz0 + (rzH - rz0) * e; uygula();
@@ -259,6 +270,7 @@
     $('akPuan').textContent = `⭐ İlk denemede: ${S.ilk}`;
     $('akKatla').hidden = true;
     vurgula(); katla(1, () => { $('akSonraki').hidden = false; $('akSurukle').hidden = false; });
+    if (S.mod === 'yuz') $('akSonraki').hidden = false;
   }
   function yanlis(el) {
     S.yanlis++; ses('yanlis');
@@ -267,7 +279,9 @@
   }
 
   sahne.addEventListener('click', e => {
-    if (S.kilit || S.f > 0.01) return;
+    if (S.surukledi) { S.surukledi = false; return; }
+    if (S.kilit) return;
+    if (S.f > 0.01) { if (S.mod === 'yuz') geri('📂 Cevap vermek için önce açınımı <b>aç</b>: “Aç” düğmesine bas ya da kaydırıcıyı “Açık”a getir.', 'dikkat'); return; }
     const K = S.soru;
     if (S.mod === 'yuz') {
       const f = e.target.closest('.ak-yuz'); if (!f) return;
@@ -294,6 +308,13 @@
     $('akKatla').hidden = true;
     katla(1, () => setTimeout(() => katla(0, () => { S.kilit = false; $('akKatla').hidden = false; }), 1600));
   });
+  $('akAcKapa').addEventListener('click', () => { if (S.mod === 'yuz') katla(S.f > 0.5 ? 0 : 1); });
+  $('akAralik').addEventListener('input', e => {
+    cancelAnimationFrame(anim);
+    S.f = e.target.value / 100;
+    if (!S.dondu) { S.rx = 55 * S.f; S.rz = -30 * S.f; }
+    uygula();
+  });
   $('akSonraki').addEventListener('click', () => {
     sahne.classList.remove('katli');
     if (S.no >= TUR) return bitir();
@@ -314,9 +335,22 @@
 
   // Katlıyken sürükleyerek döndür
   let drag = null;
-  sahne.addEventListener('pointerdown', e => { if (S.f < 0.99) return; drag = { x: e.clientX, y: e.clientY, rx: S.rx, rz: S.rz }; try { sahne.setPointerCapture(e.pointerId); } catch {} });
-  sahne.addEventListener('pointermove', e => { if (!drag) return; S.rz = drag.rz - (e.clientX - drag.x) * 0.5; S.rx = drag.rx - (e.clientY - drag.y) * 0.5; uygula(); });
-  const bit = () => { drag = null; };
+  sahne.addEventListener('pointerdown', e => {
+    S.surukledi = false;
+    if (S.mod !== 'yuz' && S.f < 0.99) return;
+    drag = { x: e.clientX, y: e.clientY, rx: S.rx, rz: S.rz, id: e.pointerId, oynadi: false };
+  });
+  sahne.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.oynadi) {
+      if (Math.hypot(dx, dy) < 6) return;
+      drag.oynadi = true; S.surukledi = true; S.dondu = true; cancelAnimationFrame(anim);
+      try { sahne.setPointerCapture(drag.id); } catch {}
+    }
+    S.rz = drag.rz - dx * 0.5; S.rx = drag.rx - dy * 0.5; uygula();
+  });
+  const bit = () => { if (drag && !drag.oynadi) S.surukledi = false; drag = null; };
   sahne.addEventListener('pointerup', bit); sahne.addEventListener('pointercancel', bit);
   // Sahne boyutu değişince (ilk yerleşim, telefon döndürme) açınımı yeniden sığdır
   let sonG = 0;
