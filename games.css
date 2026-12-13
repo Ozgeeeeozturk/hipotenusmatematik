@@ -2782,3 +2782,22 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 .pk-av{width:58px;height:58px;margin:0;flex:none}
 .pk-kart ul{gap:2px;font-size:.92rem;margin-bottom:10px}
 .pk-avnot{margin:4px 0 6px!important}
+/* Oyun Adası paneli: satır listesi (her oyun bir satır, Başla sağda) */
+.oa-patika{max-width:720px;gap:10px;padding-top:18px}
+.oa-patika::before{display:none}
+.oa-patika li{width:100%!important;margin-left:0!important;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;background:#fff;border:2px solid #E2D4F4;border-left:9px solid var(--r);border-radius:0 16px 16px 0;padding:10px 14px;box-shadow:0 4px 0 #EFE6FA}
+.oa-patika li.bitti{border-left-color:var(--mint-dark)}
+.oa-patika li.siradaki{border-color:#C8A2E8;border-left-color:var(--k)}
+.oa-tas{width:54px;height:54px;border-radius:16px;border:0;background:#F3ECFB;box-shadow:none}
+.oa-tas-ik{font-size:1.65rem}
+.oa-patika li.bitti .oa-tas{background:#E3F7EF;border:0;box-shadow:none}
+.oa-patika li.siradaki .oa-tas{background:#FFF1B8}
+.oa-tik{top:-7px;right:-7px;width:22px;height:22px;font-size:.78rem}
+.oa-bilgi{background:none;box-shadow:none;padding:0;gap:3px}
+.oa-bilgi b{font-size:1.05rem}
+.oa-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oa-meta small{background:#F1EAFA;color:var(--lilac-dark);border-radius:999px;padding:1px 10px;font-size:.8rem}
+.oa-patika .oa-basla{margin:0;padding:8px 16px;font-size:.95rem;white-space:nowrap}
+@media (max-width:600px){.oa-patika li{gap:10px;padding:8px 10px}.oa-tas{width:46px;height:46px}.oa-tas-ik{font-size:1.4rem}.oa-bilgi b{font-size:.95rem}.oa-patika .oa-basla{padding:7px 11px;font-size:.88rem}}
+.oa-patika li.siradaki .oa-tas{animation:oa-nabiz2 1.6s ease-in-out infinite}
+@keyframes oa-nabiz2{50%{box-shadow:0 0 0 6px rgba(255,216,77,.65)}}
