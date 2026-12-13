@@ -2581,3 +2581,5 @@ button.bd-top{cursor:pointer}
 .bd-tablo-ekran .bd-sayi-baslik .bd-top-kutu{flex:1 1 0;min-width:0;max-width:44px;padding:1px}
 .bd-tablo-ekran .bd-sayi-baslik .bd-top{width:100%;height:auto;aspect-ratio:1;font-size:clamp(.85rem,3.2vw,1.35rem)}
 @media (min-width:900px){.bd-tablo-ekran .bd-sayi-baslik .bd-top{font-size:1.15rem}}
+/* Basamak Değeri ve Çözümleme: büyük sayılar koyu lila */
+.bd-okunus,.bd-buyuk{color:var(--lilac-dark)}
