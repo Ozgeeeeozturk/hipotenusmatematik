@@ -2818,3 +2818,5 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 .oa-rozet-yazi{font-size:.78rem;font-weight:800;color:#9A7400}
 .oa-patika .oa-basla{margin-top:2px;width:100%;max-width:150px;justify-content:center}
 @media (max-width:600px){.oa-patika{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.oa-patika li{padding:12px 8px 10px}.oa-tas{width:62px;height:62px}.oa-tas-ik{font-size:1.8rem}.oa-bilgi b{font-size:.9rem}}
+.oa-tas .oa-kar{width:84%;height:84%}
+.oa-patika li.bitti .oa-tas{background:#FFF1B8}
