@@ -46,8 +46,11 @@
 
   // Oyunlar bölümündeki ünite çubuğu: '' = tümü, yoksa seçili ünitenin adı
   let oyunUnite = '';
-  const games = () => BUILTIN_GAMES.filter(x => x.grades.includes(g) && (!oyunUnite || gameUnit(x, g) === oyunUnite));
-  const sheets = () => (typeof WORKSHEETS !== 'undefined' ? WORKSHEETS : []).filter(x => x.grade === g && (!tema || gameUnit(x, g) === tema));
+  const yarismaMi = x => x.type === 'Yarışma';
+  const games = () => BUILTIN_GAMES.filter(x => !yarismaMi(x) && x.grades.includes(g) && (!oyunUnite || gameUnit(x, g) === oyunUnite));
+  const yarismalar = () => BUILTIN_GAMES.filter(x => yarismaMi(x) && x.grades.includes(g));
+  const materyaller = () => (typeof WORKSHEETS !== 'undefined' ? WORKSHEETS : []).filter(x => x.tur === 'set' && (x.grades || [x.grade]).includes(g));
+  const sheets = () => (typeof WORKSHEETS !== 'undefined' ? WORKSHEETS : []).filter(x => x.tur !== 'set' && x.grade === g && (!tema || gameUnit(x, g) === tema));
   const countFor = u => BUILTIN_GAMES.filter(x => x.grades.includes(g) && gameUnit(x, g) === u).length
     + (typeof WORKSHEETS !== 'undefined' ? WORKSHEETS : []).filter(x => x.grade === g && x.unit === u).length
     + (acts ? acts.filter(a => a.unit === u).length : 0);
@@ -79,6 +82,38 @@
     </a>`;
   }
 
+  // ---- Kategori kartları (5–8. sınıf sayfası) ----
+  let bolum = (location.hash || '').slice(1);
+  const say = (n, t) => `${n} ${t}`;
+  const KAT = [
+    { id: 'oyunlar', ik: '🎲', ad: 'Oyunlar', alt: () => say(BUILTIN_GAMES.filter(x => !yarismaMi(x) && x.grades.includes(g)).length, 'oyun') },
+    { id: 'yarisma', ik: '🎤', ad: 'Yarışmalar', alt: () => yarismalar().length ? say(yarismalar().length, 'yarışma') : 'Yakında' },
+    { id: 'materyal', ik: '🧰', ad: 'Sınıf İçi Materyal', alt: () => { const m = haftaMateryal(); return m ? 'Bu hafta: ' + m.title.split('·')[0].trim() : (materyaller().length ? say(materyaller().length, 'materyal') : 'Yakında'); } },
+    { id: 'calisma', ik: '📝', ad: 'Çalışma Kâğıtları', alt: () => sheets().length ? say(sheets().length, 'kâğıt') : 'Yakında' },
+    { id: 'etkinlik', ik: '🧩', ad: 'Öğretmen Etkinlikleri', alt: () => acts == null ? 'Yükleniyor…' : acts.length ? say(acts.length, 'etkinlik') : 'Yakında' },
+    { id: 'hafta', ik: '🎯', ad: 'Bu Haftanın Kazanımı', alt: () => { const T = thisWeek(); return T ? `${T.w.no}. hafta${T.next ? ' (sıradaki)' : ''}` : 'Takvim'; } },
+  ];
+  if (!KAT.some(k => k.id === bolum)) bolum = '';
+  // Haftanın somut materyali: haftanın temasıyla eşleşen materyal
+  function haftaMateryal() {
+    const T = thisWeek(); if (!T) return null;
+    const us = weekUnits(T.w);
+    return materyaller().find(x => us.includes(x.unit)) || null;
+  }
+  function matKart(x, bu) {
+    return `<a class="card sp-mat${bu ? ' bu' : ''}" href="${x.pdf}" target="_blank" rel="noopener">
+      <span class="sp-mat-res"><img src="${x.thumb}" alt="" loading="lazy" width="397" height="562"></span>
+      <span class="sp-mat-ic">${bu ? '<span class="sp-mat-bant">⭐ Bu haftanın materyali</span>' : ''}<b>${esc(x.title)}</b><small>${esc(x.text)}</small><span class="sp-mat-alt"><span class="sp-ws-unite">${esc(x.unit || '')}</span><span class="sp-pdf">✂️ Kes-yapıştır PDF</span></span></span>
+    </a>`;
+  }
+  function matSec() {
+    const bu = haftaMateryal(), dig = materyaller().filter(x => x !== bu);
+    return `<section class="sp-sec"><div class="sp-sec-h"><h2>🧰 Sınıf İçi Materyal</h2></div>
+      ${bu ? matKart(bu, true) : '<p class="sp-mat-yok">Bu haftanın konusu için somut materyal hazırlanıyor. Diğer materyallere göz atabilirsin.</p>'}
+      ${dig.length ? `<h3 class="sp-mat-h">Diğer materyaller</h3><div class="sp-mat-liste">${dig.map(x => matKart(x)).join('')}</div>` : ''}
+    </section>`;
+  }
+
   function render() {
     const gs = games(), ss = sheets();
     const units = UNITS[g] || [];
@@ -92,8 +127,11 @@
         </div>
       </div>
       <div class="wrap sp-main">
-        
-        <section class="sp-sec">
+        <div class="sp-kat" role="group" aria-label="Kategoriler">
+          ${KAT.map(k => `<button type="button" class="sp-kat-k ${k.id}" data-bolum="${k.id}" aria-pressed="${bolum === k.id}"><span class="sp-kat-ik" aria-hidden="true">${k.ik}</span><b>${k.ad}</b><small>${k.alt()}</small></button>`).join('')}
+        </div>
+        <div id="spBolum">
+        ${bolum === 'oyunlar' ? `<section class="sp-sec">
           <div class="sp-sec-h"><h2>🎲 Oyunlar</h2><a href="oyunlar.html?sinif=${g}">Tümü →</a></div>
           <div class="sp-unite-cubuk" role="group" aria-label="Ünite seç" style="--n:${units.length + 1 > 8 ? Math.ceil((units.length + 1) / 2) : units.length + 1}">
             <button type="button" class="sp-un r0" data-u="" aria-pressed="${!oyunUnite}">Tümü</button>
@@ -101,18 +139,20 @@
           </div>
           ${oyunUnite ? `<p class="sp-unite-ad">${units.indexOf(oyunUnite) + 1}. Ünite · ${esc(oyunUnite)}</p>` : ''}
           ${gs.length ? `<div class="grid home-games sp-oyun-grid">${gs.map(x => builtinCard(x, g)).join('')}</div>` : '<div class="empty sp-empty">Bu ünitede henüz oyun yok. Diğer ünitelere göz at!</div>'}
-        </section>
-
-        <section class="sp-sec">
+        </section>` : ''}
+        ${bolum === 'yarisma' ? `<section class="sp-sec"><div class="sp-sec-h"><h2>🎤 Yarışmalar</h2></div>${yarismalar().length ? `<div class="grid home-games sp-oyun-grid">${yarismalar().map(x => builtinCard(x, g)).join('')}</div>` : '<div class="empty sp-empty">Bu sınıf için henüz yarışma yok.</div>'}</section>` : ''}
+        ${bolum === 'materyal' ? matSec() : ''}
+        ${bolum === 'calisma' ? `<section class="sp-sec">
+          <div class="sp-sec-h"><h2>📝 Çalışma Kâğıtları</h2><a href="calisma-kagitlari.html?sinif=${g}">Tümü →</a></div>
+          ${ss.length ? `<div class="grid sp-ws-grid">${ss.map(wsCard).join('')}</div>` : '<div class="empty sp-empty">Bu seçimde henüz çalışma kâğıdı yok.</div>'}
+        </section>` : ''}
+        ${bolum === 'etkinlik' ? `<section class="sp-sec">
           <div class="sp-sec-h"><h2>🧩 Öğretmen Etkinlikleri</h2><a href="oyunlar.html?sinif=${g}">Tümü →</a></div>
           ${actList == null ? '<div class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>'
             : actList.length ? `<div class="grid sp-act-grid">${actList.map(activityCard).join('')}</div>` : '<div class="empty sp-empty">Bu seçimde henüz öğretmen etkinliği yok.</div>'}
-        </section>
-
-        <section class="sp-sec">
-          <div class="sp-sec-h"><h2>📝 Çalışma Kâğıtları</h2><a href="calisma-kagitlari.html?sinif=${g}">Tümü →</a></div>
-          ${ss.length ? `<div class="grid sp-ws-grid">${ss.map(wsCard).join('')}</div>` : '<div class="empty sp-empty">Bu seçimde henüz çalışma kâğıdı yok.</div>'}
-        </section>
+        </section>` : ''}
+        ${bolum === 'hafta' ? (weekBox() || '<div class="empty sp-empty">Bu hafta için kazanım bilgisi bulunamadı.</div>') : ''}
+        </div>
 
         <a class="sp-teacher" href="kazanimlar.html?sinif=${g}">
           <span>📋</span><div><b>Öğretmenler için: ${g}. sınıf haftalık kazanımlar</b><small>MEB 2026-2027 çerçeve planı · öğrenme çıktıları · süreç bileşenleri</small></div><span class="gp-go">›</span>
@@ -121,6 +161,14 @@
   }
 
   root.addEventListener('click', e => {
+    const k = e.target.closest('.sp-kat-k');
+    if (k) {
+      bolum = bolum === k.dataset.bolum ? '' : k.dataset.bolum;
+      history.replaceState(null, '', location.pathname + location.search + (bolum ? '#' + bolum : ''));
+      render();
+      if (bolum) document.getElementById('spBolum').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     const b = e.target.closest('.sp-un'); if (!b) return;
     oyunUnite = b.dataset.u; render();
   });

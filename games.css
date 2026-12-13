@@ -2837,3 +2837,28 @@ button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;colo
 .oy-sinif.oy-yarisma[hidden]{display:none!important}
 .oy-arac[hidden]{display:none!important}
 #oyTemalar{display:none!important}
+/* Sınıf sayfası: kategori kartları (Hipotenüs canlı renkleri) */
+.sp-kat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 18px}
+.sp-kat-k{--a:#E7D8FF;--k:#7B4FA8;display:grid;justify-items:center;gap:4px;padding:18px 10px 14px;background:var(--a);border:3px solid var(--k);border-bottom-width:7px;border-radius:20px;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--ink);transition:transform .15s}
+.sp-kat-k:hover{transform:translateY(-3px)}
+.sp-kat-k[aria-pressed="true"]{transform:translateY(2px);border-bottom-width:4px;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--k)}
+.sp-kat-ik{width:62px;height:62px;border-radius:18px;background:var(--k);display:grid;place-items:center;font-size:2rem;margin-bottom:4px}
+.sp-kat-k b{font:800 1.12rem 'Baloo 2',cursive;line-height:1.15}
+.sp-kat-k small{font-size:.82rem;font-weight:700;color:#5E5670}
+.sp-kat-k.yarisma{--a:#FFD9E6;--k:#D6336C}
+.sp-kat-k.materyal{--a:#C9F5E3;--k:#1F9E74}
+.sp-kat-k.calisma{--a:#FFEDB3;--k:#C98A00}
+.sp-kat-k.etkinlik{--a:#D6ECFF;--k:#2C7FD8}
+.sp-kat-k.hafta{--a:#FFE0CC;--k:#E0641F}
+#spBolum{scroll-margin-top:80px}
+.sp-mat{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:14px;border:3px solid #9EE6C9;border-bottom-width:6px;border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;margin-bottom:12px}
+.sp-mat.bu{border-color:#1F9E74;background:#F2FCF8}
+.sp-mat-res img{width:100%;height:auto;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.sp-mat-ic{display:grid;gap:6px}
+.sp-mat-ic b{font:800 1.1rem 'Baloo 2',cursive}
+.sp-mat-ic small{color:#5E5670;font-weight:600;line-height:1.45}
+.sp-mat-bant{justify-self:start;background:#1F9E74;color:#fff;font-weight:800;font-size:.8rem;padding:2px 10px;border-radius:999px}
+.sp-mat-alt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp-mat-h{font:800 1.05rem 'Baloo 2',cursive;color:var(--ink);margin:14px 0 8px}
+.sp-mat-yok{background:#F2FCF8;border:2px dashed #9EE6C9;border-radius:14px;padding:12px 14px;font-weight:700;color:#1F7A5C}
+@media (max-width:700px){.sp-kat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-kat-ik{width:50px;height:50px;font-size:1.6rem}.sp-kat-k{padding:14px 8px 10px}.sp-kat-k b{font-size:1rem}.sp-mat{grid-template-columns:84px 1fr;gap:10px}}
