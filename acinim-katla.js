@@ -169,7 +169,8 @@
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     hucre.forEach(h => { x0 = Math.min(x0, h.px); x1 = Math.max(x1, h.px + h.w); y0 = Math.min(y0, h.py); y1 = Math.max(y1, h.py + h.h); });
     const W = sahne.clientWidth || 600, Hs = sahne.clientHeight || 400;
-    const U = Math.max(12, Math.min(52, (W - 40) / (x1 - x0), (Hs - 40) / (y1 - y0)));
+    // Döndürünce (perspektif) taşmasın diye biraz pay bırak
+    const U = Math.max(12, Math.min(52, (W - 40) * 0.82 / (x1 - x0), (Hs - 50) * 0.82 / (y1 - y0)));
     S.U = U; S.merkez = [(x0 + x1) / 2, (y0 + y1) / 2];
     dunya.innerHTML = '';
     const el = {};
@@ -355,7 +356,7 @@
   sahne.addEventListener('pointerup', bit); sahne.addEventListener('pointercancel', bit);
   // Sahne boyutu değişince (ilk yerleşim, telefon döndürme) açınımı yeniden sığdır
   let sonG = 0;
-  new ResizeObserver(() => { const w = sahne.clientWidth; if (w && w !== sonG && S.net && S.f < 0.01) { sonG = w; ciz(); } }).observe(sahne);
+  new ResizeObserver(() => { const w = sahne.clientWidth + 'x' + sahne.clientHeight; if (sahne.clientWidth && w !== sonG && S.net && S.f < 0.01) { sonG = w; ciz(); } }).observe(sahne);
 
   // Test için: ?mod=yuz|ayrit|kose doğrudan başlatır
   const m = new URLSearchParams(location.search).get('mod');

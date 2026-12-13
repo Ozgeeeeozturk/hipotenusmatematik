@@ -2907,3 +2907,12 @@ a.sp-kat-k{text-decoration:none}
 .ak-sahne .an-face.ak-yuz{border:0;box-shadow:inset 0 0 0 2.5px rgba(45,36,64,.75)}
 .ak-sahne.cam .an-face.ak-yuz{background-color:color-mix(in srgb,var(--fc) 45%,transparent);background-image:none}
 .ak-sahne.cam .ak-ayrit.soru::after,.ak-sahne.cam .ak-ayrit.cevap::after{inset:4px;border-radius:3px}
+/* Açınım Dedektifi: tek ekrana sığsın */
+.ak-sahne{height:clamp(250px,calc(100vh - 400px),460px)}
+.ak-oyun .ak-soru{margin-bottom:8px}
+.ak-oyun .ak-geri{margin:8px 0 0;min-height:0}
+.ak-oyun .ak-geri:empty{display:none}
+.ak-oyun .ak-geri.dikkat{padding:6px 12px}
+.ak-oyun .ak-tuslar{margin-top:8px}
+.ak-oyun .ak-katlama .btn,.ak-oyun #akSonraki,.ak-oyun #akKatla{padding-top:8px;padding-bottom:8px}
+@media (max-width:700px){.ak-sahne{height:clamp(240px,calc(100vh - 500px),320px)}}
