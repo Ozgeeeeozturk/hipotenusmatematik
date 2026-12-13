@@ -985,6 +985,14 @@ window.hpGeriAda = function () {
   if (!bar || sayfa === 'index.html' || bar.querySelector('.geri-btn')) return;
   const oyunSayfasi = !!document.querySelector('.play-head');
   const ust = oyunSayfasi ? 'oyunlar.html' : 'index.html';
+  // Oyun alanında, öğrencinin tıklamasıyla ekran değiştiyse oyunda ilerlenmiş demektir
+  let oyundaIlerledi = /[?&]mod=/.test(location.search), sonTik = 0;
+  const sahne = document.getElementById('stage');
+  if (sahne) {
+    sahne.addEventListener('click', e => { if (!e.target.closest('.kl-arac')) sonTik = Date.now(); }, true);
+    new MutationObserver(() => { if (Date.now() - sonTik < 1500) oyundaIlerledi = true; })
+      .observe(sahne, { childList: true, subtree: true });
+  }
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'geri-btn';
@@ -992,6 +1000,14 @@ window.hpGeriAda = function () {
   b.title = 'Geri';
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   b.addEventListener('click', () => {
+    // Oyunun içindeyken (bir bölüme girilmiş ya da soru çözülmüşse) önce oyunun giriş ekranına dön;
+    // giriş ekranındayken geri basılırsa önceki sayfaya gidilir.
+    if (oyundaIlerledi) {
+      const u = new URL(location.href);
+      u.searchParams.delete('mod');
+      location.replace(u.href);
+      return;
+    }
     // Oyun Adası'ndan açılan oyunlar adaya döner
     const ada = window.hpGeriAda && window.hpGeriAda();
     if (ada) { location.href = ada; return; }
