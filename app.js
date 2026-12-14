@@ -1063,9 +1063,9 @@ window.hpGeriAda = function () {
       <hr>
       ${satir('oyun-adasi.html', '🏝️', 'Oyun Adası')}
       ${satir('oyunlar.html', '🎲', 'Oyunlar')}
-      ${satir('index.html#materyaller', '📐', 'Sınıf İçi Materyaller')}
+      ${satir('materyaller.html', '📐', 'Sınıf İçi Materyaller')}
       ${satir('kazanimlar.html', '📋', 'Öğretmen Masası')}
-      ${satir('index.html#videolar', '🎬', 'Matematik Tarihi Videoları')}
+      ${satir('matematik-tarihi.html', '🎬', 'Matematik Tarihi')}
       ${u ? `<hr>${u.role === 'ogretmen'
         ? (ogretmen ? satir('takip.html', '📊', 'Öğrenci Takibi') : '')
         : satir('odevlerim.html', '📚', 'Ödevlerim')}${u.yonetici ? satir('uyeler.html', '👥', 'Üyeler') + satir('ogretmen-onaylari.html', '🛡', 'Öğretmen Onayları') : ''}` : ''}

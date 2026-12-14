@@ -966,3 +966,15 @@ html.uygulamada .magaza-rozet{display:none}
 }
 .sp-num .sp-nokta{color:var(--ink);text-shadow:none;margin-left:2px}
 .sp-hero-in{align-items:baseline}
+/* Ana sayfa kategorileri: kabarık 3B düğmeler, her biri kendi sayfasını açar */
+.kat-liste{display:grid;gap:14px;padding-top:6px;padding-bottom:28px}
+.kat-btn{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--kb);border-bottom-width:8px;border-radius:22px;padding:12px 18px;text-decoration:none;transition:transform .12s,border-bottom-width .12s}
+.kat-btn:hover{transform:translateY(-2px)}
+.kat-btn:active{transform:translateY(3px);border-bottom-width:4px}
+.kat-ik{flex:none;width:50px;height:50px;border-radius:15px;background:var(--kb);display:grid;place-items:center;font-size:1.6rem}
+.kat-ad{flex:1;min-width:0;font:800 1.55rem/1.15 'Baloo 2',cursive;color:var(--ky)}
+.kat-ok{flex:none;font:800 2rem/1 'Baloo 2',cursive;color:var(--kb)}
+.kat-btn.k-oyun{--kb:#3FC1A6;--ky:#14563F}
+.kat-btn.k-mat{--kb:#8E6FE0;--ky:#3D2A73}
+.kat-btn.k-tar{--kb:#F2B705;--ky:#5C4600}
+@media (max-width:600px){.kat-ad{font-size:1.25rem}.kat-ik{width:42px;height:42px;font-size:1.35rem;border-radius:12px}.kat-btn{padding:10px 14px}}
