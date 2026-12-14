@@ -6,7 +6,7 @@
 <title>Oyun Adası: Matematik Macerası | Hipotenüs</title>
 <link rel="canonical" href="https://hipotenusmatematik.com/oyun-adasi.html">
 <meta name="description" content="Hipotenüs Oyun Adası: Sayılar, Kesirler, Geometri, Cebir ve Yeni Nesil Problem Çözme adalarında 5-8. sınıf matematik oyunları. Her gün bir oyun bitir, serini büyüt, yıldız topla.">
-<meta name="theme-color" content="#2E9E78">
+<meta name="theme-color" content="#4B2E7E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="games.css">
 </head>
-<body>
+<body class="oa-tam">
 
 <header class="site-header">
   <div class="bar">
@@ -42,20 +42,17 @@
   </div>
 </header>
 
-<main class="oa">
-  <section class="oa-ust wrap">
-    <div class="oa-baslik"><h1>🏝️ Oyun Adası</h1><p>Adaları keşfet, oyunları bitir, yıldızları topla. Her gün bir oyun bitirerek serini büyüt!</p></div>
-    <div class="oa-hud" id="oaHud" aria-live="polite"></div>
-    <div class="oa-sinif" role="group" aria-label="Sınıf seç" id="oaSinif"></div>
-  </section>
-
-  <section class="oa-deniz" aria-label="Ada haritası">
-    <svg class="oa-yol" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 72 C 16 55, 20 40, 26 32 S 36 58, 42 70 S 52 38, 58 28 S 68 55, 74 68 S 84 40, 90 32" /></svg>
-    <div class="oa-bulut b1"></div><div class="oa-bulut b2"></div><div class="oa-bulut b3"></div>
-    <div id="oaAdalar"></div>
-  </section>
-
-  <section class="oa-panel wrap" id="oaPanel" hidden></section>
+<main class="oa2">
+  <div class="oa2-yildizlar" aria-hidden="true"></div>
+  <header class="oa2-ust">
+    <a class="oa2-ev" href="index.html" aria-label="Ana sayfa">🏠</a>
+    <div class="oa2-hud" id="oaHud" aria-live="polite"></div>
+    <a class="oa2-avatar" id="oaAvatar" href="avatarim.html" aria-label="Avatarım">🙂</a>
+  </header>
+  <h1 class="oa2-baslik">🏝️ Oyun Adası</h1>
+  <div class="oa2-sinif" role="group" aria-label="Sınıf seç" id="oaSinif"></div>
+  <section class="oa2-gorev" id="oaGorev" aria-label="Günün görevi"></section>
+  <div id="oaRaflar"></div>
 </main>
 
 <script src="vendor/supabase.js"></script>
@@ -192,67 +189,73 @@ initPage();
   let u = null; try { u = Auth.current(); } catch (e) {}
   let sinif = 0; // 0 = tüm sınıflar
   try { sinif = +(localStorage.getItem('hp-ada-sinif') || (u && u.grade) || 0); } catch (e) {}
-  let acik = null;
 
-  const yildizlar = n => `<span class="oa-yildiz">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+  const yildizlar = n => `<span class="oa2-y">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
   const gorunen = A => A.oyunlar.map(oyun).filter(o => o && (!sinif || o.grades.includes(sinif)));
+  const karakter = (o, y) => (window.oyunKarakter && oyunKarakter(o.slug, y)) || `<span class="oa2-ik">${o.icon}</span>`;
+  const geriKaydet = (a, adaId) => a.addEventListener('click', () => {
+    try { sessionStorage.setItem('hp-geri', JSON.stringify({ sayfa: a.getAttribute('href').split('?')[0], url: 'oyun-adasi.html' + (adaId ? '?ada=' + adaId : '') })); } catch (e) {}
+  });
 
   function hud() {
     const h = Seri.hesap();
     $('oaHud').innerHTML = `
-      <div class="oa-kart seri${h.seri ? ' yanik' : ''}"><span class="oa-ik">🔥</span><b>${h.seri}</b><small>gün seri</small></div>
-      <div class="oa-kart"><span class="oa-ik">⭐</span><b>${h.yildiz}</b><small>yıldız</small></div>
-      <div class="oa-kart hedef${h.bugunTamam ? ' tamam' : ''}"><span class="oa-ik">🎯</span><b>${h.bugunTamam ? '✓' : '0/1'}</b><small>${h.bugunTamam ? 'bugün tamam' : 'bugünün hedefi'}</small></div>
-      <div class="oa-kart"><span class="oa-ik">🛡️</span><b>${h.koruyucuVar ? '1' : '0'}</b><small>seri koruyucu</small></div>
-      <div class="oa-kart"><span class="oa-ik">🏆</span><b>${h.enUzun}</b><small>en uzun seri</small></div>`;
+      <span class="oa2-kap${h.seri ? ' yanik' : ''}" title="Gün serisi">🔥 <b>${h.seri}</b></span>
+      <span class="oa2-kap" title="Yıldız">⭐ <b>${h.yildiz}</b></span>
+      <span class="oa2-kap" title="Seri koruyucu">🛡️ <b>${h.koruyucuVar ? 1 : 0}</b></span>`;
+    try { const a = avatarOf(u); if (a) $('oaAvatar').innerHTML = avatarSvg(a); } catch (e) {}
   }
   function sinifCiz() {
-    $('oaSinif').innerHTML = [0, 5, 6, 7, 8].map(s => `<button class="chip" data-s="${s}" aria-pressed="${s === sinif}">${s ? s + '. Sınıf' : 'Tüm sınıflar'}</button>`).join('');
+    $('oaSinif').innerHTML = [5, 6, 7, 8, 0].map(s => `<button data-s="${s}" aria-pressed="${s === sinif}">${s ? s + '. Sınıf' : 'Tümü'}</button>`).join('');
     $('oaSinif').querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
       sinif = +b.dataset.s; try { localStorage.setItem('hp-ada-sinif', sinif); } catch (e) {}
-      sinifCiz(); adalarCiz(); if (acik) panel(acik, false);
+      ciz();
     }));
   }
-  function adalarCiz() {
+  // Günün görevi: her gün, seçili sınıfa göre farklı adalardan 3 oyun
+  function gunGorevi() {
+    const gun = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+    const adalar = ADALAR.map(gorunen).filter(l => l.length);
+    const secilen = [];
+    for (let i = 0; secilen.length < 3 && i < 12 && adalar.length; i++) {
+      const l = adalar[(gun + i) % adalar.length], o = l[(gun * 7 + i * 3) % l.length];
+      if (!secilen.some(s => s.slug === o.slug)) secilen.push(o);
+    }
+    return secilen;
+  }
+  function gorevCiz() {
+    const liste = gunGorevi(), bugun = Seri.hesap().bugunOyunlar || [];
+    const biten = liste.filter(o => bugun.includes(o.slug)).length, sonraki = liste.find(o => !bugun.includes(o.slug));
+    $('oaGorev').innerHTML = `
+      <div class="oa2-gorev-bas"><b>🎯 Günün Görevi</b><span>${biten}/${liste.length}</span></div>
+      <div class="oa2-gorev-oyunlar">${liste.map(o => `<a href="${o.href}" class="oa2-gorev-o${bugun.includes(o.slug) ? ' bitti' : ''}" aria-label="${o.title}">${karakter(o, bugun.includes(o.slug))}${bugun.includes(o.slug) ? '<span class="oa2-tik">✓</span>' : ''}<small>${o.title}</small></a>`).join('')}</div>
+      ${sonraki ? `<a class="oa2-basla" href="${sonraki.href}">▶ ${biten ? 'Devam et' : 'Başla'}</a>` : '<p class="oa2-tamam">🎉 Bugünün görevi tamam! Yarın yeni görev seni bekliyor.</p>'}`;
+    $('oaGorev').querySelectorAll('a[href]').forEach(a => geriKaydet(a, ''));
+  }
+  function raflarCiz() {
     const yd = Seri.hesap().oyun;
-    $('oaAdalar').innerHTML = ADALAR.map((A, i) => {
-      const os = gorunen(A), biten = os.filter(o => yd[o.slug]).length;
-      return `<button class="oa-ada${acik && acik.id === A.id ? ' secili' : ''}" style="--x:${A.x}%;--y:${A.y}%;--r:${A.renk};--k:${A.koyu};--d:${i * 0.6}s" data-ada="${A.id}" aria-label="${A.ad}: ${os.length} oyun">
-        ${ada(A)}
-        <span class="oa-ad">${A.kisa || A.ad}</span>
-        <span class="oa-ilerleme">${os.length ? `${biten}/${os.length} oyun` : 'Bu sınıfta oyun yok'}</span>
-      </button>`;
-    }).join('');
-    $('oaAdalar').querySelectorAll('[data-ada]').forEach(b => b.addEventListener('click', () => panel(ADALAR.find(A => A.id === b.dataset.ada), true)));
+    $('oaRaflar').innerHTML = ADALAR.map(A => {
+      const os = gorunen(A); if (!os.length) return '';
+      const biten = os.filter(o => yd[o.slug]).length;
+      return `<section class="oa2-raf" id="ada-${A.id}" style="--r:${A.renk};--k:${A.koyu}">
+        <div class="oa2-raf-bas"><span class="oa2-mini">${ada(A)}</span><h2>${A.kisa || A.ad}</h2><span class="oa2-sayi">${biten}/${os.length}</span></div>
+        <div class="oa2-kartlar">${os.map(o => { const y = yd[o.slug] || 0; return `
+          <a class="oa2-kart${y ? ' bitti' : ''}" href="${o.href}">
+            <span class="oa2-resim">${karakter(o, y)}</span>
+            <b>${o.title}</b>
+            ${o.etkinlik ? '<small>etkinlik</small>' : yildizlar(y)}
+            <span class="oa2-bar"><i style="width:${Math.round(y / 3 * 100)}%"></i></span>
+          </a>`; }).join('')}</div>
+      </section>`;
+    }).join('') || '<p class="oa2-bos">Bu sınıf için henüz oyun yok.</p>';
+    $('oaRaflar').querySelectorAll('.oa2-raf').forEach(r => r.querySelectorAll('a[href]').forEach(a => geriKaydet(a, r.id.slice(4))));
   }
-  function panel(A, kaydir) {
-    acik = A; adalarCiz();
-    const yd = Seri.hesap().oyun, os = gorunen(A);
-    const ilkEksik = os.findIndex(o => !yd[o.slug]);
-    $('oaPanel').hidden = false;
-    $('oaPanel').style.setProperty('--r', A.renk); $('oaPanel').style.setProperty('--k', A.koyu);
-    $('oaPanel').innerHTML = `
-      <div class="oa-panel-bas"><div>${ada(A)}</div><div><h2>${A.ad}</h2><p>${os.length ? `${os.filter(o => yd[o.slug]).length} / ${os.length} oyun tamamlandı` : ''}</p></div><button class="oa-kapat" aria-label="Kapat">✕</button></div>
-      ${os.length ? `<ol class="oa-patika">${os.map((o, i) => {
-        const y = yd[o.slug] || 0;
-        return `<li class="${y ? 'bitti' : ''}${i === ilkEksik ? ' siradaki' : ''}">
-          <a href="${o.href}" class="oa-tas" aria-label="${o.title}">${y ? '<span class="oa-tik">✓</span>' : ''}${(window.oyunKarakter && oyunKarakter(o.href.replace('.html', ''), y)) || `<span class="oa-tas-ik">${o.icon}</span>`}</a>
-          <div class="oa-bilgi"><a href="${o.href}"><b>${o.title}</b></a><div class="oa-meta"><small>${o.grades.join(', ')}. sınıf${o.etkinlik ? ' · etkinlik' : ''}</small>${o.etkinlik ? '' : yildizlar(y)}</div>${y ? '<span class="oa-rozet-yazi">Rozet kazanıldı</span>' : ''}</div>
-          <a class="btn btn-yellow oa-basla" href="${o.href}">▶ Başla</a>
-        </li>`;
-      }).join('')}</ol>` : `<p class="oa-bos">Bu adada ${sinif}. sınıfa uygun oyun henüz yok. <button class="kz-mini" id="oaTum">Tüm sınıfları göster</button></p>`}`;
-    // Oyundan "geri" basılınca bu adanın paneline dönülsün (uygulamada önceki sayfa bilgisi gelmeyebilir)
-    $('oaPanel').querySelectorAll('.oa-patika a[href]').forEach(a => a.addEventListener('click', () => {
-      try { sessionStorage.setItem('hp-geri', JSON.stringify({ sayfa: a.getAttribute('href').split('?')[0], url: 'oyun-adasi.html?ada=' + A.id })); } catch (e) {}
-    }));
-    $('oaPanel').querySelector('.oa-kapat').addEventListener('click', () => { acik = null; $('oaPanel').hidden = true; adalarCiz(); });
-    const t = $('oaPanel').querySelector('#oaTum'); if (t) t.addEventListener('click', () => { sinif = 0; try { localStorage.setItem('hp-ada-sinif', 0); } catch (e) {} sinifCiz(); panel(A, false); });
-    if (kaydir) $('oaPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  function ciz() { hud(); sinifCiz(); gorevCiz(); raflarCiz(); }
 
-  hud(); sinifCiz(); adalarCiz();
-  const q = new URLSearchParams(location.search).get('ada'); if (q) { const A = ADALAR.find(x => x.id === q); if (A) panel(A, true); }
-  window.addEventListener('pageshow', () => { hud(); adalarCiz(); if (acik) panel(acik, false); });
+  ciz();
+  const q = new URLSearchParams(location.search).get('ada');
+  if (q && $('ada-' + q)) $('ada-' + q).scrollIntoView({ block: 'start' });
+  window.addEventListener('pageshow', e => { if (e.persisted) ciz(); });
 })();
 </script>
 </body>

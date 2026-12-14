@@ -666,12 +666,14 @@ const Seri = (() => {
     const bugunTamam = set.has(gunAd(bugun));
     const koruyucuVar = !korunan.has(hafta(bugun));
     const yildiz = Object.values(v.oyun).reduce((a, b) => a + b, 0);
-    return { seri, bugunTamam, koruyucuVar, yildiz, enUzun: Math.max(v.enUzun || 0, seri), oyun: v.oyun };
+    return { seri, bugunTamam, koruyucuVar, yildiz, enUzun: Math.max(v.enUzun || 0, seri), oyun: v.oyun, bugunOyunlar: v.bugun && v.bugun.g === gunAd(bugun) ? v.bugun.liste : [] };
   }
   function kaydet(oyun, yildiz) {
     const v = oku(), g = gunAd(new Date()), ilk = !v.gunler.includes(g);
     if (ilk) v.gunler = [...v.gunler, g].slice(-120);
     v.oyun[oyun] = Math.max(v.oyun[oyun] || 0, yildiz || 0);
+    if (!v.bugun || v.bugun.g !== g) v.bugun = { g, liste: [] };
+    if (!v.bugun.liste.includes(oyun)) v.bugun.liste.push(oyun);
     const h = hesap(v); v.enUzun = h.enUzun;
     yaz(v);
     if (ilk) setTimeout(() => toast(h.seri > 1 ? `🔥 Serin <b>${h.seri} gün</b> oldu! Yarın da gel, seriyi sürdür.` : '🔥 Bugünün hedefi tamam! Serin başladı.', 4200), 900);
