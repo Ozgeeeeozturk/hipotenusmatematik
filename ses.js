@@ -40,6 +40,15 @@ const Ses = (() => {
     o.start(bas); o.stop(bas + sure + 0.05);
   }
 
+  // Kısa gürültü patlaması (kazma vuruşu, taş kırılması)
+  function patlama({ bas, sure = 0.1, ses = 0.2, tip = 'lowpass', fr = 1200 }) {
+    const n = Math.floor(ctx.sampleRate * sure), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const k = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    k.buffer = buf; f.type = tip; f.frequency.value = fr; g.gain.value = ses;
+    k.connect(f); f.connect(g); g.connect(efektK); k.start(bas);
+  }
+
   // Efekt çalarken müziği kısa süre kıs
   function muzigiKis(saniye) {
     if (!muzikAcik) return;
@@ -75,6 +84,19 @@ const Ses = (() => {
     ziplama(t) {                                                             // kısa, yükselen "hop"
       nota({ hz: frekans(64), bas: t, sure: 0.14, tur: 'square', ses: 0.05, suzgec: 2400, kayma: 2 });
       return 0.15;
+    },
+    degnek(t) {                                                              // sihirli değnek dokunuşu: parlak, kısa "ting"
+      nota({ hz: frekans(96), bas: t, sure: 0.22, ses: 0.12 });
+      nota({ hz: frekans(103), bas: t + 0.04, sure: 0.3, ses: 0.08 });
+      nota({ hz: frekans(108), bas: t + 0.08, sure: 0.25, ses: 0.04 });
+      patlama({ bas: t, sure: 0.05, ses: 0.08, tip: 'highpass', fr: 6000 });
+      return 0.3;
+    },
+    buyu(t) {                                                                // blok parıltıya dönüşüyor: yükselen çan dizisi + hışırtı
+      [79, 84, 88, 91, 96, 100, 103].forEach((n, i) => nota({ hz: frekans(n), bas: t + i * 0.035, sure: 0.35, ses: 0.08, tur: i % 2 ? 'sine' : 'triangle' }));
+      patlama({ bas: t, sure: 0.3, ses: 0.12, tip: 'highpass', fr: 4000 });
+      nota({ hz: frekans(60), bas: t, sure: 0.3, ses: 0.1, kayma: 2 });
+      return 0.45;
     },
     parilti(t) {                                                             // sihirli parıltı: hızlı, ışıltılı yükselen tınlama dizisi
       [0, 4, 7, 12, 16, 19, 24, 19, 24, 28, 31, 36].forEach((d, i) => nota({ hz: frekans(84 + d), bas: t + i * 0.055, sure: 0.4, ses: 0.09 }));
