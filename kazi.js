@@ -134,11 +134,12 @@
 
   // ---------- Avatar (öğrencinin Avatarım sayfasındaki karakteri) ----------
   let AVS = '';
+  let TEN = '#F2C29B', KIY = '#6E58BD';
   function avatarYukle() {
     try {
       let a = null; try { a = avatarOf(typeof Auth !== 'undefined' && Auth.current ? Auth.current() : null); } catch (e) { try { a = avatarOf(null); } catch (e2) {} }
       const t = avatarTemiz(a) || AVATAR.varsayilan;
-      AVS = avatarSvg(t); return !!a;
+      AVS = avatarSvg(t); TEN = AVATAR.ten[t.ten] || TEN; KIY = AVATAR.kiyafet[t.kiyafet] || KIY; return !!a;
     } catch (e) { AVS = '<span style="font-size:2rem">🧒</span>'; return false; }
   }
   // Sihirli değnekler (eski adıyla "kazma"; kayıttaki 'kazma' alanı değneğin seviyesini tutar)
@@ -149,6 +150,16 @@
     { ad: 'Gökkuşağı değnek', renk: { sap: '#7B4FA8', yildiz: 'gok' } }
   ];
   const KILITLI = { sap: '#CFCADB', yildiz: '#E6E2EE' };
+  // Oyuncunun kolu, eli ve elindeki değnek (tek parça; omuzdan döner)
+  function elSvg(r) {
+    const id = 'kze' + (++degnekNo), gok = r.yildiz === 'gok', dolgu = gok ? `url(#${id})` : r.yildiz;
+    return `<svg class="kz-el" viewBox="0 0 100 100" aria-hidden="true">${gok ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8DC0"/><stop offset=".35" stop-color="#FFD453"/><stop offset=".65" stop-color="#8FDDC6"/><stop offset="1" stop-color="#B197FC"/></linearGradient></defs>` : ''}`
+      + `<path d="M64 68 Q74 76 84 72" fill="none" stroke="#2D2440" stroke-width="13" stroke-linecap="round"/><path d="M64 68 Q74 76 84 72" fill="none" stroke="${KIY}" stroke-width="9" stroke-linecap="round"/>`
+      + `<line x1="86" y1="78" x2="104" y2="42" stroke="#2D2440" stroke-width="7.5" stroke-linecap="round"/><line x1="86" y1="78" x2="104" y2="42" stroke="${r.sap}" stroke-width="4.2" stroke-linecap="round"/>`
+      + `<path d="M106 22 L109.6 30.6 L118.8 31.4 L111.8 37.4 L114 46.4 L106 41.6 L98 46.4 L100.2 37.4 L93.2 31.4 L102.4 30.6 Z" fill="${dolgu}" stroke="#2D2440" stroke-width="2.2" stroke-linejoin="round"/><circle cx="103" cy="31" r="1.8" fill="#fff" opacity=".85"/>`
+      + `<circle cx="90" cy="70" r="7.5" fill="${TEN}" stroke="#2D2440" stroke-width="2.4"/><path d="M85.5 67 Q90 64.5 94.5 67" fill="none" stroke="#2D2440" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`
+      + `<path class="kz-pirilti" d="M120 50 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6z" fill="#fff"/></svg>`;
+  }
   let degnekNo = 0;
   const kazmaSvg = (r, w = 34) => {
     const id = 'kzg' + (++degnekNo), gok = r.yildiz === 'gok';
@@ -188,7 +199,7 @@
     g.innerHTML = `<div class="kz-g-kart">
       <div class="kz-g-av">${AVS}${kazmaSvg(kz.renk, 46)}</div>
       <h2>Yer altına in, blokları matematikle kır!</h2>
-      <p>Her blok bir soru. Doğru cevapla bloğu kır, aşağı in. <b>Kristaller yalnızca ilk denemede</b> çıkar. Yanlışta ceza yok, ipucu var.</p>
+      <p>Her blok bir soru. Doğru cevapla, sihirli değneğinle bloğu kır ve aşağı in. <b>Kristaller yalnızca ilk denemede</b> çıkar. Yanlışta ceza yok, ipucu var.</p>
       <p class="kz-g-not">${kendi ? 'Kendi avatarınla kazıyorsun!' : 'Kendi avatarını yap, onunla kaz!'} <a href="avatarim.html">🎨 Avatarını ${kendi ? 'değiştir' : 'oluştur'}</a> · Değneğin: <b>${kz.ad}</b>${k.enDerin ? ` · En derin: <b>${k.enDerin}. kat</b>` : ''}</p>
       <div class="kz-konular">${Object.entries(KONULAR).map(([id, o]) => `<button class="kz-konu" data-k="${id}"><span>${o.ik}</span><b>${o.ad}</b><small>${o.aciklama}</small></button>`).join('')}</div>
     </div>`;
@@ -199,11 +210,11 @@
   const KATMAN = r => r < 0 ? 'hava' : r < 3 ? (r === 0 ? 'cim' : 'toprak') : r < 7 ? 'tas' : r < 10 ? 'koyu' : 'kristal';
   const SEVIYE = r => r < 3 ? 0 : r < 7 ? 1 : 2;
   function basla(konu) {
-    Object.assign(S, { konu, kaz: new Set(), kristal: {}, oy: { c: 3, r: -1 }, no: 0, ilk: 0, seri: 0, top: { lila: 0, pembe: 0, sari: 0 }, tekrar: [], soru: null, yanlis: 0, hedef: null, kilit: false, enDerin: 0, kazmaVerildi: false });
+    Object.assign(S, { konu, kaz: new Set(), kristal: {}, oy: { c: 3, r: -1 }, no: 0, ilk: 0, seri: 0, top: { lila: 0, pembe: 0, sari: 0 }, tekrar: [], soru: null, yanlis: 0, hedef: null, kilit: false, enDerin: 0, kazmaVerildi: false, sonYon: 'asagi' });
     // kristaller: derine indikçe daha sık
     for (let r = 0; r < 40; r++) for (let c = 0; c < SUT; c++) if (Math.random() < (r < 3 ? .12 : r < 7 ? .18 : .24)) S.kristal[c + ',' + r] = r < 3 ? 'lila' : r < 7 ? sec(['lila', 'pembe']) : sec(['pembe', 'sari', 'pembe']);
     $('kzGiris').hidden = true; $('kzOyun').hidden = false; $('kzSon').hidden = true;
-    ciz(); hudYaz(); bosPanel();
+    ciz(); hudYaz(); bosPanel(); sonrakiSoru(500);
     // telefonda oyun alanı ekranın başına gelsin
     if (innerWidth < 760) { const y = $('kzOyun').getBoundingClientRect().top + scrollY - 64; scrollTo({ top: y, behavior: 'smooth' }); }
   }
@@ -214,6 +225,17 @@
     if (r >= 0) { if (c > 0 && !kazildi(c - 1, r)) d.push({ c: c - 1, r, yon: 'sol' }); if (c < SUT - 1 && !kazildi(c + 1, r)) d.push({ c: c + 1, r, yon: 'sag' }); }
     return d;
   }
+  // Yolu oyun seçer: çoğunlukla aşağı; yanda kristal varsa ara sıra yana sapar (art arda iki kez yana gitmez)
+  function otoHedef() {
+    const kom = komsular(), asagi = kom.find(k => k.yon === 'asagi');
+    const yan = kom.filter(k => k.yon !== 'asagi' && S.kristal[k.c + ',' + k.r]);
+    if (yan.length && S.sonYon === 'asagi' && Math.random() < .45) return sec(yan);
+    return asagi || kom[0];
+  }
+  function sonrakiSoru(bekle) {
+    S.kilit = true;
+    setTimeout(() => { S.kilit = false; if ($('kzOyun').hidden || S.no >= TUR) return; const h = otoHedef(); S.hedef = { c: h.c, r: h.r }; S.sonYon = h.yon; soruAc(); }, bekle);
+  }
   let B = 60;
   function ciz() {
     const W = sahne.clientWidth || 420, H = sahne.clientHeight || 420;
@@ -221,30 +243,23 @@
     const gor = Math.ceil(H / B) + 1;
     // kamera: oyuncu üstten ~1/3'te dursun
     const kamR = Math.max(-2, S.oy.r - Math.floor(gor / 3));
-    const kom = komsular(), komA = new Set(kom.map(k => k.c + ',' + k.r));
     let h = '';
     for (let r = kamR; r < kamR + gor + 1; r++) for (let c = 0; c < SUT; c++) {
       const x = c * B, y = (r - kamR) * B, k = c + ',' + r, kat = KATMAN(r);
       if (kat === 'hava') { h += `<div class="kz-blok hava" style="left:${x}px;top:${y}px;width:${B}px;height:${B}px"></div>`; continue; }
       if (kazildi(c, r)) { h += `<div class="kz-blok bos" style="left:${x}px;top:${y}px;width:${B}px;height:${B}px"></div>`; continue; }
       const kr = S.kristal[k], sec_ = S.hedef && S.hedef.c === c && S.hedef.r === r;
-      h += `<button class="kz-blok ${kat}${komA.has(k) ? ' secilebilir' : ''}${sec_ ? ' hedef' : ''}${sec_ && S.yanlis ? ' catlak' : ''}" data-c="${c}" data-r="${r}" style="left:${x}px;top:${y}px;width:${B}px;height:${B}px" ${komA.has(k) ? '' : 'tabindex="-1"'} aria-label="${komA.has(k) ? 'Kazılabilir blok' : 'Blok'}">${kr ? `<span class="kz-kr">${kristalSvg(KRISTAL[kr].renk, B * .42)}</span>` : ''}</button>`;
+      h += `<div class="kz-blok ${kat}${sec_ ? ' hedef' : ''}${sec_ && S.yanlis ? ' catlak' : ''}" data-c="${c}" data-r="${r}" style="left:${x}px;top:${y}px;width:${B}px;height:${B}px">${kr ? `<span class="kz-kr">${kristalSvg(KRISTAL[kr].renk, B * .42)}</span>` : ''}</div>`;
     }
     // yeryüzü süsleri
     if (kamR <= -1) h += `<div class="kz-gunes" style="left:${W - B * 1.1}px;top:${(-2 - kamR) * B + B * .25}px;width:${B * .7}px;height:${B * .7}px"></div>`;
     // oyuncu
-    h += `<div class="kz-oyuncu" id="kzOyuncu" style="left:${S.oy.c * B}px;top:${(S.oy.r - kamR) * B}px;width:${B}px;height:${B}px"><div class="kz-av">${AVS}</div>${kazmaSvg(KAZMALAR[kayitAl().kazma || 0].renk, B * .62)}</div>`;
+    h += `<div class="kz-oyuncu" id="kzOyuncu" style="left:${S.oy.c * B}px;top:${(S.oy.r - kamR) * B}px;width:${B}px;height:${B}px"><div class="kz-av">${AVS}</div><div class="kz-ayna">${elSvg(KAZMALAR[kayitAl().kazma || 0].renk)}</div></div>`;
     // katman etiketleri
     [[0, 'Çimen'], [1, 'Toprak'], [3, 'Taş'], [7, 'Koyu taş'], [10, 'Kristal mağarası']].forEach(([r, t]) => { if (r >= kamR && r < kamR + gor) h += `<span class="kz-etiket" style="top:${(r - kamR) * B + 3}px">${t}</span>`; });
     dunya.innerHTML = h;
     dunya.style.height = (gor + 1) * B + 'px';
   }
-  dunya.addEventListener('click', e => {
-    const b = e.target.closest('.kz-blok.secilebilir'); if (!b || S.kilit) return;
-    if (S.soru && S.yanlis) { geri('🤔 Önce bu bloğun sorusunu çöz; ipucu panelde.', 'dikkat'); return; }
-    S.hedef = { c: +b.dataset.c, r: +b.dataset.r };
-    soruAc();
-  });
   let sonG = 0;
   new ResizeObserver(() => { const w = sahne.clientWidth + 'x' + sahne.clientHeight; if (sahne.clientWidth && w !== sonG && S.konu) { sonG = w; ciz(); } }).observe(sahne);
 
@@ -253,7 +268,7 @@
     $('kzKri').textContent = S.top.lila + S.top.pembe + S.top.sari;
   }
   function bosPanel(ek = '') {
-    panel.innerHTML = `${ek}<div class="kz-bos"><div class="kz-bos-ok">🪄</div><p><b>Kırmak istediğin bloğa dokun.</b><br>Yanıp sönen bloklar kazılabilir: aşağıdaki seni bir kat indirir, yandakilerde kristal olabilir.</p></div>`;
+    panel.innerHTML = `${ek}<div class="kz-bos"><div class="kz-bos-ok">🪄</div><p><b>Sıradaki blok geliyor…</b></p></div>`;
   }
   function geri(m, tur) { const g = panel.querySelector('.kz-geri'); if (g) { g.innerHTML = m; g.className = 'kz-geri ' + (tur || ''); } }
 
@@ -282,7 +297,6 @@
         <button class="btn btn-yellow kz-tamam" id="kzTamam">🪄 Kır!</button></div>`
         : `<div class="kz-secenek">${s.secenek.map((x, i) => `<button class="kz-sec" data-i="${i}">${yaz(x)}</button>`).join('')}</div>`}
       <p class="kz-geri" aria-live="polite"></p>
-      <button class="kz-vazgec" id="kzVazgec">↩ Başka blok seç</button>
     </div>`;
     if (s.yazma) {
       let v = '';
@@ -306,8 +320,6 @@
       S.klavye = null;
       panel.querySelectorAll('.kz-sec').forEach(b => b.addEventListener('click', () => { if (!b.disabled) cevapla(s.secenek[+b.dataset.i], b); }));
     }
-    $('kzVazgec').hidden = S.yanlis > 0;
-    $('kzVazgec').addEventListener('click', () => { S.soru = null; S.hedef = null; ciz(); bosPanel(); });
   }
   document.addEventListener('keydown', e => { if (S.klavye) S.klavye(e); });
 
@@ -322,6 +334,7 @@
     const oy = dunya.querySelector('.kz-oyuncu'), blok = S.hedef && dunya.querySelector(`.kz-blok[data-c="${S.hedef.c}"][data-r="${S.hedef.r}"]`);
     if (!oy) return;
     const yon = S.hedef.r > S.oy.r ? 'asagi' : S.hedef.c < S.oy.c ? 'sol' : 'sag';
+    oy.classList.toggle('solda', yon === 'sol');
     oy.classList.remove('vur', 'sol', 'sag', 'asagi'); void oy.offsetWidth;
     oy.classList.add('vur', yon); oy.style.setProperty('--vur', n);
     if (blok && !blok.querySelector('.kz-catlak')) blok.insertAdjacentHTML('beforeend', CATLAK_SVG);
@@ -363,7 +376,6 @@
       const blok = dunya.querySelector(`.kz-blok[data-c="${S.hedef.c}"][data-r="${S.hedef.r}"]`); if (blok) { blok.classList.add('catlak', 'sars'); setTimeout(() => blok.classList.remove('sars'), 450); }
       if (!S.tekrar.some(t => t.tur === s.tur)) S.tekrar.push({ tur: s.tur, kalan: 2 });
       geri(`🤔 Bir daha düşün! <span class="kz-ipucu">💡 ${s.ipucu}</span>`, 'dikkat');
-      $('kzVazgec').hidden = true;
       // ikinci yanlışta şıklar karışsın (tahmini caydırır)
       if (S.yanlis === 2 && !s.yazma) {
         s.secenek = karistir(s.secenek);
@@ -402,6 +414,7 @@
       if (S.no >= TUR) return setTimeout(bitir, 400);
       bosPanel(`<p class="kz-geri iyi">${ilk ? '✔ ' : ''}${sec(OVGU)}${ek}</p>${yeniKazma ? `<div class="kz-yeni-kazma">${kazmaSvg(yeniKazma.renk, 40)}<b>Yeni değnek: ${yeniKazma.ad}!</b><small>Üst üste 5 soruyu ilk denemede bildin.</small></div>` : ''}`);
       if (yeniKazma) ses('tebrik');
+      sonrakiSoru(yeniKazma ? 2400 : 900);
     }, 1250);
   }
 

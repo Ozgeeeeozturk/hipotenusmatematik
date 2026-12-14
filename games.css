@@ -3031,3 +3031,15 @@ a.sp-kat-k{text-decoration:none}
 .kz-isik{position:absolute;z-index:5;pointer-events:none;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:kz-isik .6s cubic-bezier(.2,.6,.4,1) forwards}
 .kz-isik.buyuk{animation-duration:.9s}
 @keyframes kz-isik{from{transform:translate(-50%,-50%) scale(.4)}40%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1.1);opacity:0}}
+/* Blok Kazısı: öğrencinin kolu, eli ve değneği (omuzdan döner) */
+.kz-ayna{position:absolute;inset:0;pointer-events:none}
+.kz-oyuncu.solda .kz-ayna{transform:scaleX(-1)}
+.kz-el{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:64% 68%;animation:kz-el-dur 2.4s ease-in-out infinite}
+@keyframes kz-el-dur{50%{transform:rotate(-6deg)}}
+.kz-oyuncu.vur .kz-el{animation:kz-el-vur .2s ease-in-out calc(var(--vur) * 1)}
+.kz-oyuncu.vur.asagi .kz-el{animation-name:kz-el-vur-asagi}
+@keyframes kz-el-vur{0%{transform:rotate(-40deg)}50%{transform:rotate(28deg)}100%{transform:rotate(-8deg)}}
+@keyframes kz-el-vur-asagi{0%{transform:rotate(-30deg)}50%{transform:rotate(55deg)}100%{transform:rotate(10deg)}}
+.kz-el .kz-pirilti{transform-origin:120px 54px}
+.kz-blok.hedef{outline:5px solid #FFB020;outline-offset:-5px;z-index:2;animation:kz-nabiz2 1.2s ease-in-out infinite}
+@keyframes kz-nabiz2{50%{outline-color:#FFE27A}}
