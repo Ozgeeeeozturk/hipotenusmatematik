@@ -349,6 +349,23 @@ function initPage() {
   trackPlays();
 }
 
+// ---- Oyun başlamadan önce koyu lila ekranda 3, 2, 1 ----
+function geriSayim() {
+  if (document.querySelector('.gs-perde')) return;
+  const p = document.createElement('div'); p.className = 'gs-perde'; p.setAttribute('aria-hidden', 'true');
+  p.innerHTML = '<b></b>';
+  document.body.appendChild(p);
+  const b = p.firstChild;
+  const sayilar = [3, 2, 1];
+  const goster = i => {
+    if (i >= sayilar.length) { p.classList.add('bitti'); setTimeout(() => p.remove(), 350); return; }
+    b.textContent = sayilar[i];
+    b.classList.remove('vur'); void b.offsetWidth; b.classList.add('vur');
+    setTimeout(() => goster(i + 1), 800);
+  };
+  goster(0);
+}
+
 // ---- Oyun kaydı (öğretmen takibi için): açılışı ve her bitiş ekranını puanıyla kaydeder ----
 // Tüm oyunlar bitişte .g-result içinde ".g-score <b>puan</b><span>/ toplam</span>" gösterir; puan oradan okunur.
 function trackPlays() {
@@ -359,6 +376,7 @@ function trackPlays() {
   const game = page === 'oyun' ? (aid ? `oyun:${aid}` : null) : page;
   if (!game) return;
   const title = () => (document.querySelector('.play-head h1') || {}).textContent || document.title.split('|')[0];
+  geriSayim();
   let opened = false;
   const open = () => { if (!opened && Auth.current()) { opened = true; Classes.track(game, title(), 'acti'); } };
   // Öğretmen etkinliklerinde başlık sunucudan gelince yazılır; kısa bir gecikmeyle kaydet
@@ -384,6 +402,7 @@ function trackPlays() {
       duello.bitti(score, total);
       if (kayit) kayit.then(() => odevKontrol(game));
       kupaKur(r, game, score, total, yildiz);
+      bitisSusle(r, game, score, total, yildiz);
       // 🏆 Skor tablosu (Bilgi Şovu kendi ekranında kurar; öğretmen etkinliklerinde ve 100'den büyük toplamlarda yok)
       if (!r.querySelector('.sk-alan') && /^[a-z0-9-]{1,40}$/.test(game) && Number.isFinite(score) && total >= 1 && total <= 100 && score <= total) {
         const alan = document.createElement('div'); alan.className = 'sk-alan';
@@ -393,6 +412,91 @@ function trackPlays() {
       }
     });
   }).observe(stage, { childList: true, subtree: true });
+}
+
+// ---- Günlük yıldız hedefi: 5 seviye, her seviye 5 yıldız (bir oyun en çok 3 yıldız) ----
+const GUNLUK_HEDEF = { seviye: 5, adim: 5 };
+function gunlukHedef(y) {
+  const { seviye, adim } = GUNLUK_HEDEF, tam = seviye * adim;
+  y = Math.max(0, Math.min(tam, y || 0));
+  const biten = Math.floor(y / adim);
+  return { y, biten, aktif: Math.min(seviye, biten + 1), icinde: biten >= seviye ? adim : y - biten * adim, adim, seviye, kalanOyun: Math.ceil((tam - y) / 3), bitti: y >= tam };
+}
+const hediyeSvg = acik => `<svg viewBox="0 0 120 120" class="gh-hediye${acik ? ' acik' : ''}" aria-hidden="true">
+  <g class="gh-govde"><rect x="22" y="56" width="76" height="52" rx="8" fill="#F06AAE"/><rect x="22" y="56" width="76" height="52" rx="8" fill="url(#ghCizgi)" opacity=".35"/>
+  <rect x="53" y="56" width="14" height="52" fill="#7FB8F0"/></g>
+  <g class="gh-kapak"><rect x="16" y="42" width="88" height="18" rx="6" fill="#FF8DC0"/><rect x="53" y="42" width="14" height="18" fill="#9FCBF5"/>
+  <path d="M60 42 C44 20 26 26 34 38 C38 44 52 43 60 42 Z M60 42 C76 20 94 26 86 38 C82 44 68 43 60 42 Z" fill="#7FB8F0" stroke="#5A93D6" stroke-width="2"/>
+  <path d="M60 64 l5 10 11 1.6 -8 7.8 1.9 11 -9.9 -5.2 -9.9 5.2 1.9 -11 -8 -7.8 11 -1.6 Z" fill="#FFC83D" stroke="#E0A000" stroke-width="2" transform="translate(0 -16)"/></g>
+  <defs><pattern id="ghCizgi" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#fff"/></pattern></defs>
+</svg>`;
+function gunlukHedefGoster(onceki, simdi) {
+  if (simdi <= onceki || document.querySelector('.gh-perde')) return;
+  const a = gunlukHedef(onceki), b = gunlukHedef(simdi), atladi = b.biten > a.biten;
+  const perde = document.createElement('div'); perde.className = 'gh-perde'; perde.setAttribute('role', 'dialog'); perde.setAttribute('aria-label', 'Günlük yıldız hedefi');
+  const yuzde = h => Math.round(h.icinde / h.adim * 100);
+  perde.innerHTML = `<div class="gh-kutu">
+    <div class="gh-daire">${hediyeSvg(atladi)}${atladi ? '<span class="gh-isik"></span>' : ''}</div>
+    <div class="gh-cubuk"><span class="gh-yildiz">★</span><span class="gh-dolgu" style="width:${atladi ? 100 : yuzde(a)}%"></span><b>${atladi ? b.adim : b.icinde}/${b.adim}</b></div>
+    <div class="gh-seviyeler">${[...Array(b.seviye)].map((_, i) => `<i class="${i < b.biten ? 'tam' : i === b.biten ? 'su' : ''}">${i + 1}</i>`).join('')}</div>
+    <p class="gh-yazi">${atladi ? `🎉 <b>${b.biten}. seviye</b> tamamlandı!` : `Bugün <b>${b.aktif}. seviyedesin</b>`}<br>
+      <span>${b.bitti ? '🏆 Bugünün 5 seviyesi de tamam! Yarın yeni hedef seni bekliyor.' : `5. seviyeye ulaşmak için en az <b>${b.kalanOyun} oyun</b> daha oyna`}</span></p>
+    <button class="gh-ok" aria-label="Devam et">➜</button>
+  </div>`;
+  document.body.appendChild(perde);
+  const dolgu = perde.querySelector('.gh-dolgu');
+  requestAnimationFrame(() => setTimeout(() => { dolgu.style.width = (atladi ? 100 : yuzde(b)) + '%'; }, 250));
+  if (atladi) setTimeout(() => { try { konfetiPatlat(perde.querySelector('.gh-daire')); } catch (e) {} }, 500);
+  const kapat = () => { perde.classList.add('kapan'); setTimeout(() => perde.remove(), 250); };
+  perde.querySelector('.gh-ok').addEventListener('click', kapat);
+  perde.addEventListener('click', e => { if (e.target === perde) kapat(); });
+  perde.querySelector('.gh-ok').focus({ preventScroll: true });
+}
+
+// ---- Ortak bitiş ekranı: doğru/yanlış sayısı, sevinen avatar ve "Sıradaki oyun" düğmesi ----
+function siradakiOyun(game) {
+  let sinif = 0;
+  try { sinif = +(localStorage.getItem('hp-ada-sinif') || 0); } catch (e) {}
+  if (!sinif) { const u = Auth.current(); sinif = (u && +u.grade) || 0; }
+  const bugun = Seri.hesap().bugunOyunlar || [];
+  const gorev = gunGoreviListe(sinif).find(o => o.slug !== game && !bugun.includes(o.slug));
+  if (gorev) return { o: gorev, gorev: true };
+  const sira = ADA_LISTESI.flatMap(A => adaGorunen(A, sinif)).filter(o => !o.etkinlik);
+  if (!sira.length) return null;
+  const i = sira.findIndex(o => o.slug === game);
+  const o = sira[(i + 1) % sira.length];
+  return o && o.slug !== game ? { o, gorev: false } : null;
+}
+function bitisSusle(r, game, score, total, yildiz) {
+  if (r.classList.contains('g-v2') || game.includes(':')) return;
+  r.classList.add('g-v2');
+  if (yildiz > 0) { const s = Seri.hesap().bugunYildiz; setTimeout(() => gunlukHedefGoster(s - yildiz, s), 1700); }
+  // Doğru / yanlış sayısı (puan bir soru sayısıysa)
+  if (Number.isFinite(score) && Number.isFinite(total) && total >= 1 && total <= 100 && score <= total && !r.querySelector('.g-dy')) {
+    const dy = document.createElement('div'); dy.className = 'g-dy';
+    dy.innerHTML = `<span class="d">✔ <b>${score}</b></span><span class="y">✖ <b>${total - score}</b></span>`;
+    const st = r.querySelector('.g-stars');
+    st ? st.insertAdjacentElement('afterend', dy) : r.prepend(dy);
+  }
+  // Öğrencinin avatarı sevinir (avatarı yoksa neşeli yüz)
+  if (!r.querySelector('.g-av')) {
+    const av = document.createElement('div'); av.className = 'g-av y' + yildiz; av.setAttribute('aria-hidden', 'true');
+    let ciz = '';
+    try { const a = avatarOf(Auth.current()); if (a) ciz = avatarSvg(Object.assign({}, a, { agiz: yildiz >= 2 ? 'kahkaha' : 'gulumse', goz: yildiz >= 3 ? 'mutlu' : a.goz })); } catch (e) {}
+    av.innerHTML = (ciz || `<span class="g-av-yuz">${yildiz >= 3 ? '🥳' : yildiz >= 2 ? '😄' : '🙂'}</span>`) + '<i class="p1">✦</i><i class="p2">✦</i><i class="p3">✦</i>';
+    const h2 = r.querySelector('h2');
+    h2 ? h2.insertAdjacentElement('afterend', av) : r.querySelector('.g-dy, .g-stars') ? (r.querySelector('.g-dy') || r.querySelector('.g-stars')).insertAdjacentElement('afterend', av) : r.prepend(av);
+  }
+  // Sıradaki oyun düğmesi
+  const btns = r.querySelector('.g-result-btns');
+  const s = siradakiOyun(game);
+  if (btns && s && !btns.querySelector('.g-sonraki')) {
+    const a = document.createElement('a');
+    a.className = 'btn g-sonraki'; a.href = s.o.href;
+    a.innerHTML = `<span>${s.gorev ? '🎯 Görevdeki oyun' : 'Sıradaki oyun'}</span><b>${esc(s.o.title)} ➜</b>`;
+    a.addEventListener('click', () => { try { sessionStorage.setItem('hp-geri', JSON.stringify({ sayfa: s.o.href, url: 'oyun-adasi.html' })); } catch (e) {} });
+    btns.appendChild(a);
+  }
 }
 
 // Kupanın içinden her yöne konfeti patlaması
@@ -436,7 +540,7 @@ function kupaKur(r, game, score, total, yildiz) {
       } catch (e) {}
     }
     if (!iyi || !document.contains(kupa)) return;
-    setTimeout(() => { konfetiPatlat(kupa); if (yildiz < 2) confetti(); }, 700);
+    setTimeout(() => { const av = r.querySelector(".g-av"); konfetiPatlat(av && av.offsetParent ? av : kupa); if (yildiz < 2) confetti(); }, 700);
   })();
 }
 
@@ -666,20 +770,48 @@ const Seri = (() => {
     const bugunTamam = set.has(gunAd(bugun));
     const koruyucuVar = !korunan.has(hafta(bugun));
     const yildiz = Object.values(v.oyun).reduce((a, b) => a + b, 0);
-    return { seri, bugunTamam, koruyucuVar, yildiz, enUzun: Math.max(v.enUzun || 0, seri), oyun: v.oyun, bugunOyunlar: v.bugun && v.bugun.g === gunAd(bugun) ? v.bugun.liste : [] };
+    return { seri, bugunTamam, koruyucuVar, yildiz, enUzun: Math.max(v.enUzun || 0, seri), oyun: v.oyun, bugunOyunlar: v.bugun && v.bugun.g === gunAd(bugun) ? v.bugun.liste : [], bugunYildiz: v.bugun && v.bugun.g === gunAd(bugun) ? (v.bugun.yildiz || 0) : 0 };
   }
   function kaydet(oyun, yildiz) {
     const v = oku(), g = gunAd(new Date()), ilk = !v.gunler.includes(g);
     if (ilk) v.gunler = [...v.gunler, g].slice(-120);
     v.oyun[oyun] = Math.max(v.oyun[oyun] || 0, yildiz || 0);
-    if (!v.bugun || v.bugun.g !== g) v.bugun = { g, liste: [] };
+    if (!v.bugun || v.bugun.g !== g) v.bugun = { g, liste: [], yildiz: 0 };
     if (!v.bugun.liste.includes(oyun)) v.bugun.liste.push(oyun);
+    v.bugun.yildiz = (v.bugun.yildiz || 0) + Math.max(0, Math.min(3, yildiz || 0));
     const h = hesap(v); v.enUzun = h.enUzun;
     yaz(v);
     if (ilk) setTimeout(() => toast(h.seri > 1 ? `🔥 Serin <b>${h.seri} gün</b> oldu! Yarın da gel, seriyi sürdür.` : '🔥 Bugünün hedefi tamam! Serin başladı.', 4200), 900);
   }
   return { hesap, kaydet };
 })();
+
+// ---- Oyun Adası: adalar ve oyun sırası (Oyun Adası sayfası ve bitiş ekranındaki "Sıradaki oyun" kullanır) ----
+const ADA_EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Zıpla: Negatif Kesirler', text: 'Negatif kesirleri sayı doğrusunda doğru uçtan say', grades: [7], etkinlik: true } };
+const ADA_LISTESI = [
+  { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'kare-bahce'] },
+  { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'geometri-sovu'] },
+  { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'yanilgi-negatif-kesir', 'limonata-orani'] },
+  { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum', 'ucgen-elemanlari', 'donusum', 'benzerlik'] },
+  { id: 'cebir', ad: 'Cebir Adası', renk: '#A9DBF7', koyu: '#2C7FB8', x: 74, y: 68, oyunlar: ['terazi', 'cebir-karolari', 'esitsizlik'] },
+  { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'veri-dedektifi', 'olasilik-carki', 'esit-aralik', 'fayans'] },
+];
+function adaOyunu(slug) {
+const h = slug + '.html', b = BUILTIN_GAMES.find(g => g.href === h);
+return b ? { slug, href: h, icon: b.icon, title: b.title, text: b.text, grades: b.grades } : ADA_EK[h] ? Object.assign({ slug, href: h }, ADA_EK[h]) : null;
+}
+const adaGorunen = (A, sinif) => A.oyunlar.map(adaOyunu).filter(o => o && (!sinif || o.grades.includes(sinif)));
+// Günün görevi: her gün, seçili sınıfa göre farklı adalardan 3 oyun
+function gunGoreviListe(sinif) {
+  const gun = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const adalar = ADA_LISTESI.map(A => adaGorunen(A, sinif)).filter(l => l.length);
+  const secilen = [];
+  for (let i = 0; secilen.length < 3 && i < 12 && adalar.length; i++) {
+    const l = adalar[(gun + i) % adalar.length], o = l[(gun * 7 + i * 3) % l.length];
+    if (!secilen.some(s => s.slug === o.slug)) secilen.push(o);
+  }
+  return secilen;
+}
 
 // ---- Çalışma kâğıtları (PDF) ----
 const WORKSHEETS = [

@@ -52,6 +52,7 @@
   <h1 class="oa2-baslik">🏝️ Oyun Adası</h1>
   <div class="oa2-sinif" role="group" aria-label="Sınıf seç" id="oaSinif"></div>
   <section class="oa2-gorev" id="oaGorev" aria-label="Günün görevi"></section>
+  <section class="oa2-hedef" id="oaHedef" aria-label="Günlük yıldız hedefi"></section>
   <div id="oaRaflar"></div>
 </main>
 
@@ -65,19 +66,7 @@
 initPage();
 (function () {
   const $ = id => document.getElementById(id);
-  const EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Zıpla: Negatif Kesirler', text: 'Negatif kesirleri sayı doğrusunda doğru uçtan say', grades: [7], etkinlik: true } };
-  const ADALAR = [
-    { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'kare-bahce'] },
-    { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'geometri-sovu'] },
-    { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'yanilgi-negatif-kesir', 'limonata-orani'] },
-    { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum', 'ucgen-elemanlari', 'donusum', 'benzerlik'] },
-    { id: 'cebir', ad: 'Cebir Adası', renk: '#A9DBF7', koyu: '#2C7FB8', x: 74, y: 68, oyunlar: ['terazi', 'cebir-karolari', 'esitsizlik'] },
-    { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'veri-dedektifi', 'olasilik-carki', 'esit-aralik', 'fayans'] },
-  ];
-  const oyun = slug => {
-    const h = slug + '.html', b = BUILTIN_GAMES.find(g => g.href === h);
-    return b ? { slug, href: h, icon: b.icon, title: b.title, text: b.text, grades: b.grades } : EK[h] ? Object.assign({ slug, href: h }, EK[h]) : null;
-  };
+  const ADALAR = ADA_LISTESI, oyun = adaOyunu;
 
   // ---- Ada çizimleri (özgün SVG) ----
   function ada(A) {
@@ -212,17 +201,7 @@ initPage();
       ciz();
     }));
   }
-  // Günün görevi: her gün, seçili sınıfa göre farklı adalardan 3 oyun
-  function gunGorevi() {
-    const gun = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-    const adalar = ADALAR.map(gorunen).filter(l => l.length);
-    const secilen = [];
-    for (let i = 0; secilen.length < 3 && i < 12 && adalar.length; i++) {
-      const l = adalar[(gun + i) % adalar.length], o = l[(gun * 7 + i * 3) % l.length];
-      if (!secilen.some(s => s.slug === o.slug)) secilen.push(o);
-    }
-    return secilen;
-  }
+  const gunGorevi = () => gunGoreviListe(sinif);
   function gorevCiz() {
     const liste = gunGorevi(), bugun = Seri.hesap().bugunOyunlar || [];
     const biten = liste.filter(o => bugun.includes(o.slug)).length, sonraki = liste.find(o => !bugun.includes(o.slug));
@@ -250,7 +229,14 @@ initPage();
     }).join('') || '<p class="oa2-bos">Bu sınıf için henüz oyun yok.</p>';
     $('oaRaflar').querySelectorAll('.oa2-raf').forEach(r => r.querySelectorAll('a[href]').forEach(a => geriKaydet(a, r.id.slice(4))));
   }
-  function ciz() { hud(); sinifCiz(); gorevCiz(); raflarCiz(); }
+  function hedefCiz() {
+    const d = gunlukHedef(Seri.hesap().bugunYildiz);
+    $('oaHedef').innerHTML = `${hediyeSvg(d.bitti)}
+      <div class="oa2-hedef-bas"><span>⭐ Günlük Hedef</span><span>Seviye ${d.aktif}/${d.seviye}</span></div>
+      <div class="oa2-hedef-bar"><i style="width:${Math.round(d.icinde / d.adim * 100)}%"></i><b>${d.icinde}/${d.adim} ★</b></div>
+      <small>${d.bitti ? '🏆 Bugünün 5 seviyesi de tamam!' : `5. seviyeye ulaşmak için en az ${d.kalanOyun} oyun daha`}</small>`;
+  }
+  function ciz() { hud(); sinifCiz(); gorevCiz(); hedefCiz(); raflarCiz(); }
 
   ciz();
   const q = new URLSearchParams(location.search).get('ada');
