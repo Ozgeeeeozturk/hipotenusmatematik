@@ -3053,3 +3053,30 @@ a.sp-kat-k{text-decoration:none}
 .kz-isin{animation:kz-isin .45s ease-in-out forwards!important}
 @keyframes kz-isin{from{transform:translate(-50%,-50%) scale(.6);opacity:0}20%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(180deg) scale(1);opacity:.2}}
 .kz-catlak{filter:drop-shadow(0 0 2px #FFD453) drop-shadow(0 0 4px #fff)}
+/* Blok Kazısı: çatal ve tüneller */
+.kz-deger{position:relative;display:grid;justify-items:center;gap:0;line-height:1}
+.kz-deger>span{font:800 clamp(.7rem,1.6vw,.95rem) 'Baloo 2',cursive;color:#3D2A73;background:rgba(255,255,255,.85);border-radius:8px;padding:0 4px;margin-top:-3px}
+.kz-deger.eksi>span{color:#fff;background:#4A4060}
+.kz-deger .kz-kes{font-size:.85em}
+.kz-blok.tunel{outline:3px dashed #FFD453;outline-offset:-3px}
+.kz-blok.tunel.secildi{outline:4px solid #FFD453}
+.kz-blok.tunel.soluk{opacity:.55}
+.kz-tabela{position:absolute;z-index:4;transform:translateX(-50%);font:800 .8rem 'Baloo 2',cursive;color:#5B3C88;background:#FFE27A;border:2px solid #C98A00;border-radius:8px;padding:0 8px;white-space:nowrap;pointer-events:none}
+.kz-tabela.secildi{background:#fff;border-color:#7B4FA8}
+.kz-tuneller{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kz-tunel-sec{display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:16px;border:3px solid #7B4FA8;border-bottom-width:6px;background:#F1EAFA;cursor:pointer;font-family:'Nunito',sans-serif;color:#2D2440}
+.kz-tunel-sec:hover{background:#E7D8FF;transform:translateY(-2px)}
+.kz-tunel-sec b{font:800 1rem 'Baloo 2',cursive;color:#5B3C88}
+.kz-dler{display:grid;gap:4px;justify-items:center}
+.kz-d{font:800 1.1rem 'Baloo 2',cursive;padding:1px 8px;border-radius:999px;background:#E3F9EF;color:#1F7A5A}
+.kz-d.eksi{background:#4A4060;color:#fff}
+.kz-catal-not{margin:10px 0 0;font-size:.85rem;color:#5E5670;font-weight:700}
+.kz-catal-not .kz-d{font-size:.85rem}
+.kz-ozet{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:6px}
+.kz-ozet li{padding:6px 10px;border-radius:12px;background:#F4F1F9;font-weight:600;line-height:1.7;color:#2D2440!important}
+.kz-ozet li b{color:#5B3C88}
+.kz-ozet li.en{background:#FFF4CC;border:2px solid #F2A900}
+.kz-ozet li.sen{outline:2px solid #7B4FA8}
+.kz-s-kr.eksi{color:#4A4060}
+.kz-catal .kz-tamam{display:block;margin:0 auto}
+@media (max-width:760px){.kz-tunel-sec{padding:6px 2px;gap:4px}.kz-dler{grid-auto-flow:column;gap:2px}.kz-d{font-size:.9rem;padding:1px 4px}.kz-catal .kz-s-tur{display:none}.kz-catal .kz-s-metin{font-size:1.05rem;margin:0 0 8px}.kz-catal-not{font-size:.78rem}}
