@@ -227,15 +227,15 @@
   const toplamDiz = d => d.reduce((s, v) => top(s, v), K(0));
   const buyuk = (a, b) => a.p * b.q - b.p * a.q; // >0 ise a büyük
   function tunelDegerleri(tur) {
-    const poz = tur === 'tam' ? [1, 2, 3, 4, 5, 6].map(n => K(n)) : [[1, 4], [1, 2], [3, 4], [1, 1], [5, 4], [3, 2], [2, 1]].map(([p, q]) => K(p, q));
-    const neg = tur === 'tam' ? [1, 2, 3, 4, 5].map(n => K(-n)) : [[1, 4], [1, 2], [3, 4], [1, 1], [5, 4], [3, 2]].map(([p, q]) => K(-p, q));
+    // taş puanları her iki konuda da 50, 100, 150, 200 (kara taşlar −50 … −200)
+    const poz = [50, 100, 150, 200].map(n => K(n)), neg = [50, 100, 150, 200].map(n => K(-n));
     for (let d = 0; d < 300; d++) {
       const tl = [0, 1, 2].map(() => { const n = Math.random() < .7 ? 1 : 2; return karistir([...Array(TUNEL_BOY - n)].map(() => sec(poz)).concat([...Array(n)].map(() => sec(neg)))); });
       const t = tl.map(toplamDiz), sira = [0, 1, 2].sort((a, b) => buyuk(t[b], t[a]));
       const fark1 = buyuk(t[sira[0]], t[sira[1]]) / (t[sira[0]].q * t[sira[1]].q), fark2 = buyuk(t[sira[1]], t[sira[2]]);
       if (fark1 <= 0 || fark2 === 0) continue;
       if (t[sira[0]].p <= 0) continue;                            // en iyi tünel kazançlı olsun                     // en büyük tek olsun, toplamlar farklı olsun
-      if (fark1 > (tur === 'tam' ? 3 : 1)) continue;                // fark küçük kalsın: gerçekten hesaplamak gereksin
+      if (fark1 > 150) continue;                // fark küçük kalsın: gerçekten hesaplamak gereksin
       // en büyük tek sayıyı içeren tünel her zaman en iyi olmasın
       const enBuyukTek = tl.map(x => x.reduce((m, v) => buyuk(v, m) > 0 ? v : m, K(-99)));
       const tekSira = [0, 1, 2].sort((a, b) => buyuk(enBuyukTek[b], enBuyukTek[a]))[0];
@@ -268,10 +268,10 @@
     const c = S.catal; if (!c || c.secilen !== null || S.kilit) return;
     c.secilen = i; S.catalSay++;
     const dogru = i === c.en;
-    if (dogru) { S.catalDogru++; S.puan = top(S.puan, K(1)); ses('parilti'); } else ses('ziplama');
+    if (dogru) { S.catalDogru++; S.puan = top(S.puan, K(50)); ses('parilti'); } else ses('ziplama');
     const ozet = TUNEL_AD.map((ad, j) => `<li class="${j === c.en ? 'en' : ''}${j === i ? ' sen' : ''}"><b>${ad}:</b> ${c.tl[j].map((v, n) => (n ? (v.p < 0 ? ' + ' + yaz(v, true) : ' + ' + yaz(v)) : yaz(v))).join('')} = <b>${yaz(c.t[j])}</b>${j === c.en ? ' ⭐' : ''}</li>`).join('');
     panel.innerHTML = `<div class="kz-soru-kart kz-catal">
-      <p class="kz-geri ${dogru ? 'iyi' : 'dikkat'}">${dogru ? '🎯 Doğru hesap! En kazançlı tünel bu. <b>+1 bonus kristal</b>' : `🤔 Bu tünel ${yaz(c.t[i])} getirir; <b>${TUNEL_AD[c.en]} tünel</b> ${yaz(c.t[c.en])} getirirdi.`}</p>
+      <p class="kz-geri ${dogru ? 'iyi' : 'dikkat'}">${dogru ? '🎯 Doğru hesap! En kazançlı tünel bu. <b>+50 bonus kristal</b>' : `🤔 Bu tünel ${yaz(c.t[i])} getirir; <b>${TUNEL_AD[c.en]} tünel</b> ${yaz(c.t[c.en])} getirirdi.`}</p>
       <ul class="kz-ozet">${ozet}</ul>
       <button class="btn btn-yellow kz-tamam" id="kzTunelGir">⬇️ Tünele gir</button>
     </div>`;
