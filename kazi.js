@@ -270,7 +270,7 @@
     const dogru = i === c.en;
     if (dogru) { S.catalDogru++; S.puan = top(S.puan, K(50)); ses('parilti'); } else ses('ziplama');
     panel.innerHTML = `<div class="kz-soru-kart kz-catal">
-      <p class="kz-geri ${dogru ? 'iyi' : 'dikkat'}">${dogru ? '🎯 Doğru hesap! En kazançlı tünel bu. <b>+50 bonus kristal</b>' : `🤔 Bu tünel ${yaz(c.t[i])} getirir; <b>${TUNEL_AD[c.en]} tünel</b> ${yaz(c.t[c.en])} getirirdi.`}</p>
+      ${dogru ? '<p class="kz-geri iyi">🎯 Doğru hesap! En kazançlı tünel bu. <b>+50 bonus kristal</b></p>' : ''}
       <button class="btn btn-yellow kz-tamam" id="kzTunelGir">⬇️ Tünele gir</button>
     </div>`;
     hudYaz(); ciz();
