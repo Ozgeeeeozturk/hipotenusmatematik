@@ -981,3 +981,10 @@ html.uygulamada .magaza-rozet{display:none}
 .kat-btn.k-sinif{--kb:#F06AAE;--ky:#7A1F4E}
 .kat-baslik{margin:0 0 16px;cursor:default}
 .kat-baslik:hover,.kat-baslik:active{transform:none;border-bottom-width:8px}
+/* Kategori düğmeleri: pastel dolu renkler (Sınıflar lila, Oyunlar nane, Materyaller pembe, Tarih sarı) */
+.kat-btn{background:var(--kz,#fff)}
+.kat-btn .kat-ik{background:#fff}
+.kat-btn.k-sinif{--kb:#8E6FE0;--ky:#3D2A73;--kz:#E7D8FF}
+.kat-btn.k-oyun{--kb:#3FC1A6;--ky:#14563F;--kz:#C9F5E3}
+.kat-btn.k-mat{--kb:#F06AAE;--ky:#7A1F4E;--kz:#FFD9E6}
+.kat-btn.k-tar{--kb:#F2B705;--ky:#5C4600;--kz:#FFF0B3}
