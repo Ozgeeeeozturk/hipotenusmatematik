@@ -341,11 +341,12 @@
     for (let i = 0; i < n; i++) setTimeout(() => {
       ses('degnek');
       if (!blok) return;
-      isilti(blok, 4, false);
+      isin(oy, blok);
+      setTimeout(() => isilti(blok, 3, false), 220);
       blok.dataset.kirik = Math.min(3, (+blok.dataset.kirik || 0) + 1);
       blok.classList.remove('titre'); void blok.offsetWidth; blok.classList.add('titre');
-    }, 110 + i * 200);
-    setTimeout(() => oy.classList.remove('vur'), n * 200 + 80);
+    }, 150 + i * 330);
+    setTimeout(() => oy.classList.remove('vur'), n * 330 + 150);
   }
   // Işıltı: bloğun içinden saçılan küçük yıldızlar. buyuk=true → blok tamamen parıltıya dönüşür
   const ISIK_RENK = ['#FFD453', '#FFFFFF', '#FF8DC0', '#B197FC', '#8FDDC6'];
@@ -357,6 +358,17 @@
       const a = Math.random() * Math.PI * 2, d = B * (buyuk ? 0.55 + Math.random() * 0.75 : 0.3 + Math.random() * 0.35), s = B * (buyuk ? 0.16 + Math.random() * 0.14 : 0.1 + Math.random() * 0.08);
       p.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${ISIK_RENK[i % ISIK_RENK.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - B * (buyuk ? .35 : .15)}px;--r:${Math.random() * 360}deg`;
       dunya.appendChild(p); setTimeout(() => p.remove(), 950);
+    }
+  }
+  // Değnek ucundan bloğa süzülen küçük ışık yıldızları
+  function isin(oy, blok) {
+    const x0 = parseFloat(oy.style.left) + B * (oy.classList.contains('solda') ? -.1 : 1.1), y0 = parseFloat(oy.style.top) + B * .25;
+    const x1 = parseFloat(blok.style.left) + B / 2, y1 = parseFloat(blok.style.top) + B / 2;
+    for (let i = 0; i < 3; i++) {
+      const p = document.createElement('span'); p.className = 'kz-isik kz-isin';
+      const s = B * .16;
+      p.style.cssText = `left:${x0}px;top:${y0}px;width:${s}px;height:${s}px;background:${ISIK_RENK[i]};--dx:${x1 - x0}px;--dy:${y1 - y0}px;animation-delay:${i * 60}ms`;
+      dunya.appendChild(p); setTimeout(() => p.remove(), 700);
     }
   }
   function parcala(blok) {
@@ -373,7 +385,7 @@
     if (!esit(x, s.c)) {
       S.yanlis++; vur(1); setTimeout(() => ses('yanlis'), 180); S.seri = 0;
       if (btn) { btn.classList.add('hata'); btn.disabled = true; }
-      const blok = dunya.querySelector(`.kz-blok[data-c="${S.hedef.c}"][data-r="${S.hedef.r}"]`); if (blok) { blok.classList.add('catlak', 'sars'); setTimeout(() => blok.classList.remove('sars'), 450); }
+      const blok = dunya.querySelector(`.kz-blok[data-c="${S.hedef.c}"][data-r="${S.hedef.r}"]`); if (blok) { blok.classList.add('catlak'); }
       if (!S.tekrar.some(t => t.tur === s.tur)) S.tekrar.push({ tur: s.tur, kalan: 2 });
       geri(`🤔 Bir daha düşün! <span class="kz-ipucu">💡 ${s.ipucu}</span>`, 'dikkat');
       // ikinci yanlışta şıklar karışsın (tahmini caydırır)
@@ -400,7 +412,7 @@
       ses('buyu'); parcala(blok);
       if (blok) { blok.classList.add('kiriliyor'); if (ilk && kr) blok.classList.add('kristalli'); }
       setTimeout(() => ses(ilk && kr ? 'parilti' : 'dogru'), 250);
-    }, 620);
+    }, 1050);
     // kazma geliştirme: üst üste 4 ilk deneme doğrusu
     const kay = kayitAl();
     let yeniKazma = null;
@@ -415,7 +427,7 @@
       bosPanel(`<p class="kz-geri iyi">${ilk ? '✔ ' : ''}${sec(OVGU)}${ek}</p>${yeniKazma ? `<div class="kz-yeni-kazma">${kazmaSvg(yeniKazma.renk, 40)}<b>Yeni değnek: ${yeniKazma.ad}!</b><small>Üst üste 5 soruyu ilk denemede bildin.</small></div>` : ''}`);
       if (yeniKazma) ses('tebrik');
       sonrakiSoru(yeniKazma ? 2400 : 900);
-    }, 1250);
+    }, 1750);
   }
 
   function bitir() {

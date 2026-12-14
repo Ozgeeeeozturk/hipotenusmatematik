@@ -3043,3 +3043,13 @@ a.sp-kat-k{text-decoration:none}
 .kz-el .kz-pirilti{transform-origin:120px 54px}
 .kz-blok.hedef{outline:5px solid #FFB020;outline-offset:-5px;z-index:2;animation:kz-nabiz2 1.2s ease-in-out infinite}
 @keyframes kz-nabiz2{50%{outline-color:#FFE27A}}
+/* Blok Kazısı: yumuşak büyü (sert vuruş yerine nazik dokunuş) */
+.kz-oyuncu.vur .kz-el,.kz-oyuncu.vur.asagi .kz-el{animation:kz-el-buyu .33s ease-in-out calc(var(--vur) * 1)}
+@keyframes kz-el-buyu{0%{transform:rotate(-4deg)}45%{transform:rotate(-16deg)}100%{transform:rotate(6deg)}}
+.kz-blok.titre{animation:kz-parla-yumusak .33s ease-out}
+@keyframes kz-parla-yumusak{50%{filter:brightness(1.18)}}
+.kz-blok.kiriliyor{animation:kz-eri .7s ease-out forwards}
+@keyframes kz-eri{0%{filter:brightness(1.3)}60%{filter:brightness(1.7);opacity:.8;transform:scale(1)}100%{filter:brightness(2);opacity:0;transform:scale(1.08)}}
+.kz-isin{animation:kz-isin .45s ease-in-out forwards!important}
+@keyframes kz-isin{from{transform:translate(-50%,-50%) scale(.6);opacity:0}20%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(180deg) scale(1);opacity:.2}}
+.kz-catlak{filter:drop-shadow(0 0 2px #FFD453) drop-shadow(0 0 4px #fff)}
