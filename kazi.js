@@ -227,10 +227,10 @@
   const toplamDiz = d => d.reduce((s, v) => top(s, v), K(0));
   const buyuk = (a, b) => a.p * b.q - b.p * a.q; // >0 ise a büyük
   function tunelDegerleri(tur) {
-    // taş puanları her iki konuda da 50, 100, 150, 200 (kara taşlar −50 … −200)
+    // taş puanları her iki konuda da 50, 100, 150, 200 (eksi puan yok)
     const poz = [50, 100, 150, 200].map(n => K(n)), neg = [50, 100, 150, 200].map(n => K(-n));
     for (let d = 0; d < 300; d++) {
-      const tl = [0, 1, 2].map(() => { const n = Math.random() < .7 ? 1 : 2; return karistir([...Array(TUNEL_BOY - n)].map(() => sec(poz)).concat([...Array(n)].map(() => sec(neg)))); });
+      const tl = [0, 1, 2].map(() => [...Array(TUNEL_BOY)].map(() => sec(poz)));
       const t = tl.map(toplamDiz), sira = [0, 1, 2].sort((a, b) => buyuk(t[b], t[a]));
       const fark1 = buyuk(t[sira[0]], t[sira[1]]) / (t[sira[0]].q * t[sira[1]].q), fark2 = buyuk(t[sira[1]], t[sira[2]]);
       if (fark1 <= 0 || fark2 === 0) continue;
@@ -260,7 +260,7 @@
       <div class="kz-s-tur">🧭 Yol ayrımı (${S.catalSay + 1}. çatal)</div>
       <div class="kz-s-metin">Hangi tünelden geçersen <b>en çok kristal</b> toplarsın?</div>
       <div class="kz-tuneller">${TUNEL_AD.map((ad, i) => `<button class="kz-tunel-sec" data-i="${i}"><b>${ad}</b><span class="kz-dler">${degerListe(c.tl[i])}</span></button>`).join('')}</div>
-      <p class="kz-catal-not">💎 Artı sayılar kristal, <span class="kz-d eksi">eksi</span> sayılar kara taş: kristal götürür.</p>
+      <p class="kz-catal-not">💎 Her taştaki sayı, o taştan çıkan kristal puanıdır. Kristaller ilk denemede çıkar.</p>
     </div>`;
     panel.querySelectorAll('.kz-tunel-sec').forEach(b => b.addEventListener('click', () => tunelSec(+b.dataset.i)));
   }
