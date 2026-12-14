@@ -204,7 +204,6 @@
     g.innerHTML = `<div class="kz-g-kart">
       <div class="kz-g-av">${AVS}${kazmaSvg(kz.renk, 46)}</div>
       <h2>Yer altına in, blokları matematikle kır!</h2>
-      <p>Her blok bir soru. Doğru cevapla, sihirli değneğinle bloğu kır ve aşağı in. <b>Çatallarda</b> tünellerdeki sayıları topla, <b>en çok kristal getiren tüneli</b> seç! Kristaller ilk denemede çıkar; kara taşlar kristal götürür. Yanlışta ceza yok, ipucu var.</p>
       <p class="kz-g-not">${kendi ? 'Kendi avatarınla kazıyorsun!' : 'Kendi avatarını yap, onunla kaz!'} <a href="avatarim.html">🎨 Avatarını ${kendi ? 'değiştir' : 'oluştur'}</a> · Değneğin: <b>${kz.ad}</b>${k.enDerin ? ` · En derin: <b>${k.enDerin}. kat</b>` : ''}</p>
       <div class="kz-konular">${Object.entries(KONULAR).map(([id, o]) => `<button class="kz-konu" data-k="${id}"><span>${o.ik}</span><b>${o.ad}</b><small>${o.aciklama}</small></button>`).join('')}</div>
     </div>`;
