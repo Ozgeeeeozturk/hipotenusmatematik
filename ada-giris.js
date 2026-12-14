@@ -1,5 +1,5 @@
 /* ================= Oyun Adası giriş ekranı =================
-   Uçuşan baloncuklar (koyu kırmızı, pembe, mavi; araya az miktarda sitenin lila/nane/sarı renkleri),
+   Uçuşan baloncuklar (lila, pembe, nane; araya az miktarda sarı/beyaz),
    dokununca patlayan baloncuklar, dönen merak cümleleri ve "Maceraya Başla" düğmesi.
    Müzik: Web Audio ile burada üretilen özgün, neşeli bir döngü (ses dosyası yok, telif yok).
    Tarayıcılar sesi ancak bir dokunuştan sonra başlatır: ilk dokunuşta müzik açılır.
@@ -14,8 +14,8 @@
   let muzikIstegi = sesTercihi === 'hepsi', efektIstegi = sesTercihi !== 'sessiz';
 
   // ---------- Renkler ----------
-  const ANA_RENK = ['#9E1036', '#C2185B', '#7A0C2E', '#FF4F93', '#FF8DC0', '#FFB3D6', '#1E5BD8', '#2F86FF', '#5FB4FF', '#0F3D91'];
-  const SERPISTIR = ['#6E58BD', '#8FDDC6', '#FFD453']; // sitenin renkleri: çok az
+  const ANA_RENK = ['#C9B8F0', '#B197FC', '#8E6FE0', '#FF8DC0', '#FFB3D6', '#F06AAE', '#8FDDC6', '#4FC1B0', '#2FB894', '#A98BEA'];
+  const SERPISTIR = ['#FFD453', '#FFE27A', '#FFFFFF']; // sitenin renkleri: çok az
   const SEMBOL = ['+', '−', '×', '÷', '=', 'π', '√', '%', '½', '?', '∞', '△', '7', '3', '0', '−5', 'x', '²'];
 
   // ---------- Ekran ----------
