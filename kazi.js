@@ -235,7 +235,7 @@
     // oyuncu
     h += `<div class="kz-oyuncu" id="kzOyuncu" style="left:${S.oy.c * B}px;top:${(S.oy.r - kamR) * B}px;width:${B}px;height:${B}px"><div class="kz-av">${AVS}</div>${kazmaSvg(KAZMALAR[kayitAl().kazma || 0].renk, B * .62)}</div>`;
     // katman etiketleri
-    [[0, 'Çimen · ısınma'], [1, 'Toprak · kolay'], [3, 'Taş · orta'], [7, 'Koyu taş · zor'], [10, 'Kristal mağarası']].forEach(([r, t]) => { if (r >= kamR && r < kamR + gor) h += `<span class="kz-etiket" style="top:${(r - kamR) * B + 3}px">${t}</span>`; });
+    [[0, 'Çimen'], [1, 'Toprak'], [3, 'Taş'], [7, 'Koyu taş'], [10, 'Kristal mağarası']].forEach(([r, t]) => { if (r >= kamR && r < kamR + gor) h += `<span class="kz-etiket" style="top:${(r - kamR) * B + 3}px">${t}</span>`; });
     dunya.innerHTML = h;
     dunya.style.height = (gor + 1) * B + 'px';
   }
