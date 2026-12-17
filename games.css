@@ -3292,3 +3292,14 @@ body.oa-tam{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100
 .kz-n.bitti{background:#9EE6C9;color:#14563F}
 .kz-n.on{width:34px;height:34px;font-size:.9rem}
 .kz-noktalar{gap:6px}
+/* Öğretmen Masası: beyaz kartlar, renk sol şeritte ve simgede */
+.kz-card .kz-block{background:#fff !important;border:0 !important;border-left:7px solid var(--kzr,#A57BE0) !important;box-shadow:0 4px 0 rgba(40,16,80,.25)}
+.kz-card .kz-block.y{--kzr:#F2B705;--kzi:#FFF3C4}
+.kz-card .kz-block.k{--kzr:#4A9FE8;--kzi:#DCEEFF}
+.kz-card .kz-block.m{--kzr:#2FB58A;--kzi:#D7F6EA}
+.kz-card .kz-block.l{--kzr:#A57BE0;--kzi:#EFE4FC}
+.kz-card .kz-block.w{--kzr:#E85D75;--kzi:#FFE0E6}
+.kz-card .kz-block .kz-ic{background:var(--kzi,#F1E9FB)}
+.kz-card .kz-acc[open] .kz-acc-bas h3{color:#3D2A73}
+body.ana-lila .kz-src{color:#E7D8FF}
+body.ana-lila .kz-src a{color:#fff}
