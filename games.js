@@ -408,7 +408,7 @@ function trackPlays() {
   const title = () => (document.querySelector('.play-head h1') || {}).textContent || document.title.split('|')[0];
   geriSayim();
   tamEkranKur();
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = '#4B2E7E';
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = '#7B4FA8';
   let opened = false;
   const open = () => { if (!opened && Auth.current()) { opened = true; Classes.track(game, title(), 'acti'); } };
   // Öğretmen etkinliklerinde başlık sunucudan gelince yazılır; kısa bir gecikmeyle kaydet
