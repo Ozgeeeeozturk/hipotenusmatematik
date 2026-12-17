@@ -3106,7 +3106,8 @@ body.oa-tam .site-header{display:none}
 .oa2-gorev{margin-top:16px !important;max-width:1068px !important;background:#FFD453;color:#5C4600;border-radius:26px;padding:14px 16px 16px !important;box-shadow:inset 0 -7px 0 #C98A00,0 10px 24px rgba(20,8,50,.35)}
 .oa2-gorev-bas{display:flex;justify-content:space-between;align-items:center;font:800 1.35rem/1 'Baloo 2',cursive}
 .oa2-gorev-bas span{background:#fff;border-radius:999px;padding:4px 12px;font-size:1.05rem}
-.oa2-gorev-oyunlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.oa2-gorev-oyunlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.oa2-tamam{margin-top:12px !important}
 .oa2-gorev-o{position:relative;background:#fff;border-radius:18px;padding:8px 6px 6px;text-align:center;text-decoration:none;color:#5C4600;box-shadow:inset 0 -4px 0 #F2D27A}
 .oa2-gorev-o .oa-kar,.oa2-gorev-o .oa2-ik{width:64px;height:64px;display:grid;place-items:center;margin:0 auto;font-size:2.4rem}
 .oa2-gorev-o small{display:block;font:800 .85rem/1.15 'Baloo 2',cursive;margin-top:2px}
@@ -3220,3 +3221,14 @@ body.oa-tam .site-header{display:none}
 .gs-perde b.vur{animation:gs-vur .8s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes gs-vur{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.1);opacity:1}75%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:0}}
 @media (prefers-reduced-motion:reduce){.gs-perde b.vur{animation:none}}
+.gh-odul{display:flex;align-items:center;gap:12px;background:#fff;color:#3D2A73;border-radius:20px;padding:10px 14px;text-decoration:none;text-align:left;box-shadow:inset 0 -5px 0 #D8C8F5,0 0 0 4px #FFC83D;animation:gh-zip .5s cubic-bezier(.3,1.6,.5,1) .6s both;font-size:.95rem;line-height:1.3}
+.gh-odul b{font:800 1.15rem/1.1 'Baloo 2',cursive;color:#6E58BD}
+.gh-odul-av{flex:none;width:70px;height:70px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #C8B8E8}
+.gh-odul-av svg{width:100%;height:100%}
+
+/* ===== Tüm oyun sayfaları: Oyun Adası gibi koyu lila zemin ===== */
+body:has(.play-head){background:radial-gradient(ellipse at 15% 0%,#7A54C2 0%,transparent 55%),radial-gradient(ellipse at 90% 40%,#6A44AE 0%,transparent 50%),linear-gradient(180deg,#5A3897 0%,#4B2E7E 45%,#3A2263 100%) fixed;background-color:#4B2E7E}
+body:has(.play-head) .play-head h1{color:#fff;text-shadow:0 3px 0 #3A2263}
+body:has(.play-head) .play-head p{color:#E7D8FF}
+body:has(.play-head) .play-head .act-ic{background:#fff;box-shadow:inset 0 -4px 0 #D8C8F5}
+body:has(.play-head) .game-stage{box-shadow:0 14px 34px rgba(20,8,50,.4)}

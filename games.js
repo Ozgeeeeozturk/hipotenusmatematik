@@ -377,6 +377,7 @@ function trackPlays() {
   if (!game) return;
   const title = () => (document.querySelector('.play-head h1') || {}).textContent || document.title.split('|')[0];
   geriSayim();
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = '#4B2E7E';
   let opened = false;
   const open = () => { if (!opened && Auth.current()) { opened = true; Classes.track(game, title(), 'acti'); } };
   // Öğretmen etkinliklerinde başlık sunucudan gelince yazılır; kısa bir gecikmeyle kaydet
@@ -441,6 +442,7 @@ function gunlukHedefGoster(onceki, simdi) {
     <div class="gh-seviyeler">${[...Array(b.seviye)].map((_, i) => `<i class="${i < b.biten ? 'tam' : i === b.biten ? 'su' : ''}">${i + 1}</i>`).join('')}</div>
     <p class="gh-yazi">${atladi ? `🎉 <b>${b.biten}. seviye</b> tamamlandı!` : `Bugün <b>${b.aktif}. seviyedesin</b>`}<br>
       <span>${b.bitti ? '🏆 Bugünün 5 seviyesi de tamam! Yarın yeni hedef seni bekliyor.' : `5. seviyeye ulaşmak için en az <b>${b.kalanOyun} oyun</b> daha oyna`}</span></p>
+    ${b.bitti && !a.bitti ? `<a class="gh-odul" href="avatarim.html"><span class="gh-odul-av">${avatarSvg(Object.assign({}, avatarOf(Auth.current()) || {}, { aks: 'anten', agiz: 'kahkaha' }))}</span><span><b>🎁 Yeni aksesuar açıldı!</b><br>Yıldız anteni avatarını bekliyor. Takmak için dokun.</span></a>` : ''}
     <button class="gh-ok" aria-label="Devam et">➜</button>
   </div>`;
   document.body.appendChild(perde);
@@ -458,9 +460,6 @@ function siradakiOyun(game) {
   let sinif = 0;
   try { sinif = +(localStorage.getItem('hp-ada-sinif') || 0); } catch (e) {}
   if (!sinif) { const u = Auth.current(); sinif = (u && +u.grade) || 0; }
-  const bugun = Seri.hesap().bugunOyunlar || [];
-  const gorev = gunGoreviListe(sinif).find(o => o.slug !== game && !bugun.includes(o.slug));
-  if (gorev) return { o: gorev, gorev: true };
   const sira = ADA_LISTESI.flatMap(A => adaGorunen(A, sinif)).filter(o => !o.etkinlik);
   if (!sira.length) return null;
   const i = sira.findIndex(o => o.slug === game);
@@ -770,7 +769,7 @@ const Seri = (() => {
     const bugunTamam = set.has(gunAd(bugun));
     const koruyucuVar = !korunan.has(hafta(bugun));
     const yildiz = Object.values(v.oyun).reduce((a, b) => a + b, 0);
-    return { seri, bugunTamam, koruyucuVar, yildiz, enUzun: Math.max(v.enUzun || 0, seri), oyun: v.oyun, bugunOyunlar: v.bugun && v.bugun.g === gunAd(bugun) ? v.bugun.liste : [], bugunYildiz: v.bugun && v.bugun.g === gunAd(bugun) ? (v.bugun.yildiz || 0) : 0 };
+    return { seri, bugunTamam, koruyucuVar, yildiz, enUzun: Math.max(v.enUzun || 0, seri), oyun: v.oyun, bugunOyunlar: v.bugun && v.bugun.g === gunAd(bugun) ? v.bugun.liste : [], bugunYildiz: v.bugun && v.bugun.g === gunAd(bugun) ? (v.bugun.yildiz || 0) : 0, gunlukTam: v.gunlukTam || 0 };
   }
   function kaydet(oyun, yildiz) {
     const v = oku(), g = gunAd(new Date()), ilk = !v.gunler.includes(g);
@@ -778,7 +777,9 @@ const Seri = (() => {
     v.oyun[oyun] = Math.max(v.oyun[oyun] || 0, yildiz || 0);
     if (!v.bugun || v.bugun.g !== g) v.bugun = { g, liste: [], yildiz: 0 };
     if (!v.bugun.liste.includes(oyun)) v.bugun.liste.push(oyun);
-    v.bugun.yildiz = (v.bugun.yildiz || 0) + Math.max(0, Math.min(3, yildiz || 0));
+    const oncekiY = v.bugun.yildiz || 0;
+    v.bugun.yildiz = oncekiY + Math.max(0, Math.min(3, yildiz || 0));
+    if (oncekiY < 25 && v.bugun.yildiz >= 25) v.gunlukTam = (v.gunlukTam || 0) + 1; // 5 seviye × 5 yıldız
     const h = hesap(v); v.enUzun = h.enUzun;
     yaz(v);
     if (ilk) setTimeout(() => toast(h.seri > 1 ? `🔥 Serin <b>${h.seri} gün</b> oldu! Yarın da gel, seriyi sürdür.` : '🔥 Bugünün hedefi tamam! Serin başladı.', 4200), 900);

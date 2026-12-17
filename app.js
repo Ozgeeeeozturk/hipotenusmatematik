@@ -128,9 +128,10 @@ const AVATAR = {
   sac: ['kisa', 'uzun', 'kahkulsuz', 'kisakahkulsuz', 'kut', 'kivircik', 'topuz', 'atkuyrugu', 'diken', 'kel'],
   goz: ['mutlu', 'normal', 'buyuk', 'kirpma'],
   agiz: ['gulumse', 'kahkaha', 'dil', 'sasirma'],
-  aks: ['yok', 'gozluk', 'sapka', 'toka', 'kedi', 'kulaklik', 'tac', 'kask'],
+  aks: ['yok', 'gozluk', 'sapka', 'toka', 'kedi', 'kulaklik', 'tac', 'kask', 'anten'],
   // Kazanılınca açılan parçalar: { yildiz: toplam yıldız, seri: en uzun gün serisi }
-  kilit: { 'aks:toka': { yildiz: 10 }, 'aks:kedi': { seri: 3 }, 'aks:kulaklik': { yildiz: 30 }, 'aks:tac': { seri: 7 }, 'aks:kask': { yildiz: 60 }, 'arka:6': { seri: 14 } },
+  kilit: { 'aks:toka': { yildiz: 10 }, 'aks:kedi': { seri: 3 }, 'aks:kulaklik': { yildiz: 30 }, 'aks:tac': { seri: 7 }, 'aks:kask': { yildiz: 60 }, 'arka:6': { seri: 14 }, 'aks:anten': { gunluk: 1 } },
+  // gunluk: günlük yıldız hedefinin 5. seviyesine ulaşılan gün sayısı
   varsayilan: { arka: 0, ten: 1, sac: 'kisa', sacRenk: 0, goz: 'mutlu', agiz: 'gulumse', kiyafet: 0, aks: 'yok' },
 };
 let avatarNo = 0;
@@ -175,6 +176,8 @@ function avatarSvg(a) {
     kedi: `<path d="M27,32 L30,12 L42,25Z M73,32 L70,12 L58,25Z" fill="${sr}"/><path d="M30,27 L31,17 L37,24Z M70,27 L69,17 L63,24Z" fill="#F7B7C6"/>`,
     kulaklik: `<path d="M24,48 Q24,13 50,13 Q76,13 76,48" stroke="#2D2440" stroke-width="5" fill="none"/><rect x="19" y="42" width="10" height="15" rx="4" fill="#E85A71"/><rect x="71" y="42" width="10" height="15" rx="4" fill="#E85A71"/>`,
     tac: `<path d="M32,25 L35,9 L43,19 L50,5 L57,19 L65,9 L68,25Z" fill="#FFD453" stroke="#E2A400" stroke-width="1.5"/><circle cx="50" cy="15" r="2.2" fill="#E85A71"/>`,
+    // Yıldız anteni: bir günde 5. seviyeye ulaşınca açılır
+    anten: `<path d="M27,40 Q26,19 50,19 Q74,19 73,40" stroke="#E85A71" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M37,22 Q31,17 33,12 M63,22 Q69,17 67,12" stroke="#2D2440" stroke-width="2" fill="none" stroke-linecap="round"/>${[[33, 12], [67, 12]].map(([x, y]) => `<path d="M${x},${y - 7} l2.1,4.4 4.8,.6 -3.5,3.3 .9,4.7 -4.3,-2.4 -4.3,2.4 .9,-4.7 -3.5,-3.3 4.8,-.6z" fill="#FFD453" stroke="#E2A400" stroke-width="1.2"/>`).join('')}`,
     kask: `<circle cx="50" cy="46" r="31" fill="rgba(190,225,255,.28)" stroke="#E6EEF7" stroke-width="5"/><path d="M33,28 Q40,22 47,22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`,
   }[a.aks] || '';
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">

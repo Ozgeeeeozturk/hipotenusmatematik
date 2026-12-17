@@ -7,12 +7,12 @@
   let A = Object.assign({}, AVATAR.varsayilan, avatarOf(Auth.current()) || {});
   // İlerleme: toplam yıldız ve en uzun seri (bu cihazdaki oyunlardan)
   const ilerleme = (() => {
-    try { const h = Seri.hesap(); return { yildiz: Object.values(h.oyun || {}).reduce((t, y) => t + y, 0), seri: Math.max(h.enUzun || 0, h.seri || 0) }; }
-    catch (e) { return { yildiz: 0, seri: 0 }; }
+    try { const h = Seri.hesap(); return { yildiz: Object.values(h.oyun || {}).reduce((t, y) => t + y, 0), seri: Math.max(h.enUzun || 0, h.seri || 0), gunluk: h.gunlukTam || 0 }; }
+    catch (e) { return { yildiz: 0, seri: 0, gunluk: 0 }; }
   })();
   const kilit = (alan, deger) => AVATAR.kilit[`${alan}:${deger}`] || null;
-  const acik = k => !k || ((!k.yildiz || ilerleme.yildiz >= k.yildiz) && (!k.seri || ilerleme.seri >= k.seri));
-  const kosul = k => (k.yildiz ? `${k.yildiz} yıldız topla` : `${k.seri} günlük seri yap`);
+  const acik = k => !k || ((!k.yildiz || ilerleme.yildiz >= k.yildiz) && (!k.seri || ilerleme.seri >= k.seri) && (!k.gunluk || ilerleme.gunluk >= k.gunluk));
+  const kosul = k => (k.yildiz ? `${k.yildiz} yıldız topla` : k.gunluk ? 'Bir günde yıldız hedefinin 5. seviyesine ulaş' : `${k.seri} günlük seri yap`);
 
   const BOLUM = [
     { alan: 'sac', ad: '💇 Saç', secenek: AVATAR.sac, ad2: { kisa: 'Kısa', uzun: 'Uzun', kahkulsuz: 'Kahkülsüz', kisakahkulsuz: 'Kısa kahkülsüz', kut: 'Küt', kivircik: 'Kıvırcık', topuz: 'Topuz', atkuyrugu: 'At kuyruğu', diken: 'Dikenli', kel: 'Saçsız' } },
@@ -21,7 +21,7 @@
     { alan: 'goz', ad: '👀 Gözler', secenek: AVATAR.goz, ad2: { mutlu: 'Gülen', normal: 'Tatlı', buyuk: 'Parıltılı', kirpma: 'Göz kırpma' } },
     { alan: 'agiz', ad: '😄 Ağız', secenek: AVATAR.agiz, ad2: { gulumse: 'Gülümseme', kahkaha: 'Kahkaha', dil: 'Dil', sasirma: 'Şaşkın' } },
     { alan: 'kiyafet', ad: '👕 Kıyafet', renk: AVATAR.kiyafet },
-    { alan: 'aks', ad: '✨ Aksesuar', secenek: AVATAR.aks, ad2: { yok: 'Yok', gozluk: 'Gözlük', sapka: 'Şapka', toka: 'Yıldız toka', kedi: 'Kedi kulağı', kulaklik: 'Kulaklık', tac: 'Taç', kask: 'Astronot kaskı' } },
+    { alan: 'aks', ad: '✨ Aksesuar', secenek: AVATAR.aks, ad2: { yok: 'Yok', gozluk: 'Gözlük', sapka: 'Şapka', toka: 'Yıldız toka', kedi: 'Kedi kulağı', kulaklik: 'Kulaklık', tac: 'Taç', kask: 'Astronot kaskı', anten: 'Yıldız anteni' } },
     { alan: 'arka', ad: '🖼️ Arka plan', renk: AVATAR.arka },
   ];
 

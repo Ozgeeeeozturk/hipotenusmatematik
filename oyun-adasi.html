@@ -51,7 +51,6 @@
   </header>
   <h1 class="oa2-baslik">🏝️ Oyun Adası</h1>
   <div class="oa2-sinif" role="group" aria-label="Sınıf seç" id="oaSinif"></div>
-  <section class="oa2-gorev" id="oaGorev" aria-label="Günün görevi"></section>
   <section class="oa2-hedef" id="oaHedef" aria-label="Günlük yıldız hedefi"></section>
   <div id="oaRaflar"></div>
 </main>
@@ -208,7 +207,7 @@ initPage();
     $('oaGorev').innerHTML = `
       <div class="oa2-gorev-bas"><b>🎯 Günün Görevi</b><span>${biten}/${liste.length}</span></div>
       <div class="oa2-gorev-oyunlar">${liste.map(o => `<a href="${o.href}" class="oa2-gorev-o${bugun.includes(o.slug) ? ' bitti' : ''}" aria-label="${o.title}">${karakter(o, bugun.includes(o.slug))}${bugun.includes(o.slug) ? '<span class="oa2-tik">✓</span>' : ''}<small>${o.title}</small></a>`).join('')}</div>
-      ${sonraki ? `<a class="oa2-basla" href="${sonraki.href}">▶ ${biten ? 'Devam et' : 'Başla'}</a>` : '<p class="oa2-tamam">🎉 Bugünün görevi tamam! Yarın yeni görev seni bekliyor.</p>'}`;
+      ${sonraki ? '' : '<p class="oa2-tamam">🎉 Bugünün görevi tamam! Yarın yeni görev seni bekliyor.</p>'}`;
     $('oaGorev').querySelectorAll('a[href]').forEach(a => geriKaydet(a, ''));
   }
   function raflarCiz() {
@@ -236,7 +235,7 @@ initPage();
       <div class="oa2-hedef-bar"><i style="width:${Math.round(d.icinde / d.adim * 100)}%"></i><b>${d.icinde}/${d.adim} ★</b></div>
       <small>${d.bitti ? '🏆 Bugünün 5 seviyesi de tamam!' : `5. seviyeye ulaşmak için en az ${d.kalanOyun} oyun daha`}</small>`;
   }
-  function ciz() { hud(); sinifCiz(); gorevCiz(); hedefCiz(); raflarCiz(); }
+  function ciz() { hud(); sinifCiz(); hedefCiz(); raflarCiz(); }
 
   ciz();
   const q = new URLSearchParams(location.search).get('ada');
