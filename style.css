@@ -988,3 +988,7 @@ html.uygulamada .magaza-rozet{display:none}
 .kat-btn.k-oyun{--kb:#3FC1A6;--ky:#14563F;--kz:#C9F5E3}
 .kat-btn.k-mat{--kb:#F06AAE;--ky:#7A1F4E;--kz:#FFD9E6}
 .kat-btn.k-tar{--kb:#F2B705;--ky:#5C4600;--kz:#FFF0B3}
+/* Ana sayfa: Oyun Adası ile aynı lila zemin */
+body.ana-lila{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100%) fixed;background-color:#7B4FA8}
+body.ana-lila .selam-baslik{color:#fff}
+body.ana-lila .selam-alt{color:#E7D8FF}
