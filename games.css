@@ -3255,6 +3255,6 @@ body.oyun-tam .te-cik{display:grid;place-items:center;position:fixed;z-index:450
 @media (max-width:600px){.te-btn span{display:none}.te-btn{padding:8px}}
 
 /* Oyun Adası ve oyun sayfaları: üst menüyle aynı renk ve semboller */
-body.oa-tam{background:var(--oyun-zemin);background-attachment:fixed;background-color:#7B4FA8}
+body.oa-tam{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100%) fixed;background-color:#7B4FA8}
 .oa2{background:transparent}
 .oa2-yildizlar{display:none}
