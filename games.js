@@ -349,6 +349,36 @@ function initPage() {
   trackPlays();
 }
 
+// ---- Tam ekran: üst menü ve başlık gizlenir, tarayıcı destekliyorsa ekranın tamamı kullanılır ----
+function tamEkranKur() {
+  const bas = document.querySelector('.play-head');
+  if (!bas || bas.querySelector('.te-btn')) return;
+  const d = document, kok = d.documentElement;
+  const destek = !!(kok.requestFullscreen || kok.webkitRequestFullscreen);
+  const tamMi = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const btn = d.createElement('button');
+  btn.type = 'button'; btn.className = 'te-btn'; btn.setAttribute('aria-label', 'Tam ekran');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tam ekran</span>';
+  bas.appendChild(btn);
+  const cik = d.createElement('button');
+  cik.type = 'button'; cik.className = 'te-cik'; cik.setAttribute('aria-label', 'Tam ekrandan çık');
+  cik.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  d.body.appendChild(cik);
+  const ac = () => {
+    d.body.classList.add('oyun-tam'); scrollTo(0, 0);
+    if (destek && !tamMi()) { try { const p = (kok.requestFullscreen || kok.webkitRequestFullscreen).call(kok); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  };
+  const kapat = () => {
+    d.body.classList.remove('oyun-tam');
+    if (tamMi()) { try { const p = (d.exitFullscreen || d.webkitExitFullscreen).call(d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  };
+  btn.addEventListener('click', ac);
+  cik.addEventListener('click', kapat);
+  // Esc ile tarayıcının tam ekranından çıkılınca sayfa da normale dönsün
+  const degisti = () => { if (!tamMi()) d.body.classList.remove('oyun-tam'); };
+  d.addEventListener('fullscreenchange', degisti); d.addEventListener('webkitfullscreenchange', degisti);
+}
+
 // ---- Oyun başlamadan önce koyu lila ekranda 3, 2, 1 ----
 function geriSayim() {
   if (document.querySelector('.gs-perde')) return;
@@ -377,6 +407,7 @@ function trackPlays() {
   if (!game) return;
   const title = () => (document.querySelector('.play-head h1') || {}).textContent || document.title.split('|')[0];
   geriSayim();
+  tamEkranKur();
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = '#4B2E7E';
   let opened = false;
   const open = () => { if (!opened && Auth.current()) { opened = true; Classes.track(game, title(), 'acti'); } };
