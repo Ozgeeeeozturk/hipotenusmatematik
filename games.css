@@ -3303,3 +3303,6 @@ body.oa-tam{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100
 .kz-card .kz-acc[open] .kz-acc-bas h3{color:#3D2A73}
 body.ana-lila .kz-src{color:#E7D8FF}
 body.ana-lila .kz-src a{color:#fff}
+/* Skor tablosu: isimler koyu renk (zemin açık) */
+.sv-liste li{color:#3D2A73}
+.sv-liste .sv-ad{color:#3D2A73}
