@@ -2960,7 +2960,7 @@ a.sp-kat-k{text-decoration:none}
 .kz-av svg{width:100%;height:100%;border-radius:50%}
 .kz-oyuncu .kz-kazma{position:absolute;right:-6%;bottom:0}
 .kz-etiket{position:absolute;left:4px;z-index:4;font-size:.68rem;font-weight:800;color:#fff;background:rgba(45,36,64,.55);border-radius:6px;padding:1px 6px;pointer-events:none}
-.kz-panel{background:#fff;border-radius:20px;padding:14px;box-shadow:0 4px 0 #E2D4F4;min-height:220px}
+#stage .kz-panel{background:#fff;border-radius:20px;padding:14px;box-shadow:0 4px 0 #E2D4F4;min-height:220px}
 .kz-bos{text-align:center;color:#5E5670;padding:16px 6px}.kz-bos-ok{font-size:2.4rem}
 .kz-s-ust{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;color:#5E5670;font-size:.92rem}
 .kz-s-kr{display:inline-flex;align-items:center;gap:4px;color:#A61E4D;font-weight:800}
@@ -2998,7 +2998,7 @@ a.sp-kat-k{text-decoration:none}
 @media (max-width:760px){
   .kz-govde{grid-template-columns:1fr}
   .kz-sahne{height:clamp(200px,36vh,300px)}
-  .kz-panel{padding:10px;min-height:0}
+  #stage .kz-panel{padding:10px;min-height:0}
   .kz-sec{min-height:50px}
   .kz-tus{grid-template-columns:repeat(6,1fr);width:100%}
   .kz-tus button{height:40px}
