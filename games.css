@@ -3261,3 +3261,5 @@ body.oa-tam{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100
 /* Sınıf sayfası: kategori kartları ekranın kalan kısmında ortada */
 .sp-main:has(> .sp-kat:not([hidden])){min-height:calc(100svh - var(--sp-ust,300px));display:flex;flex-direction:column;justify-content:center;padding-block:28px 56px}
 .sp-main > .sp-kat:not([hidden]){width:100%;max-width:980px;margin:0 auto}
+/* Oyunlar geniş ekranda tüm genişliği kullanır */
+.play-wrap{max-width:min(1280px,100%)}
