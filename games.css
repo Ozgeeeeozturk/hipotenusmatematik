@@ -3258,3 +3258,6 @@ body.oyun-tam .te-cik{display:grid;place-items:center;position:fixed;z-index:450
 body.oa-tam{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100%) fixed;background-color:#7B4FA8}
 .oa2{background:transparent}
 .oa2-yildizlar{display:none}
+/* Sınıf sayfası: kategori kartları ekranın kalan kısmında ortada */
+.sp-main:has(> .sp-kat:not([hidden])){min-height:calc(100svh - var(--sp-ust,300px));display:flex;flex-direction:column;justify-content:center;padding-block:28px 56px}
+.sp-main > .sp-kat:not([hidden]){width:100%;max-width:980px;margin:0 auto}

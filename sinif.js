@@ -160,6 +160,8 @@
           <span>📋</span><div><b>Öğretmenler için: ${g}. sınıf haftalık kazanımlar</b><small>MEB 2026-2027 çerçeve planı · öğrenme çıktıları · süreç bileşenleri</small></div><span class="gp-go">›</span>
         </a>
       </div>`;
+    const ust = (document.querySelector(".site-header")?.offsetHeight || 0) + (root.querySelector(".sp-hero")?.offsetHeight || 0);
+    document.documentElement.style.setProperty("--sp-ust", ust + "px");
   }
 
   root.addEventListener('click', e => {
