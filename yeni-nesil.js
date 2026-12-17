@@ -23,7 +23,7 @@ function yeniNesil(cfg) {
     const adimlar = S.adimlar.concat([{ b: 'Cevabı seç', s: S.sonAdim || S.kok, tip: 'secim', o: sikHtml.map((x, j) => S.siklarHtml ? `<span class="yn-sik-g"><b>${harf(j)})</b>${x}</span>` : `${harf(j)}) ${x}`), d: S.cevap, i: S.sonIpucu || 'Önceki adımlarda bulduklarını kullan. Soruda istenen tam olarak ne? Bir daha oku.', a: S.cozum, son: true, grafik: !!S.siklarHtml }]);
     let hata = 0;
     stage.innerHTML = `${secici()}
-      <article class="yn-soru">
+      <div class="yn-ikili"><article class="yn-soru">
         <div class="yn-soru-bas"><span class="fy-qno">${aktif + 1}. Soru · ${S.baslik}</span></div>
         <p>${S.metin}</p>
         ${cfg.ciz[aktif + 1] ? `<div class="to-gorsel">${cfg.ciz[aktif + 1]()}</div>` : ''}
@@ -32,7 +32,7 @@ function yeniNesil(cfg) {
         ${S.siklarHtml ? `<div class="yn-siklar-g">${S.siklarHtml.map((x, j) => `<div><b>${harf(j)})</b>${x}</div>`).join('')}</div>` : `<div class="yn-siklar">${S.siklar.map((x, j) => `<span>${harf(j)}) ${x}</span>`).join('')}</div>`}
         <p class="yn-kaynak">${cfg.kaynak}</p>
       </article>
-      <h2 class="yn-cozbas">🧭 Adım adım çöz</h2>
+      <div class="yn-sag"><h2 class="yn-cozbas">🧭 Adım adım çöz</h2>
       <ol class="yn-adimlar">${adimlar.map((A, i) => `<li class="yn-adim${i ? ' kilitli' : ''}" data-i="${i}">
           <div class="yn-adim-ic">
             <div class="yn-adim-bas"><span class="yn-adim-no">${i + 1}</span><b>${A.b}</b></div>
@@ -43,7 +43,7 @@ function yeniNesil(cfg) {
           </div>
           <div class="yn-yan">${balon(i, A.i)}</div>
         </li>`).join('')}</ol>
-      <div class="aci-actions" id="ynSon"></div>`;
+      <div class="aci-actions" id="ynSon"></div></div></div>`;
     stage.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { aktif = +b.dataset.q; soruCiz(); stage.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
     stage.querySelector('#ynOzet').addEventListener('click', ozet);
     stage.querySelectorAll('.yn-balon-btn').forEach(b => b.addEventListener('click', () => { const p = b.nextElementSibling; p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); b.classList.toggle('acik', !p.hidden); }));

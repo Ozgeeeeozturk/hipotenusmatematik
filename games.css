@@ -3306,3 +3306,9 @@ body.ana-lila .kz-src a{color:#fff}
 /* Skor tablosu: isimler koyu renk (zemin açık) */
 .sv-liste li{color:#3D2A73}
 .sv-liste .sv-ad{color:#3D2A73}
+/* Yeni nesil: soru solda, çözüm adımları sağda (geniş ekran) */
+@media (min-width:900px){
+  .yn-ikili{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+  .yn-ikili .yn-soru{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin:0}
+  .yn-sag .yn-cozbas{margin-top:0}
+}
