@@ -406,7 +406,7 @@ function trackPlays() {
   const game = page === 'oyun' ? (aid ? `oyun:${aid}` : null) : page;
   if (!game) return;
   const title = () => (document.querySelector('.play-head h1') || {}).textContent || document.title.split('|')[0];
-  geriSayim();
+  // geriSayim(); — kullanıcı isteğiyle kapatıldı (17 Aralık)
   tamEkranKur();
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = '#7B4FA8';
   let opened = false;
