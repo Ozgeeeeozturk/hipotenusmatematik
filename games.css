@@ -3239,3 +3239,5 @@ body:has(.play-head) .game-stage{box-shadow:0 14px 34px rgba(20,8,50,.4)}
 .oa2-hedef-bar i{background:linear-gradient(180deg,#FFB65C,#F08A3C)}
 .oa2-hedef-bar b{color:#5C4600;-webkit-text-stroke:0}
 .oa2-hedef small{color:#7A5C00}
+/* Tüm oyun sayfaları: zemin, oyun giriş ekranındaki lila (matematik sembollü) */
+body:has(.play-head){background:var(--oyun-zemin);background-attachment:fixed;background-color:#7B4FA8}
