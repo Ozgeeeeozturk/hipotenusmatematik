@@ -94,6 +94,7 @@
     { id: 'hafta', ik: '🎯', ad: 'Bu Haftanın Kazanımı', alt: () => { const T = thisWeek(); return T ? `${T.w.no}. hafta${T.next ? ' (sıradaki)' : ''}` : 'Takvim'; } },
   ];
   if (!KAT.some(k => k.id === bolum)) bolum = '';
+  if (bolum) document.body.classList.add('ana-lila'); // kategori içleri lila zeminli; kategori ızgarası açık kalır
   // Haftanın somut materyali: haftanın temasıyla eşleşen materyal
   function haftaMateryal() {
     const T = thisWeek(); if (!T) return null;

@@ -992,5 +992,12 @@ html.uygulamada .magaza-rozet{display:none}
 body.ana-lila{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100%) fixed;background-color:#7B4FA8}
 body.ana-lila .selam-baslik{color:#fff}
 body.ana-lila .selam-alt{color:#E7D8FF}
-body.ana-lila .oy-bas h1,body.ana-lila .oy-tema-h,body.ana-lila .sp-sec-h h2,body.ana-lila .sp-mat-h,body.ana-lila .oy-etk-bas h2{color:#fff}
+body.ana-lila .oy-bas h1,body.ana-lila .oy-tema-h,body.ana-lila .sp-mat-h,body.ana-lila .oy-etk-bas h2{color:#fff}
 body.ana-lila .oy-bas p,body.ana-lila .sp-mat-yok{color:#E7D8FF}
+body.ana-lila .page-head h1{color:#fff}
+body.ana-lila .page-head p{color:#E7D8FF}
+/* Sınıf sayfası üst bandı: lila zemin */
+.sp-hero,.sp-hero.l,.sp-hero.y{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100%)}
+.sp-hero .sp-num,.sp-hero.l .sp-num,.sp-hero.y .sp-num{color:#FFD453;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.sp-hero .sp-num .sp-nokta,.sp-hero h1{color:#fff}
+.sp-hero p{color:#E7D8FF}
