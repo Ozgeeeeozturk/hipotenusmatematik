@@ -3270,3 +3270,25 @@ body.oa-tam{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100
 .oa2-hedef-bar{height:16px}
 .oa2-hedef-bar b{font-size:.8rem;line-height:16px}
 .oa2-hedef small{font-size:.78rem;line-height:1.2}
+/* Öğretmen Masası: sınıf sekmeleri üstte, hafta noktaları */
+.kz-grades-ust{margin:6px 0 6px}
+.kz-panel.kz-nokta{background:transparent;box-shadow:none;padding:4px 0 0;margin:0 0 12px;color:#fff;text-align:center}
+.kz-nb{font:800 1.45rem/1.2 "Baloo 2",cursive;color:#fff;margin:0}
+.kz-bu,.kz-ok-r{display:inline-block;vertical-align:middle;font:800 .72rem "Nunito",sans-serif;border-radius:999px;padding:2px 9px;margin-left:4px}
+.kz-bu{background:#FFD453;color:#5C4600}
+.kz-ok-r{background:#9EE6C9;color:#14563F}
+.kz-nrow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.kz-nokta .kz-nav{width:32px;height:32px;font-size:1.2rem;background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.kz-noktalar{flex:1;display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;padding:6px 4px;scroll-behavior:smooth}
+.kz-noktalar::-webkit-scrollbar{display:none}
+.kz-n{flex:0 0 auto;width:12px;height:12px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.35);cursor:pointer;transition:transform .15s}
+.kz-n:hover{transform:scale(1.35)}
+.kz-n.bitti{background:#9EE6C9}
+.kz-n.simdi{box-shadow:0 0 0 2px #FFD453}
+.kz-n.on{width:30px;height:30px;background:#FFD453;color:#5C4600;font:800 .8rem "Nunito",sans-serif;box-shadow:0 3px 0 #C98A00}
+.kz-nalt{display:block;margin-top:2px;font-size:.74rem;font-weight:700;color:#E7D8FF}
+/* hafta noktalarında numaralar */
+.kz-n{width:24px;height:24px;display:grid;place-items:center;font:800 .68rem "Nunito",sans-serif;color:#fff;background:rgba(255,255,255,.22)}
+.kz-n.bitti{background:#9EE6C9;color:#14563F}
+.kz-n.on{width:34px;height:34px;font-size:.9rem}
+.kz-noktalar{gap:6px}

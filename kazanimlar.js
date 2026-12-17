@@ -82,23 +82,19 @@
       </details>`;
 
 
-    const opts = ws.map(x => `<option value="${x.no}"${x.no === week ? ' selected' : ''}>${x.no}. Hafta · ${esc(x.tarih || '')}${d.has(x.no) ? ' ✓' : ''}${x.no === now ? ' (bu hafta)' : ''}</option>`).join('');
 
     root.innerHTML = `
-      <section class="kz-panel">
-        <div class="kz-grades" role="tablist" aria-label="Sınıf">${GRADES.map(g => `<button class="chip" role="tab" data-g="${g}" aria-pressed="${g === grade}">${g}. Sınıf</button>`).join('')}</div>
-        <div class="kz-weeknav">
+      <div class="kz-grades kz-grades-ust" role="tablist" aria-label="Sınıf">${GRADES.map(g => `<button class="chip" role="tab" data-g="${g}" aria-pressed="${g === grade}">${g}. Sınıf</button>`).join('')}</div>
+      <section class="kz-panel kz-nokta">
+        <h2 class="kz-nb">${w.no}. Hafta · ${esc(w.tarih || '')}${w.no === now ? ' <span class="kz-bu">Bu hafta</span>' : ''}${d.has(w.no) ? ' <span class="kz-ok-r">✓ İşlendi</span>' : ''}</h2>
+        <div class="kz-nrow">
           <button class="kz-nav" id="kzPrev" aria-label="Önceki hafta"${i <= 0 ? ' disabled' : ''}>‹</button>
-          <div class="kz-wk-now">
-            <span class="kz-wno">${w.no}. Hafta${w.no === now ? ' · Bu hafta' : ''}${d.has(w.no) ? ' · ✓ İşlendi' : ''}</span>
-            <h2>${esc(w.tarih || '')}</h2>
-            <label class="kz-pick"><span>Başka haftaya git</span><select id="kzSel" aria-label="Hafta seç">${opts}</select></label>
-          </div>
+          <div class="kz-noktalar" id="kzNoktalar" role="group" aria-label="Haftalar">${ws.map(x => `<button class="kz-n${x.no === week ? ' on' : ''}${x.no === now ? ' simdi' : ''}${d.has(x.no) ? ' bitti' : ''}" data-w="${x.no}" title="${x.no}. Hafta · ${esc(x.tarih || '')}" aria-label="${x.no}. Hafta"${x.no === week ? ' aria-current="true"' : ''}>${x.no}</button>`).join('')}</div>
           <button class="kz-nav" id="kzNext" aria-label="Sonraki hafta"${i >= ws.length - 1 ? ' disabled' : ''}>›</button>
         </div>
-        ${week !== now ? `<div class="kz-jump"><button class="kz-mini" id="kzNow">📍 Bu haftaya dön (${now}. hafta)</button></div>` : ''}
-        <div class="kz-progrow"><div class="kz-prog"><i style="width:${pct}%"></i></div><small>${d.size}/${ws.length} hafta işlendi</small></div>
+        <small class="kz-nalt">${d.size}/${ws.length} hafta işlendi · noktalara dokunarak haftaya git</small>
       </section>
+      ${week !== now ? `<div class="kz-jump"><button class="kz-mini" id="kzNow">📍 Bu haftaya dön (${now}. hafta)</button></div>` : ''}
       ${special}
       <article class="kz-card" id="kzCard">
         <p class="kz-print-title">${grade}. Sınıf Matematik · ${w.no}. Hafta (${esc(w.tarih || '')})</p>
@@ -141,7 +137,9 @@
     const ws = weeks(grade).map(w => w.no), i = ws.indexOf(week);
     root.querySelector('#kzPrev').addEventListener('click', () => { if (i > 0) go(ws[i - 1]); });
     root.querySelector('#kzNext').addEventListener('click', () => { if (i < ws.length - 1) go(ws[i + 1]); });
-    root.querySelector('#kzSel').addEventListener('change', e => go(+e.target.value));
+    root.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => go(+b.dataset.w)));
+    const on = root.querySelector('.kz-n.on'), kap = root.querySelector('#kzNoktalar');
+    if (on && kap) requestAnimationFrame(() => { const r = on.getBoundingClientRect(), k = kap.getBoundingClientRect(); kap.style.scrollBehavior = 'auto'; kap.scrollLeft += (r.left + r.width / 2) - (k.left + k.width / 2); kap.style.scrollBehavior = ''; });
     const nowBtn = root.querySelector('#kzNow');
     if (nowBtn) nowBtn.addEventListener('click', () => go(currentWeek(grade)));
     root.querySelectorAll('.kz-acc').forEach(d => d.addEventListener('toggle', () => {
