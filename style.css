@@ -992,3 +992,5 @@ html.uygulamada .magaza-rozet{display:none}
 body.ana-lila{background:linear-gradient(160deg,#8A5CC0 0%,#7B4FA8 55%,#5E3A8C 100%) fixed;background-color:#7B4FA8}
 body.ana-lila .selam-baslik{color:#fff}
 body.ana-lila .selam-alt{color:#E7D8FF}
+body.ana-lila .oy-bas h1,body.ana-lila .oy-tema-h,body.ana-lila .sp-sec-h h2,body.ana-lila .sp-mat-h,body.ana-lila .oy-etk-bas h2{color:#fff}
+body.ana-lila .oy-bas p,body.ana-lila .sp-mat-yok{color:#E7D8FF}
