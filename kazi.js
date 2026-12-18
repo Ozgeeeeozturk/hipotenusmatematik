@@ -183,9 +183,42 @@
     return `<span class="kz-kr kz-deger ${neg ? 'eksi' : 'arti'}">${neg ? karaTasSvg(B * .34) : kristalSvg(v.q === 1 ? KRISTAL.lila.renk : KRISTAL.pembe.renk, B * .34)}<span>${neg ? '' : '+'}${yaz(v)}</span></span>`;
   }
   const KRISTAL = { lila: { renk: '#B197FC', ad: 'Lila Tam Kristal' }, pembe: { renk: '#FF8DC0', ad: 'Pembe Kesir Kristali' }, sari: { renk: '#FFD84D', ad: 'Altın Pay' } };
-  const KAYIT = 'hp-kazi';
-  const kayitAl = () => { try { return JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch (e) { return {}; } };
-  const kayitYaz = d => { try { localStorage.setItem(KAYIT, JSON.stringify(d)); } catch (e) {} };
+  // Kayıt (kumbara, asalar, rekor): giriş yapan öğrencinin hesabında (user_metadata.kazi) durur, cihazda yalnızca kopyası.
+  // Giriş yapılmamışsa yalnızca bu cihazda ('hp-kazi').
+  const KAYIT_MISAFIR = 'hp-kazi';
+  const uye = () => { try { return (typeof Auth !== 'undefined' && sb && Auth.current()) || null; } catch (e) { return null; } };
+  const kayitAnahtar = () => { const u = uye(); return u ? 'hp-kazi-u-' + u.id : KAYIT_MISAFIR; };
+  const yerelAl = key => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const kayitAl = () => yerelAl(kayitAnahtar()) || {};
+  // Hesaba gönderilecek alanlar (yalnızca beklenen değerler)
+  const kayitTemiz = d => ({
+    kazma: Math.max(0, Math.min(KAZMALAR.length - 1, d.kazma | 0)),
+    kristal: Math.max(0, Math.min(1e7, Math.floor(+d.kristal || 0))),
+    enDerin: Math.max(0, Math.min(999, d.enDerin | 0)),
+    sahip: [...new Set((Array.isArray(d.sahip) ? d.sahip : []).filter(i => Number.isInteger(i) && i >= 0 && i < KAZMALAR.length))],
+    secili: Number.isInteger(d.secili) && d.secili >= 0 && d.secili < KAZMALAR.length ? d.secili : 0
+  });
+  let hesapZaman = null;
+  function hesabaYaz(d) {
+    if (!uye()) return;
+    clearTimeout(hesapZaman);
+    hesapZaman = setTimeout(() => { sb.auth.updateUser({ data: { kazi: kayitTemiz(d) } }).catch(() => {}); }, 600);
+  }
+  const kayitYaz = d => { try { localStorage.setItem(kayitAnahtar(), JSON.stringify(d)); } catch (e) {} hesabaYaz(d); };
+  // Sayfa açılınca: hesaptaki kayıt esas alınır. Hesapta yoksa bu cihazdaki misafir kaydı hesaba taşınır (bir kez).
+  async function hesaptanYukle() {
+    const u = uye(); if (!u) return;
+    try {
+      const { data, error } = await sb.auth.getUser(); if (error || !data || !data.user || data.user.id !== u.id) return;
+      const h = data.user.user_metadata && data.user.user_metadata.kazi;
+      if (h && typeof h === 'object') { localStorage.setItem(kayitAnahtar(), JSON.stringify(kayitTemiz(h))); }
+      else {
+        const yerel = yerelAl(kayitAnahtar()) || yerelAl(KAYIT_MISAFIR);
+        if (yerel) { kayitYaz(yerel); localStorage.removeItem(KAYIT_MISAFIR); }
+      }
+      const g = $('kzGiris'); if (g && !g.hidden && !stage.querySelector('.kz-dukkan')) girisGoster();
+    } catch (e) {}
+  }
 
   // ---------- Ekran ----------
   stage.innerHTML = `
@@ -533,8 +566,8 @@
     $('kzDukkan2').addEventListener('click', () => dukkan());
   }
 
-  if (/[?&]test\b/.test(location.search)) window.__kz = { S, TURLER, soruUret, esit, yaz };
+  if (/[?&]test\b/.test(location.search)) window.__kz = { S, TURLER, soruUret, esit, yaz, hesaptanYukle, kayitAl, kayitYaz };
   const q = new URLSearchParams(location.search).get('konu');
-  girisGoster();
+  girisGoster(); hesaptanYukle();
   if (q && KONULAR[q]) basla(q);
 })();
