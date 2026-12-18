@@ -18,7 +18,11 @@ const Ses = (() => {
     if (ctx) return ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    // iPhone/iPad: zil sessize alınınca Web Audio da susuyordu; oyun sesi "oynatma" sayılsın (Safari 16.4+)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     ctx = new AC();
+    // Sistem sesi kesip geri verdiğinde (arama, başka uygulama, kulaklık) müzik kendiliğinden dönsün
+    ctx.onstatechange = () => { if (ctx.state === 'running') muzikBaslat(); };
     ana = ctx.createGain(); ana.gain.value = 0.9; ana.connect(ctx.destination);
     efektK = ctx.createGain(); efektK.gain.value = 1; efektK.connect(ana);
     muzikK = ctx.createGain(); muzikK.gain.value = 0; muzikK.connect(ana);
@@ -137,8 +141,10 @@ const Ses = (() => {
   function cal(ad) {
     if (window.__sesKayit) window.__sesKayit.push(ad); // test için: hangi ses çalındı
     if (durum === 'sessiz' || !baglam()) return;
-    if (ctx.state !== 'running') return; // ilk dokunuştan önce ses çalınamaz (tarayıcı kuralı)
-    muzigiKis(EFEKT[ad](ctx.currentTime + 0.01));
+    const calNow = () => muzigiKis(EFEKT[ad](ctx.currentTime + 0.01));
+    if (ctx.state === 'running') return calNow();
+    // askıya alınmış / kesintiye uğramış: uyandırmayı dene, olursa sesi kaçırma
+    ctx.resume().then(() => { if (ctx.state === 'running') calNow(); }, () => {});
   }
 
   // ---- Arka plan müziği: 112 BPM, neşeli ve zıplayan (C–G–Am–F) ----
@@ -285,8 +291,18 @@ const Ses = (() => {
   // Tarayıcılar sesi ancak ilk dokunuştan sonra açar
   function uyan() {
     if (!baglam()) return;
-    if (ctx.state === 'suspended') ctx.resume().then(muzikBaslat, () => {});
+    if (ctx.state === 'closed') { yenidenKur(); if (!baglam()) return; }
+    if (ctx.state !== 'running') ctx.resume().then(() => { if (ctx.state === 'running') muzikBaslat(); else takildi(); }, takildi);
     else muzikBaslat();
+  }
+  // Bazı cihazlarda (özellikle iOS, kulaklık takıp çıkarınca) bağlam bir daha açılmıyor: kapatıp yenisini kur
+  let takilma = 0;
+  function takildi() { if (++takilma >= 2) { takilma = 0; yenidenKur(); } }
+  function yenidenKur() {
+    try { muzikDurdur(); } catch (e) {}
+    muzikAcik = false; clearInterval(zamanlayici);
+    try { ctx && ctx.close(); } catch (e) {}
+    ctx = null; ana = efektK = muzikK = null;
   }
 
   function baslat() {
@@ -294,12 +310,13 @@ const Ses = (() => {
     if (!stage || !document.querySelector('.play-head')) return;
     dugmeEkle();
     izle(stage);
-    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, uyan, { once: false, passive: true, capture: true }));
+    ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, uyan, { once: false, passive: true, capture: true }));
     document.addEventListener('visibilitychange', () => {
       if (!ctx) return;
       if (document.hidden) { muzikDurdur(); ctx.suspend().catch(() => {}); }
       else ctx.resume().then(muzikBaslat, () => {});
     });
+    window.addEventListener('pageshow', e => { if (e.persisted && ctx) ctx.resume().then(muzikBaslat, () => {}); });
   }
 
   // acik(): ses kapalı değilse true (konuşma gibi Web Audio dışı sesler için)
