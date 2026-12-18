@@ -3,13 +3,14 @@
    yanlışta ceza yok, ipucu var; yanlış yapılan soru türü birkaç blok sonra yeni sayılarla tekrar gelir.
    Özgün çizimler (sitenin renkleri), öğrencinin kendi avatarı, Web Audio sesleri (ses.js). */
 (() => {
+  try { initPage(); } catch (e) {} // ortak başlatma: tam ekran, oyun kaydı, seri, bitiş süsleri
   const stage = document.getElementById('stage');
   if (!stage) return;
   const ses = ad => { try { Ses.cal(ad); } catch (e) {} };
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sec = d => d[Math.floor(Math.random() * d.length)];
   const karistir = d => { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const TUR = 12, SUT = 7;
+  const TUR = 12; let SUT = 7; // sütun sayısı ekran genişliğine göre oyun başında ayarlanır
 
   // ---------- Rasyonel sayı yardımcıları ----------
   const ebob = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
@@ -144,11 +145,20 @@
   }
   // Sihirli değnekler (eski adıyla "kazma"; kayıttaki 'kazma' alanı değneğin seviyesini tutar)
   const KAZMALAR = [
-    { ad: 'Tahta değnek', renk: { sap: '#B07A4A', yildiz: '#FFE27A' } },
-    { ad: 'Gümüş değnek', renk: { sap: '#9C93B8', yildiz: '#E4E0F0' } },
-    { ad: 'Altın değnek', renk: { sap: '#D9A400', yildiz: '#FFD453' } },
-    { ad: 'Gökkuşağı değnek', renk: { sap: '#7B4FA8', yildiz: 'gok' } }
+    { ad: 'Tahta asa', renk: { sap: '#B07A4A', yildiz: '#FFE27A' } },
+    { ad: 'Gümüş asa', renk: { sap: '#9C93B8', yildiz: '#E4E0F0' } },
+    { ad: 'Altın asa', renk: { sap: '#D9A400', yildiz: '#FFD453' } },
+    { ad: 'Gökkuşağı asa', renk: { sap: '#7B4FA8', yildiz: 'gok' } },
+    { ad: 'Buz asa', renk: { sap: '#5BB8E8', yildiz: '#BFEFFF' } },
+    { ad: 'Alev asa', renk: { sap: '#C2410C', yildiz: '#FF8A3D' } },
+    { ad: 'Gece asa', renk: { sap: '#2D2440', yildiz: '#B197FC' } }
   ];
+  // Kristal kumbarası: değnekler kristalle de alınabilir (ilk dördü seriyle de açılır)
+  const FIYAT = [0, 2000, 4000, 9000, 6000, 7500, 12000];
+  const SERI_DEGNEK = 3; // seriyle açılabilen son değnek (Gökkuşağı)
+  const sahipler = k => k.sahip || [...Array((k.kazma || 0) + 1).keys()];
+  const seciliNo = k => (k.secili ?? k.kazma ?? 0);
+  const binlik = n => Math.floor(n).toLocaleString('tr-TR');
   const KILITLI = { sap: '#CFCADB', yildiz: '#E6E2EE' };
   // Oyuncunun kolu, eli ve elindeki değnek (tek parça; omuzdan döner)
   function elSvg(r) {
@@ -185,6 +195,7 @@
         <span class="kz-hud">⬇️ <b id="kzDer">0</b>. kat</span>
         <span class="kz-hud">💎 <b id="kzKri">0</b></span>
         <span class="kz-hud">⭐ İlk denemede <b id="kzIlk">0</b></span>
+        <span class="kz-hud kz-combo" id="kzCombo" hidden>🔥 <b id="kzSeri">0</b> seri <i id="kzCarpan"></i></span>
         <span class="kz-hud kz-hud-soru">Blok <b id="kzNo">0</b>/${TUR}</span>
       </div>
       <div class="kz-govde">
@@ -198,94 +209,86 @@
 
   const S = {};
   function girisGoster() {
-    const kendi = avatarYukle(), k = kayitAl(), kz = KAZMALAR[k.kazma || 0];
+    const kendi = avatarYukle(), k = kayitAl(), kz = KAZMALAR[seciliNo(k)];
     $('kzOyun').hidden = true; $('kzSon').hidden = true;
     const g = $('kzGiris'); g.hidden = false;
     g.innerHTML = `<div class="kz-g-kart">
       <div class="kz-g-av">${AVS}${kazmaSvg(kz.renk, 46)}</div>
       <h2>Yer altına in, blokları matematikle kır!</h2>
-      <p class="kz-g-not">${kendi ? 'Kendi avatarınla kazıyorsun!' : 'Kendi avatarını yap, onunla kaz!'} <a href="avatarim.html">🎨 Avatarını ${kendi ? 'değiştir' : 'oluştur'}</a> · Değneğin: <b>${kz.ad}</b>${k.enDerin ? ` · En derin: <b>${k.enDerin}. kat</b>` : ''}</p>
+      <p class="kz-g-not">${kendi ? 'Kendi avatarınla kazıyorsun!' : 'Kendi avatarını yap, onunla kaz!'} <a href="avatarim.html">🎨 Avatarını ${kendi ? 'değiştir' : 'oluştur'}</a> · Asan: <b>${kz.ad}</b>${k.enDerin ? ` · En derin: <b>${k.enDerin}. kat</b>` : ''}</p>
+      <div class="kz-kumbara"><span>🐷 Kristal kumbaran: <b>💎 ${binlik(k.kristal || 0)}</b></span><button class="kz-dukkan-btn" id="kzDukkanAc">🛍️ Asa dükkânı</button></div>
       <div class="kz-konular">${Object.entries(KONULAR).map(([id, o]) => `<button class="kz-konu" data-k="${id}"><span>${o.ik}</span><b>${o.ad}</b><small>${o.aciklama}</small></button>`).join('')}</div>
     </div>`;
     g.querySelectorAll('.kz-konu').forEach(b => b.addEventListener('click', () => basla(b.dataset.k)));
+    $('kzDukkanAc').addEventListener('click', () => dukkan(girisGoster));
+  }
+  // ---------- Değnek dükkânı ----------
+  function dukkan(kapaninca) {
+    const ciz_ = () => {
+      const k = kayitAl(), sah = sahipler(k), sec_ = seciliNo(k), kasa = k.kristal || 0;
+      let d = stage.querySelector('.kz-dukkan');
+      if (!d) { d = document.createElement('div'); d.className = 'kz-dukkan'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Asa dükkânı'); stage.appendChild(d); }
+      d.innerHTML = `<div class="kz-dk-kart">
+        <div class="kz-dk-ust"><h3>🛍️ Asa dükkânı</h3><span class="kz-dk-kasa">💎 ${binlik(kasa)}</span><button class="kz-dk-kapat" aria-label="Kapat">✕</button></div>
+        <p class="kz-dk-not">Kazılarda topladığın kristaller kumbarana birikir. Biriktir, yeni asalar al!</p>
+        <div class="kz-dk-liste">${KAZMALAR.map((z, i) => {
+          const var_ = sah.includes(i), secili = i === sec_, yeter = kasa >= FIYAT[i];
+          const dugme = secili ? '<span class="kz-dk-durum">✓ Elinde</span>'
+            : var_ ? `<button class="kz-dk-sec" data-sec="${i}">Seç</button>`
+            : `<button class="kz-dk-al" data-al="${i}"${yeter ? '' : ' disabled'}>💎 ${binlik(FIYAT[i])}</button>${yeter ? '' : `<small>${binlik(FIYAT[i] - kasa)} kristal daha</small>`}`;
+          return `<div class="kz-dk-oge${var_ ? ' var' : ''}${secili ? ' secili' : ''}">${kazmaSvg(var_ || yeter ? z.renk : KILITLI, 46)}<b>${z.ad}</b>${dugme}${!var_ && i <= SERI_DEGNEK ? '<small class="kz-dk-ipucu">ya da 5 seri yap</small>' : ''}</div>`;
+        }).join('')}</div>
+      </div>`;
+      d.querySelector('.kz-dk-kapat').addEventListener('click', () => { d.remove(); if (kapaninca) kapaninca(); });
+      d.addEventListener('click', e => { if (e.target === d) { d.remove(); if (kapaninca) kapaninca(); } });
+      d.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => { const k2 = kayitAl(); k2.sahip = sahipler(k2); k2.secili = +b.dataset.sec; kayitYaz(k2); ses('dogru'); ciz_(); }));
+      d.querySelectorAll('[data-al]').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.al, k2 = kayitAl(); k2.sahip = sahipler(k2);
+        if ((k2.kristal || 0) < FIYAT[i] || k2.sahip.includes(i)) return;
+        k2.kristal -= FIYAT[i]; k2.sahip.push(i); k2.secili = i; kayitYaz(k2);
+        ses('tebrik'); try { confetti(); } catch (e) {} ciz_();
+      }));
+    };
+    ciz_();
   }
 
   // ---------- Dünya ----------
   const KATMAN = r => r < 0 ? 'hava' : r < 3 ? (r === 0 ? 'cim' : 'toprak') : r < 7 ? 'tas' : r < 10 ? 'koyu' : 'kristal';
   const SEVIYE = r => r < 3 ? 0 : r < 7 ? 1 : 2;
   function basla(konu) {
-    Object.assign(S, { konu, kaz: new Set(), deger: {}, oy: { c: 3, r: -1 }, no: 0, ilk: 0, seri: 0, puan: K(0), catal: null, tunel: 0, catalSay: 0, catalDogru: 0, tekrar: [], soru: null, yanlis: 0, hedef: null, kilit: false, enDerin: 0, kazmaVerildi: false });
+    Object.assign(S, { konu, kaz: new Set(), deger: {}, oy: { c: 3, r: -1 }, no: 0, ilk: 0, seri: 0, puan: K(0), secim: null, tekrar: [], soru: null, yanlis: 0, hedef: null, kilit: false, enDerin: 0, kazmaVerildi: false });
     $('kzGiris').hidden = true; $('kzOyun').hidden = false; $('kzSon').hidden = true;
+    // oyun başlayınca tam ekran (dokunuşla başladığı için tarayıcı izin verir)
+    if (!document.body.classList.contains('oyun-tam')) { const te = document.querySelector('.te-btn'); if (te) te.click(); }
     ciz(); hudYaz(); bosPanel();
-    S.kilit = true; setTimeout(catalAc, 500);
+    S.kilit = true; setTimeout(secimAc, 500);
     // telefonda oyun alanı ekranın başına gelsin
     if (innerWidth < 760) { const y = $('kzOyun').getBoundingClientRect().top + scrollY - 64; scrollTo({ top: y, behavior: 'smooth' }); }
   }
 
-  // ---------- Çatal: üç tünel, en çok kristal getireni hesapla ----------
-  const TUNEL_SUT = [1, 3, 5], TUNEL_AD = ['Sol', 'Orta', 'Sağ'], TUNEL_BOY = 3;
-  const toplamDiz = d => d.reduce((s, v) => top(s, v), K(0));
-  const buyuk = (a, b) => a.p * b.q - b.p * a.q; // >0 ise a büyük
-  function tunelDegerleri(tur) {
-    // taş puanları her iki konuda da 50, 100, 150, 200 (eksi puan yok)
-    const poz = [50, 100, 150, 200].map(n => K(n)), neg = [50, 100, 150, 200].map(n => K(-n));
-    for (let d = 0; d < 300; d++) {
-      const tl = [0, 1, 2].map(() => [...Array(TUNEL_BOY)].map(() => sec(poz)));
-      const t = tl.map(toplamDiz), sira = [0, 1, 2].sort((a, b) => buyuk(t[b], t[a]));
-      const fark1 = buyuk(t[sira[0]], t[sira[1]]) / (t[sira[0]].q * t[sira[1]].q), fark2 = buyuk(t[sira[1]], t[sira[2]]);
-      if (fark1 <= 0 || fark2 === 0) continue;
-      if (t[sira[0]].p <= 0) continue;                            // en iyi tünel kazançlı olsun                     // en büyük tek olsun, toplamlar farklı olsun
-      if (fark1 > 150) continue;                // fark küçük kalsın: gerçekten hesaplamak gereksin
-      // en büyük tek sayıyı içeren tünel her zaman en iyi olmasın
-      const enBuyukTek = tl.map(x => x.reduce((m, v) => buyuk(v, m) > 0 ? v : m, K(-99)));
-      const tekSira = [0, 1, 2].sort((a, b) => buyuk(enBuyukTek[b], enBuyukTek[a]))[0];
-      if (tekSira === sira[0] && Math.random() < .6) continue;
-      return { tl, t, en: sira[0] };
-    }
-  }
-  function catalAc() {
-    if ($('kzOyun').hidden) return;
-    const r = S.oy.r, tur = S.konu === 'kar' ? sec(['tam', 'kes']) : S.konu;
-    // bulunduğun sıra mağara odası olur: tünel ağızlarına yürüyebilirsin
-    if (r >= 0) for (let c = 0; c < SUT; c++) S.kaz.add(c + ',' + r);
-    const g = tunelDegerleri(tur);
-    TUNEL_SUT.forEach((c, i) => g.tl[i].forEach((v, j) => { S.deger[c + ',' + (r + 1 + j)] = v; }));
-    S.catal = { r, ...g, secilen: null };
-    S.kilit = false; ciz(); catalPanel();
-  }
-  function catalPanel() {
+  // ---------- Serbest kazı: her blokta kristal; öğrenci yanındaki ya da altındaki bloğu seçer ----------
+  const DEGERLER = r => (r < 3 ? [50, 100, 150] : r < 7 ? [50, 100, 150, 200] : [100, 150, 200, 250]).map(n => K(n));
+  function degerVer(c, r) { const k = c + ',' + r; if (r >= 0 && !S.kaz.has(k) && !S.deger[k]) S.deger[k] = sec(DEGERLER(r)); }
+  function secimAc() {
+    if ($('kzOyun').hidden || S.no >= TUR) return;
+    S.hedef = null; S.soru = null; S.kilit = false;
+    if (!S.kaz.size) sutAyarla();
+    S.secim = S.oy.r < 0 ? [...Array(SUT).keys()].map(c => ({ c, r: 0 })) : komsular();
+    ciz();
     panel.innerHTML = `<div class="kz-soru-kart kz-catal">
-      <div class="kz-s-tur">🧭 Yol ayrımı (${S.catalSay + 1}. çatal)</div>
-      <div class="kz-s-metin">Hangi tünelden geçersen <b>en çok kristal</b> toplarsın?</div>
-      <p class="kz-catal-yol">👆 Haritada gitmek istediğin tünelin bir bloğuna dokun.</p>
-      <p class="kz-catal-not">💎 Her taştaki sayı, o taştan çıkan kristal puanıdır. Kristaller ilk denemede çıkar.</p>
+      <div class="kz-s-metin">Hangi bloğu kırmak istersin?</div>
+      <p class="kz-catal-yol">👆 ${S.oy.r < 0 ? 'Kazmaya başlamak için çimendeki bir bloğa dokun.' : 'Yanındaki ya da altındaki parlayan bloklardan birine dokun.'}</p>
     </div>`;
   }
-  // haritada tünel bloğuna dokununca o tünel seçilir
-  dunya.addEventListener("click", e => {
-    const bl = e.target.closest(".kz-blok.tunel"); if (!bl || !S.catal || S.catal.secilen !== null || S.kilit) return;
-    const i = TUNEL_SUT.indexOf(+bl.dataset.c); if (i >= 0) tunelSec(i);
+  dunya.addEventListener('click', e => {
+    const bl = e.target.closest('.kz-blok.secilebilir'); if (!bl || !S.secim || S.kilit) return;
+    const c = +bl.dataset.c, r = +bl.dataset.r;
+    S.secim = null; S.hedef = { c, r }; S.kilit = true;
+    if (S.oy.r < 0 && S.oy.c !== c) { // yüzeyde: önce bloğun üstüne yürü
+      const oy = dunya.querySelector('.kz-oyuncu'); oy.classList.toggle('solda', c < S.oy.c); oy.style.left = c * B + 'px'; S.oy.c = c;
+      setTimeout(() => { S.kilit = false; soruAc(); }, 450);
+    } else { S.kilit = false; soruAc(); }
   });
-  function tunelSec(i) {
-    const c = S.catal; if (!c || c.secilen !== null || S.kilit) return;
-    c.secilen = i; S.catalSay++;
-    const dogru = i === c.en;
-    if (dogru) { S.catalDogru++; S.puan = top(S.puan, K(50)); ses("parilti"); } else ses("ziplama");
-    panel.innerHTML = `<div class="kz-soru-kart kz-catal">
-      ${dogru ? "<p class=\"kz-geri iyi\">🎯 Doğru hesap! En kazançlı tünel bu. <b>+50 bonus kristal</b></p>" : `<p class="kz-catal-yol">⬇️ ${TUNEL_AD[i]} tünele giriyorsun…</p>`}
-    </div>`;
-    hudYaz(); ciz(); S.kilit = true;
-    setTimeout(() => {
-      if ($("kzOyun").hidden) return;
-      // mağara odasında tünel ağzına yürü, sonra kazmaya başla
-      S.catal = null; S.tunel = TUNEL_BOY; S.kilit = false;
-      const yeniC = TUNEL_SUT[i], oy = dunya.querySelector(".kz-oyuncu");
-      oy.classList.toggle("solda", yeniC < S.oy.c);
-      oy.style.left = yeniC * B + "px";
-      S.oy.c = yeniC; bosPanel();
-      sonrakiSoru(450);
-    }, dogru ? 1400 : 700);
-  }
   const kazildi = (c, r) => r < 0 || S.kaz.has(c + ',' + r);
   function komsular() {
     const { c, r } = S.oy, d = [];
@@ -295,12 +298,20 @@
   }
   function sonrakiSoru(bekle) {
     S.kilit = true;
-    setTimeout(() => { S.kilit = false; if ($('kzOyun').hidden || S.no >= TUR) return; S.hedef = { c: S.oy.c, r: S.oy.r + 1 }; soruAc(); }, bekle);
+    setTimeout(secimAc, bekle);
   }
   let B = 60;
+  // Geniş ekranda bloklar aşırı büyümesin: en az ~4-5 sıra görünecek kadar sütun (7–14)
+  function sutAyarla() {
+    const W = sahne.clientWidth || 420, H = sahne.clientHeight || 420;
+    SUT = Math.max(7, Math.min(14, Math.round(W / (H / 4.6))));
+    if (S.oy.c >= SUT) S.oy.c = Math.floor(SUT / 2);
+  }
   function ciz() {
     const W = sahne.clientWidth || 420, H = sahne.clientHeight || 420;
-    B = Math.floor(W / SUT);
+    if (!S.kaz.size) sutAyarla();
+    B = W / SUT; // harita genişliği tam doldurur (kenar boşluğu yok)
+    dunya.style.width = W + 'px'; dunya.style.left = '0';
     const gor = Math.ceil(H / B) + 1;
     // kamera: oyuncu üstten ~1/3'te dursun
     const kamR = Math.max(-2, S.oy.r - Math.floor(gor / 3));
@@ -309,17 +320,15 @@
       const x = c * B, y = (r - kamR) * B, k = c + ',' + r, kat = KATMAN(r);
       if (kat === 'hava') { h += `<div class="kz-blok hava" style="left:${x}px;top:${y}px;width:${B}px;height:${B}px"></div>`; continue; }
       if (kazildi(c, r)) { h += `<div class="kz-blok bos" style="left:${x}px;top:${y}px;width:${B}px;height:${B}px"></div>`; continue; }
+      degerVer(c, r);
       const v = S.deger[k], sec_ = S.hedef && S.hedef.c === c && S.hedef.r === r;
-      const ti = S.catal && r > S.catal.r && r <= S.catal.r + TUNEL_BOY ? TUNEL_SUT.indexOf(c) : -1;
-      const tCls = ti < 0 ? '' : ' tunel' + (S.catal.secilen === null ? '' : ti === S.catal.secilen ? ' secildi' : ' soluk');
+      const tCls = S.secim && S.secim.some(x => x.c === c && x.r === r) ? ' secilebilir' : '';
       h += `<div class="kz-blok ${kat}${tCls}${sec_ ? ' hedef' : ''}${sec_ && S.yanlis ? ' catlak' : ''}" data-c="${c}" data-r="${r}" style="left:${x}px;top:${y}px;width:${B}px;height:${B}px">${v ? degerRozet(v) : ''}</div>`;
     }
-    // çatal tabelaları (tünel ağızlarının üstünde)
-    if (S.catal) TUNEL_SUT.forEach((c, i) => { h += `<span class="kz-tabela${S.catal.secilen === i ? ' secildi' : ''}" style="left:${c * B + B / 2}px;top:${(S.catal.r + 1 - kamR) * B - 11}px">${TUNEL_AD[i]}</span>`; });
     // yeryüzü süsleri
     if (kamR <= -1) h += `<div class="kz-gunes" style="left:${W - B * 1.1}px;top:${(-2 - kamR) * B + B * .25}px;width:${B * .7}px;height:${B * .7}px"></div>`;
     // oyuncu
-    h += `<div class="kz-oyuncu" id="kzOyuncu" style="left:${S.oy.c * B}px;top:${(S.oy.r - kamR) * B}px;width:${B}px;height:${B}px"><div class="kz-av">${AVS}</div><div class="kz-ayna">${elSvg(KAZMALAR[kayitAl().kazma || 0].renk)}</div></div>`;
+    h += `<div class="kz-oyuncu${S.seri >= 5 ? ' combo3' : S.seri >= 3 ? ' combo2' : ''}" id="kzOyuncu" style="left:${S.oy.c * B}px;top:${(S.oy.r - kamR) * B}px;width:${B}px;height:${B}px"><div class="kz-av">${AVS}</div><div class="kz-ayna">${elSvg(KAZMALAR[seciliNo(kayitAl())].renk)}</div></div>`;
     // katman etiketleri
     [[0, 'Çimen'], [1, 'Toprak'], [3, 'Taş'], [7, 'Koyu taş'], [10, 'Kristal mağarası']].forEach(([r, t]) => { if (r >= kamR && r < kamR + gor) h += `<span class="kz-etiket" style="top:${(r - kamR) * B + 3}px">${t}</span>`; });
     dunya.innerHTML = h;
@@ -331,6 +340,10 @@
   function hudYaz() {
     $('kzDer').textContent = Math.max(0, S.enDerin); $('kzIlk').textContent = S.ilk; $('kzNo').textContent = S.no;
     $('kzKri').innerHTML = yaz(S.puan);
+    const cb = $('kzCombo'), c_ = S.seri >= 5 ? 3 : S.seri >= 3 ? 2 : 1;
+    cb.hidden = S.seri < 2; $('kzSeri').textContent = S.seri; $('kzCarpan').textContent = c_ > 1 ? '×' + c_ : 'sıradaki ×2';
+    cb.className = 'kz-hud kz-combo c' + c_;
+    const oy = dunya.querySelector('.kz-oyuncu'); if (oy) { oy.classList.toggle('combo2', c_ === 2); oy.classList.toggle('combo3', c_ === 3); }
   }
   function bosPanel(ek = '') {
     panel.innerHTML = `${ek}<div class="kz-bos"><div class="kz-bos-ok">🪄</div><p><b>Sıradaki blok geliyor…</b></p></div>`;
@@ -351,11 +364,9 @@
   }
   const KATAD = { cim: 'çimen', toprak: 'toprak', tas: 'taş', koyu: 'koyu taş', kristal: 'kristal' };
   function soruCiz() {
-    const s = S.soru, kat = KATAD[KATMAN(S.hedef.r)], v = S.deger[S.hedef.c + ',' + S.hedef.r];
+    const s = S.soru;
     panel.innerHTML = `<div class="kz-soru-kart">
-      <div class="kz-s-ust"><span>Bu <b>${kat}</b> bloğu kırmak için</span>${v ? `<span class="kz-s-kr${v.p < 0 ? ' eksi' : ''}">${v.p < 0 ? `${karaTasSvg(20)} kara taş: ${yaz(v)}` : `${kristalSvg(v.q === 1 ? KRISTAL.lila.renk : KRISTAL.pembe.renk, 20)} içinde +${yaz(v)} kristal`}</span>` : ''}</div>
       ${S.tekrarMi ? '<div class="kz-tekrar">🔁 Az önce zorlandığın türden yeni bir soru</div>' : ''}
-      <div class="kz-s-tur">${TURLER[s.tur].ad}</div>
       <div class="kz-s-metin">${s.soru}</div>
       ${s.yazma ? `<div class="kz-yaz"><div class="kz-giri" id="kzGiri" aria-live="polite">&nbsp;</div>
         <div class="kz-tus">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '⌫'].map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
@@ -448,7 +459,7 @@
     const s = S.soru;
     if (!x) { geri('Önce cevabını yaz.', 'dikkat'); return; }
     if (!esit(x, s.c)) {
-      S.yanlis++; vur(1); setTimeout(() => ses('yanlis'), 180); S.seri = 0;
+      S.yanlis++; vur(1); setTimeout(() => ses('yanlis'), 180); S.seri = 0; hudYaz();
       if (btn) { btn.classList.add('hata'); btn.disabled = true; }
       const blok = dunya.querySelector(`.kz-blok[data-c="${S.hedef.c}"][data-r="${S.hedef.r}"]`); if (blok) { blok.classList.add('catlak'); }
       if (!S.tekrar.some(t => t.tur === s.tur)) S.tekrar.push({ tur: s.tur, kalan: 2 });
@@ -469,7 +480,8 @@
     const ilk = S.yanlis === 0, k = S.hedef.c + ',' + S.hedef.r, v = S.deger[k], kr = v && v.p > 0 && ilk;
     let ek = '';
     if (ilk) { S.ilk++; S.seri++; }
-    if (v && v.p > 0) { if (ilk) { S.puan = top(S.puan, v); ek = ` +${yaz(v)} kristal!`; } else ek = ' Kristal ilk denemede çıkar; bu kez kaçtı.'; }
+    const carpan = ilk ? (S.seri >= 5 ? 3 : S.seri >= 3 ? 2 : 1) : 1;
+    if (v && v.p > 0) { if (ilk) { const kz_ = carp(v, K(carpan)); S.puan = top(S.puan, kz_); ek = carpan > 1 ? ` +${yaz(kz_)} kristal! <span class="kz-combo-yazi">🔥 ${S.seri} seri: ×${carpan}</span>` : ` +${yaz(v)} kristal!`; } else ek = ' Kristal ilk denemede çıkar; bu kez kaçtı.'; }
     else if (v) { S.puan = top(S.puan, v); ek = ` Kara taş: ${yaz(v)} kristal.`; }
     geri(`${sec(OVGU)}${ek}`, 'iyi');
     const blok = dunya.querySelector(`.kz-blok[data-c="${S.hedef.c}"][data-r="${S.hedef.r}"]`);
@@ -483,39 +495,45 @@
     const kay = kayitAl();
     let yeniKazma = null;
     // her turda en fazla bir yeni kazma: üst üste 5 soruyu ilk denemede bilmek gerekir
-    if (!S.kazmaVerildi && S.seri >= 5 && (kay.kazma || 0) < KAZMALAR.length - 1) { kay.kazma = (kay.kazma || 0) + 1; kayitYaz(kay); yeniKazma = KAZMALAR[kay.kazma]; S.kazmaVerildi = true; }
+    if (!S.kazmaVerildi && S.seri >= 5) {
+      const sah = sahipler(kay), siradaki = [...Array(SERI_DEGNEK + 1).keys()].find(i => !sah.includes(i));
+      if (siradaki !== undefined) { sah.push(siradaki); kay.sahip = sah; kay.kazma = Math.max(kay.kazma || 0, siradaki); kay.secili = siradaki; kayitYaz(kay); yeniKazma = KAZMALAR[siradaki]; S.kazmaVerildi = true; }
+    }
     setTimeout(() => {
-      S.kaz.add(k); delete S.deger[k]; S.tunel--;
+      S.kaz.add(k); delete S.deger[k];
       S.oy = { c: S.hedef.c, r: S.hedef.r }; S.enDerin = Math.max(S.enDerin, S.oy.r + 1);
       S.no++; S.soru = null; S.hedef = null; S.kilit = false;
       hudYaz(); ciz();
       if (S.no >= TUR) return setTimeout(bitir, 400);
-      bosPanel(`<p class="kz-geri iyi">${ilk ? '✔ ' : ''}${sec(OVGU)}${ek}</p>${yeniKazma ? `<div class="kz-yeni-kazma">${kazmaSvg(yeniKazma.renk, 40)}<b>Yeni değnek: ${yeniKazma.ad}!</b><small>Üst üste 5 soruyu ilk denemede bildin.</small></div>` : ''}`);
+      bosPanel(`<p class="kz-geri iyi">${ilk ? '✔ ' : ''}${sec(OVGU)}${ek}</p>${yeniKazma ? `<div class="kz-yeni-kazma">${kazmaSvg(yeniKazma.renk, 40)}<b>Yeni asa: ${yeniKazma.ad}!</b><small>Üst üste 5 soruyu ilk denemede bildin.</small></div>` : ''}`);
       if (yeniKazma) ses('tebrik');
-      if (S.tunel > 0) sonrakiSoru(yeniKazma ? 2400 : 900); else { S.kilit = true; setTimeout(catalAc, yeniKazma ? 2400 : 1000); }
+      sonrakiSoru(yeniKazma ? 2400 : 900);
     }, 1750);
   }
 
   function bitir() {
     const y = S.ilk >= TUR - 1 ? 3 : S.ilk >= TUR - 4 ? 2 : 1;
-    const kay = kayitAl(); kay.enDerin = Math.max(kay.enDerin || 0, S.enDerin); kay.kristal = (kay.kristal || 0) + Math.max(0, Math.floor(S.puan.p / S.puan.q)); kayitYaz(kay);
-    const kz = KAZMALAR[kay.kazma || 0], sonraki = KAZMALAR[(kay.kazma || 0) + 1];
+    const kazanc = Math.max(0, Math.floor(S.puan.p / S.puan.q));
+    const kay = kayitAl(); kay.enDerin = Math.max(kay.enDerin || 0, S.enDerin); kay.kristal = (kay.kristal || 0) + kazanc; kay.sahip = sahipler(kay); kayitYaz(kay);
+    const sah = kay.sahip, kz = KAZMALAR[seciliNo(kay)], ucuz = KAZMALAR.map((z, i) => i).filter(i => !sah.includes(i)).sort((a, b) => FIYAT[a] - FIYAT[b])[0];
     ses('tebrik'); try { confetti(); } catch (e) {}
     $('kzOyun').hidden = true; const son = $('kzSon'); son.hidden = false;
     son.innerHTML = `<div class="g-result kz-son-kart">
       <div class="g-stars" aria-label="${y} yıldız">${[1, 2, 3].map(n => `<span class="${n <= y ? 'on' : ''}">★</span>`).join('')}</div>
       <h2>Bugün ${S.enDerin}. kata indin! 🎉</h2>
       <p class="g-score">İlk denemede doğru: <b>${S.ilk}</b> <span>/ ${TUR}</span></p>
-      <div class="kz-toplanan"><span>${kristalSvg(KRISTAL.lila.renk, 30)} Toplam kristal: ${yaz(S.puan)}</span><span>🧭 En kazançlı tünel: ${S.catalDogru} / ${S.catalSay}</span></div>
-      <div class="kz-kazmalar">${KAZMALAR.map((k, i) => `<div class="kz-km${i <= (kay.kazma || 0) ? ' acik' : ''}">${kazmaSvg(i <= (kay.kazma || 0) ? k.renk : KILITLI, 40)}<small>${i <= (kay.kazma || 0) ? k.ad : '🔒'}</small></div>`).join('')}</div>
-      <p class="kz-son-not">${sonraki ? `Değneğin: <b>${kz.ad}</b>. <b>${sonraki.ad}</b> için bir turda üst üste 5 soruyu ilk denemede bil!` : 'En güçlü değneğe ulaştın! 💜'}${kay.enDerin ? ` · Rekorun: <b>${kay.enDerin}. kat</b>` : ''}</p>
-      <div class="btns g-result-btns"><button class="btn btn-yellow" id="kzYeniden">↻ Yeniden kaz</button><button class="btn btn-lilac" id="kzKonu">🎲 Konu değiştir</button></div>
+      <div class="kz-toplanan"><span>${kristalSvg(KRISTAL.lila.renk, 30)} Toplam kristal: ${yaz(S.puan)}</span></div>
+      <div class="kz-kumbara son"><span>🐷 Kumbarana <b>+${binlik(kazanc)}</b> kristal eklendi · Toplam: <b>💎 ${binlik(kay.kristal)}</b></span></div>
+      <div class="kz-kazmalar">${KAZMALAR.map((k, i) => `<div class="kz-km${sah.includes(i) ? ' acik' : ''}">${kazmaSvg(sah.includes(i) ? k.renk : KILITLI, 40)}<small>${sah.includes(i) ? k.ad : '💎 ' + binlik(FIYAT[i])}</small></div>`).join('')}</div>
+      <p class="kz-son-not">Asan: <b>${kz.ad}</b>.${ucuz !== undefined ? (kay.kristal >= FIYAT[ucuz] ? ` <b>${KAZMALAR[ucuz].ad}</b> için yeterli kristalin var, dükkâna uğra! 🛍️` : ` <b>${KAZMALAR[ucuz].ad}</b> için <b>${binlik(FIYAT[ucuz] - kay.kristal)}</b> kristal daha biriktir!`) : ' Bütün asalara sahipsin! 💜'}${kay.enDerin ? ` · Rekorun: <b>${kay.enDerin}. kat</b>` : ''}</p>
+      <div class="btns g-result-btns"><button class="btn btn-yellow" id="kzYeniden">↻ Yeniden kaz</button><button class="btn btn-mint" id="kzDukkan2">🛍️ Dükkân</button><button class="btn btn-lilac" id="kzKonu">🎲 Konu değiştir</button></div>
     </div>`;
     $('kzYeniden').addEventListener('click', () => basla(S.konu));
     $('kzKonu').addEventListener('click', girisGoster);
+    $('kzDukkan2').addEventListener('click', () => dukkan());
   }
 
-  if (/[?&]test\b/.test(location.search)) window.__kz = { S, TURLER, soruUret, esit, yaz, tunelDegerleri, tunelSec };
+  if (/[?&]test\b/.test(location.search)) window.__kz = { S, TURLER, soruUret, esit, yaz };
   const q = new URLSearchParams(location.search).get('konu');
   girisGoster();
   if (q && KONULAR[q]) basla(q);

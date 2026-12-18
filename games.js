@@ -316,14 +316,12 @@ const BUILTIN_GAMES = [
 const gRange = gs => (gs.length < 2 ? `${gs[0]}` : gs.every((x, i) => !i || x === gs[i - 1] + 1) ? `${gs[0]}–${gs[gs.length - 1]}` : gs.join(', '));
 const gameUnit = (x, gr) => (gr && x.units && x.units[gr]) || x.unit;
 function builtinCard(g, gr) {
-  // Sınıf sayfası: ana sayfadaki kare oyun kutularıyla aynı görünüm; yalnızca ad ve ünite
+  // Sınıf sayfası: ana sayfadaki kare oyun kutularıyla aynı görünüm; yalnızca ad (ünite adı yazılmaz)
   if (typeof gr !== 'number' || !g.grades.includes(gr)) gr = null;
-  const unit = gameUnit(g, gr);
   return `<a class="card kare-oyun ${g.color}" href="${g.href}">
     <span class="sinif-kose" aria-label="${gr || gRange(g.grades)}. sınıf"><b>${gr || gRange(g.grades)}.</b>Sınıf</span>
     <span class="kare-ic" aria-hidden="true">${(window.oyunKarakter && oyunKarakter(g.href.replace('.html', ''))) || g.icon}</span>
     <h3>${g.title}</h3>
-    ${unit ? `<span class="tag">${esc(unit)}</span>` : ''}
   </a>`;
 }
 
