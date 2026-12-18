@@ -3312,3 +3312,7 @@ body.ana-lila .kz-src a{color:#fff}
   .yn-ikili .yn-soru{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin:0}
   .yn-sag .yn-cozbas{margin-top:0}
 }
+/* Blok Kazısı: tünel haritadan seçilir */
+.kz-blok.tunel:not(.secildi):not(.soluk){cursor:pointer;transition:transform .12s,filter .12s}
+.kz-blok.tunel:not(.secildi):not(.soluk):hover{transform:translateY(-3px);filter:brightness(1.08)}
+.kz-catal-yol{margin:8px 0 4px;font-weight:800;color:#5B3C88;background:#FFF5CC;border-radius:12px;padding:8px 12px}

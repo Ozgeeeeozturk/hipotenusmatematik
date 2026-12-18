@@ -253,36 +253,38 @@
     S.catal = { r, ...g, secilen: null };
     S.kilit = false; ciz(); catalPanel();
   }
-  const degerListe = d => d.map((v, j) => `<span class="kz-d ${v.p < 0 ? 'eksi' : 'arti'}">${v.p > 0 ? '+' : ''}${yaz(v)}</span>`).join('');
   function catalPanel() {
-    const c = S.catal;
     panel.innerHTML = `<div class="kz-soru-kart kz-catal">
       <div class="kz-s-tur">🧭 Yol ayrımı (${S.catalSay + 1}. çatal)</div>
       <div class="kz-s-metin">Hangi tünelden geçersen <b>en çok kristal</b> toplarsın?</div>
-      <div class="kz-tuneller">${TUNEL_AD.map((ad, i) => `<button class="kz-tunel-sec" data-i="${i}"><b>${ad}</b><span class="kz-dler">${degerListe(c.tl[i])}</span></button>`).join('')}</div>
+      <p class="kz-catal-yol">👆 Haritada gitmek istediğin tünelin bir bloğuna dokun.</p>
       <p class="kz-catal-not">💎 Her taştaki sayı, o taştan çıkan kristal puanıdır. Kristaller ilk denemede çıkar.</p>
     </div>`;
-    panel.querySelectorAll('.kz-tunel-sec').forEach(b => b.addEventListener('click', () => tunelSec(+b.dataset.i)));
   }
+  // haritada tünel bloğuna dokununca o tünel seçilir
+  dunya.addEventListener("click", e => {
+    const bl = e.target.closest(".kz-blok.tunel"); if (!bl || !S.catal || S.catal.secilen !== null || S.kilit) return;
+    const i = TUNEL_SUT.indexOf(+bl.dataset.c); if (i >= 0) tunelSec(i);
+  });
   function tunelSec(i) {
     const c = S.catal; if (!c || c.secilen !== null || S.kilit) return;
     c.secilen = i; S.catalSay++;
     const dogru = i === c.en;
-    if (dogru) { S.catalDogru++; S.puan = top(S.puan, K(50)); ses('parilti'); } else ses('ziplama');
+    if (dogru) { S.catalDogru++; S.puan = top(S.puan, K(50)); ses("parilti"); } else ses("ziplama");
     panel.innerHTML = `<div class="kz-soru-kart kz-catal">
-      ${dogru ? '<p class="kz-geri iyi">🎯 Doğru hesap! En kazançlı tünel bu. <b>+50 bonus kristal</b></p>' : ''}
-      <button class="btn btn-yellow kz-tamam" id="kzTunelGir">⬇️ Tünele gir</button>
+      ${dogru ? "<p class=\"kz-geri iyi\">🎯 Doğru hesap! En kazançlı tünel bu. <b>+50 bonus kristal</b></p>" : `<p class="kz-catal-yol">⬇️ ${TUNEL_AD[i]} tünele giriyorsun…</p>`}
     </div>`;
-    hudYaz(); ciz();
-    $('kzTunelGir').addEventListener('click', () => {
+    hudYaz(); ciz(); S.kilit = true;
+    setTimeout(() => {
+      if ($("kzOyun").hidden) return;
       // mağara odasında tünel ağzına yürü, sonra kazmaya başla
-      S.catal = null; S.tunel = TUNEL_BOY;
-      const yeniC = TUNEL_SUT[i], oy = dunya.querySelector('.kz-oyuncu');
-      oy.classList.toggle('solda', yeniC < S.oy.c);
-      oy.style.left = yeniC * B + 'px';
+      S.catal = null; S.tunel = TUNEL_BOY; S.kilit = false;
+      const yeniC = TUNEL_SUT[i], oy = dunya.querySelector(".kz-oyuncu");
+      oy.classList.toggle("solda", yeniC < S.oy.c);
+      oy.style.left = yeniC * B + "px";
       S.oy.c = yeniC; bosPanel();
       sonrakiSoru(450);
-    });
+    }, dogru ? 1400 : 700);
   }
   const kazildi = (c, r) => r < 0 || S.kaz.has(c + ',' + r);
   function komsular() {
