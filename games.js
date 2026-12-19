@@ -297,8 +297,6 @@ const BUILTIN_GAMES = [
   { href: 'fayans.html', icon: '🧱', type: 'Keşif Oyunu', title: 'EBOB ve EKOK Problemleri', text: 'Fayansları kendin yerleştir, en büyük fayansı ve en küçük kare zemini bul', grades: [6, 8], unit: 'Sayılar ve Nicelikler (1)', units: { 8: 'Çarpanlar ve Katlar' }, color: 'm' },
   { href: 'cay-bardagi.html', icon: '🍵', type: 'Keşif Oyunu', title: 'Kesirleri Karşılaştırma ve Sıralama', text: '5/6 mı büyük 10/11 mi? Boş kalan dudak payına bakarak bütüne bir dilim kalan kesirleri karşılaştır ve sırala', grades: [7], unit: 'Sayılar ve Nicelikler (2)', color: 'm' },
   { href: 'serit-modeli.html', icon: '🍫', type: 'Keşif Oyunu', title: 'Şerit Modeli ile Kesir Problemleri', text: 'Bütünü böl, bir parçayı bul, pay kadar boya; kalanın kesrini modelle', grades: [5, 6, 7], unit: 'Sayılar ve Nicelikler (2)', color: 'y' },
-  { href: 'veri-dedektifi.html', icon: '📊', type: 'Grafik Oyunu', title: 'Veri Analizi ve Grafikler', text: 'Çetele ve sütun grafiğinden çizgi ve daire grafiğine; ortalama, açıklık, ortanca, tepe değer', grades: [7,8], unit: 'İstatistiksel Araştırma Süreci', units: {'8':'Veri Analizi'}, color: 'l' },
-  { href: 'olasilik-carki.html', icon: '🎡', type: 'Deney Oyunu', title: 'Olasılık', text: 'Çark çevir, torbadan top çek, zar at; imkânsızdan kesine olasılığı hesapla', grades: [7,8], unit: 'Veriden Olasılığa', units: {'8':'Basit Olayların Olasılığı'}, color: 'y' },
   { href: 'alan-atolyesi.html', icon: '📐', type: 'Kes-Taşı Oyunu', title: 'Alan Hesaplama: Paralelkenar, Üçgen, Yamuk, Daire', text: 'Paralelkenarı kesip dikdörtgene çevir; üçgen, yamuk, eşkenar dörtgen ve daire alanı', grades: [7], unit: 'Geometrik Nicelikler', units: {'7':'Geometrik Nicelikler (2)'}, color: 'y' },
   { href: 'limonata-orani.html', icon: '🍋', type: 'Tarif Oyunu', title: 'Oran ve Doğru Orantı', text: 'Tarifi büyüt, birim fiyatı bul, doğru orantılı tabloyu seç', grades: [7], unit: 'Sayılar ve Nicelikler (2)', color: 'y' },
   { href: 'us-kulesi.html', icon: '🗼', type: 'Kule Oyunu', title: 'Üslü İfadeler', text: 'Kuvvet kulesi kur; negatif üs, üslü ifade kuralları, bilimsel gösterim', grades: [8], unit: 'Üslü İfadeler', color: 'y' },
@@ -312,6 +310,8 @@ const BUILTIN_GAMES = [
 ];
 // Listelerden kaldırılan oyunlar (18 Aralık): sayfaları duruyor; eski ödev ve oyun kayıtlarında adları görünsün diye burada tutulur
 const KALDIRILAN_OYUNLAR = [
+  { href: 'veri-dedektifi.html', icon: '📊', type: 'Grafik Oyunu', title: 'Veri Analizi ve Grafikler', text: 'Çetele ve sütun grafiğinden çizgi ve daire grafiğine; ortalama, açıklık, ortanca, tepe değer', grades: [7,8], unit: 'İstatistiksel Araştırma Süreci', units: {'8':'Veri Analizi'}, color: 'l' },
+  { href: 'olasilik-carki.html', icon: '🎡', type: 'Deney Oyunu', title: 'Olasılık', text: 'Çark çevir, torbadan top çek, zar at; imkânsızdan kesine olasılığı hesapla', grades: [7,8], unit: 'Veriden Olasılığa', units: {'8':'Basit Olayların Olasılığı'}, color: 'y' },
   { href: 'terazi.html', icon: '⚖️', type: 'Sürükle-Çöz', title: 'Denklem Çözme', text: 'Kefelerden aynı şeyi çıkar, dengeyi koru, x’i yalnız bırak', grades: [7,8], unit: 'İşlemlerle Cebirsel Düşünme', units: {'6':'İşlemlerle Cebirsel Düşünme ve Değişimler','7':'İşlemlerle Cebirsel Düşünme ve Değişimler','8':'Doğrusal Denklemler'}, color: 'm' },
   { href: 'donusum.html', icon: '🪞', type: 'Dokun-İşaretle', title: 'Yansıma ve Öteleme', text: 'Kareli zeminde yansıma, koordinat düzleminde öteleme ve eksenlere göre yansıma', grades: [7,8], unit: 'Dönüşüm', units: {'8':'Dönüşüm Geometrisi'}, color: 'l' },
   { href: 'ucgen-elemanlari.html', icon: '🔺', type: 'Görsel Soru', title: 'Üçgenin Elemanları ve Pisagor Bağıntısı', text: 'Kenarortay, açıortay, yükseklik; üçgen eşitsizliği ve Pisagor bağıntısı', grades: [7,8], unit: 'Geometrik Şekiller', units: {'8':'Üçgenler'}, color: 'm' },
@@ -829,7 +829,7 @@ const ADA_LISTESI = [
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu'] },
   { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'yanilgi-negatif-kesir', 'limonata-orani'] },
   { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
-  { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'veri-dedektifi', 'olasilik-carki', 'esit-aralik', 'fayans'] },
+  { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'esit-aralik', 'fayans'] },
 ];
 function adaOyunu(slug) {
 const h = slug + '.html', b = BUILTIN_GAMES.find(g => g.href === h);
