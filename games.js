@@ -275,6 +275,8 @@ const BUILTIN_GAMES = [
   { href: 'geometri-sovu.html', icon: '🎤', type: 'Yarışma', title: 'Doğru, Işın, Doğru Parçası ve Açılar', text: 'Süreli turlar, jokerler, sürpriz kutular: ışın, doğru, açı ve açıölçer', grades: [5], unit: 'Geometrik Şekiller', color: 'l', yeni: true },
   { href: 'sayi-basamak.html', icon: '🟰', type: 'Etkinlik + Oyun', title: 'Sayı Değeri ve Basamak Değeri', text: 'Rakamlara dokunup kuralı bul, sonra sorularla sayı değeri ile basamak değerini ayırt et', grades: [5], unit: 'Sayılar ve Nicelikler (1)', color: 'm' },
   { href: 'basamak-degeri.html', icon: '🔢', type: 'Etkinlik + Oyun', title: 'Basamak Değeri ve Çözümleme', text: 'Basamak tablosu, kartlarla çözümleme ve süreli sorular', grades: [5], unit: 'Sayılar ve Nicelikler (1)', color: 'y' },
+  { href: 'zihinden-toplama.html', icon: '➕', type: 'Etkinlik + Oyun', title: 'Zihinden Toplama Yöntemleri', text: 'Yöntemin adını ve uygulanışını eşleştir: onluk-birlik, üzerine sayma, 10’u referans alma, kolay toplanan sayılar', grades: [5], unit: 'Sayılar ve Nicelikler (1)', color: 'm', yeni: true },
+  { href: 'zihinden-cikarma.html', icon: '➖', type: 'Etkinlik + Oyun', title: 'Zihinden Çıkarma Yöntemleri', text: 'Yöntemin adını ve uygulanışını eşleştir: onluk-birlik, onar onar eksiltme, 10’u referans alma', grades: [5], unit: 'Sayılar ve Nicelikler (1)', color: 'p', yeni: true },
   { href: 'aci-ustasi.html', icon: '📐', type: 'Sürükle-Bırak', title: 'Doğru Açı ve Tam Açı', text: 'Doğru açı ve tam açıda renkli parçalarla', grades: [5], unit: 'Geometrik Şekiller', color: 'y' },
   { href: 'aci-boyama.html', icon: '🎨', type: 'Sürükle-Bırak', title: 'Ters, Komşu ve Eş Açılar', text: 'Paralel doğrularda açıları yerleştir, ters açılar aynı renkte', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
   { href: 'pergel.html', icon: '⭕', type: 'Sürükle-Bırak', title: 'Çemberde Yarıçap ve Çap', text: 'Pergeli döndür, yarıçap ve çapı keşfet', grades: [5], unit: 'Geometrik Şekiller', color: 'm' },
@@ -825,7 +827,7 @@ const Seri = (() => {
 // ---- Oyun Adası: adalar ve oyun sırası (Oyun Adası sayfası ve bitiş ekranındaki "Sıradaki oyun" kullanır) ----
 const ADA_EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Zıpla: Negatif Kesirler', text: 'Negatif kesirleri sayı doğrusunda doğru uçtan say', grades: [7], etkinlik: true } };
 const ADA_LISTESI = [
-  { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'kare-bahce'] },
+  { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'zihinden-toplama', 'zihinden-cikarma', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'kare-bahce'] },
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu'] },
   { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'yanilgi-negatif-kesir', 'limonata-orani'] },
   { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
