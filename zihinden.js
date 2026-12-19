@@ -51,11 +51,12 @@
       soru: ({ a, b }) => `${a} − ${b}`, cevap: ({ a, b }) => a - b,
       adimlar({ a, b }) { const l = []; let t = a; for (let k = 0; k < Math.floor(b / 10); k++) { l.push(adim(S(t, false), '−', S(10), S(t - 10))); t -= 10; } l.push(adim(S(t, false), '−', S(b % 10), S(t - b % 10))); return l; } },
     { id: 'referans', ad: '10’u Referans Alarak Çıkarma', renk: 'l', ic: '🎯',
-      aciklama: 'Çıkan sayıyı 10’un katı yapmak için iki sayıya da aynı miktarı ekle ya da iki sayıdan da aynı miktarı çıkar. Fark değişmez!',
-      uret() { let a, b; do { a = r(42, 94); b = r(13, 59); } while (b % 10 === 0 || a - b < 10 || a % 10 === b % 10); return { a, b, k: b % 10 <= 4 ? -(b % 10) : 10 - b % 10 }; },
+      aciklama: 'Sayılardan birini 10’un katı yapacak kadar artır ya da azalt; diğer sayıya da aynı işlemi yap. Sonra 10’un katı olan sayıyı 10’ar 10’ar çıkar.',
+      uret() { let a, b; do { a = r(42, 94); b = r(13, 39); } while (b % 10 === 0 || a - b < 10 || a % 10 === b % 10); return { a, b, k: b % 10 <= 4 ? -(b % 10) : 10 - b % 10 }; },
       soru: ({ a, b }) => `${a} − ${b}`, cevap: ({ a, b }) => a - b,
-      adimlar({ a, b, k }) { const isl = k < 0 ? '−' : '+', m = Math.abs(k); return [adim(S(b, false), isl, S(m), S(b + k)), adim(S(a, false), isl, S(m, false), S(a + k)), adim(S(a + k, false), '−', S(b + k, false), S(a - b))]; },
-      not: ({ k }) => k < 0 ? 'İkisinden de aynı sayıyı çıkar' : 'İkisine de aynı sayıyı ekle' },
+      adimlar({ a, b, k }) { const isl = k < 0 ? '−' : '+', l = [adim(S(a, false), isl, S(Math.abs(k)), S(a + k))]; let t = a + k; for (let i = 0; i < (b + k) / 10; i++) { l.push(adim(S(t, false), '−', S(10), S(t - 10))); t -= 10; } return l; },
+      ust: ({ b, k }) => `${b} ${k < 0 ? '−' : '+'} ${Math.abs(k)} = ${b + k} yaptık; büyük sayıya da aynı işlem`,
+      not: ({ b }) => `${b} sayısını 10’un katı yap; büyük sayıya da aynı işlemi uygula` },
   ];
   const Y = MOD === 'cikarma' ? CIKARMA : TOPLAMA;
   const BASLIK = MOD === 'cikarma' ? 'Zihinden Çıkarma' : 'Zihinden Toplama';
@@ -65,7 +66,7 @@
   // Çözümü satır satır yaz (hepsi dolu); goster: kaç satır görünsün
   function cozumHTML(m, P, goster = 99) {
     const l = m.adimlar(P);
-    return `<div class="zh-cozum">${l.map((s, i) => `<div class="zh-satir${i < goster ? ' gor' : ''}">${s.x.v} ${s.op} ${s.y.v} = <b>${s.s.v}</b></div>`).join('')}</div>`;
+    return `${m.ust ? `<p class="zh-not">💡 ${m.ust(P)}</p>` : ''}<div class="zh-cozum">${l.map((s, i) => `<div class="zh-satir${i < goster ? ' gor' : ''}">${s.x.v} ${s.op} ${s.y.v} = <b>${s.s.v}</b></div>`).join('')}</div>`;
   }
 
   // ---------- 1) Öğren ----------
