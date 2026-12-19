@@ -2,7 +2,7 @@
 (function () {
   initPage();
   const app = document.getElementById('app');
-  const BUILTIN = Object.fromEntries(BUILTIN_GAMES.map(g => [g.href.replace(/\.html$/, ''), g]));
+  const BUILTIN = Object.fromEntries([...BUILTIN_GAMES, ...(typeof KALDIRILAN_OYUNLAR !== 'undefined' ? KALDIRILAN_OYUNLAR : [])].map(g => [g.href.replace(/\.html$/, ''), g]));
   const empty = (title, text, btn = '') => `<div class="empty"><b>${title}</b><p>${text}</p>${btn}</div>`;
   const yildiz = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const kalanGun = son => Math.round((new Date(son + 'T12:00:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5);

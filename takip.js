@@ -3,7 +3,7 @@
   initPage();
   const app = document.getElementById('app');
   const fmtDate = d => new Date(d).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const BUILTIN = Object.fromEntries(BUILTIN_GAMES.map(g => [g.href.replace(/\.html$/, ''), g]));
+  const BUILTIN = Object.fromEntries([...BUILTIN_GAMES, ...(typeof KALDIRILAN_OYUNLAR !== 'undefined' ? KALDIRILAN_OYUNLAR : [])].map(g => [g.href.replace(/\.html$/, ''), g]));
   const STATUS = {
     bitirdi: { ic: '✓', txt: 'Bitirdi', cls: 'ok' },
     acti: { ic: '◐', txt: 'Açtı, bitirmedi', cls: 'mid' },
