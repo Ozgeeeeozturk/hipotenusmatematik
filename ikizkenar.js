@@ -1,5 +1,5 @@
-/* İkizkenar Üçgende Açılar: döndürülmüş ikizkenar üçgenlerde
-   1) eşit kenarların buluştuğu köşeyi (tepe) bul, 2) eşit iki açıyı (taban açıları) işaretle, 3) eksik açıyı hesapla.
+/* İkizkenar Üçgende Açılar (5. sınıf): döndürülmüş ikizkenar üçgenlerde
+   1) eşit kenarların buluştuğu köşeyi (tepe) bul, 2) verilen açının ikizini (öbür taban açısı) bul, 3) ikiz açıya değerini yaz.
    Amaç: öğrenci eşit açıları üçgenin duruşundan değil, kenar işaretlerinden bulsun. */
 (function () {
   initPage();
@@ -12,19 +12,13 @@
 
 
   // ---------- Tur üretimi ----------
-  // tur: 'tepe' (taban açısı verilir, tepe açısı sorulur) · 'taban2' (taban açısı verilir, öbür taban açısı sorulur)
-  //      'taban' (tepe açısı verilir, taban açısı sorulur)
+  // Her turda bir taban açısı verilir; öğrenci onun ikizini bulup değerini yazar (açı toplamı gerekmez)
   function turlar() {
-    const t = ['tepe', 'taban2', 'taban', 'tepe', 'taban2', 'taban', 'tepe', 'taban2', 'taban', sec(['tepe', 'taban2', 'taban'])];
     const harf = HARFLER.slice().sort(() => Math.random() - .5);
     // ilk iki tur kolay (tepe yukarıda), sonra her yöne döner
-    return t.map((tip, i) => {
-      let b; do { b = r(32, 76); } while (b === 60); // 60° olursa eşkenar olur
-      const tepeAci = 180 - 2 * b;
-      const h = harf[i].split('');
-      const tepe = r(0, 2); // harflerden hangisi tepe
-      const don = i < 2 ? r(-15, 15) : r(0, 359);
-      return { tip, b, tepeAci, h, tepe, don, ayna: Math.random() < .5 };
+    return Array.from({ length: TUR }, (_, i) => {
+      let b; do { b = 5 * r(7, 15); } while (b === 60); // 35°–75°; 60° olursa eşkenar olur
+      return { b, tepeAci: 180 - 2 * b, h: harf[i].split(''), tepe: r(0, 2), don: i < 2 ? r(-15, 15) : r(0, 359), ayna: Math.random() < .5 };
     });
   }
 
@@ -72,13 +66,8 @@
       if (yazi) { const bs = birim([u1[0] + u2[0], u1[1] + u2[1]]); s += `<text class="ik-deger" x="${v[0] + bs[0] * 52}" y="${v[1] + bs[1] * 52 + 6}" text-anchor="middle">${yazi}</text>`; }
       return s;
     };
-    [0, 1, 2].forEach(i => {
-      const verilen = i === d.verilen, sorulan = i === d.sorulan && !d.bitti;
-      const esit = d.esitGoster && i !== T.tepe;
-      const sinif = (esit ? 'esit' : '') + (d.secilen.includes(i) ? ' secili' : '') + (sorulan ? ' sorulan' : '') + (verilen ? ' verilen' : '');
-      const yazi = verilen ? `${d.verilenDeger}°` : sorulan ? '?' : d.bitti && i === d.sorulan ? `${d.cevap}°` : '';
-      if (sinif.trim() || yazi) h += yay(i, sinif, yazi);
-    });
+    if (d.ikizBulundu) h += yay(d.ikiz, 'esit' + (d.yazYanlis ? ' yanlis' : ''), d.ikizYazi || '?');
+    h += yay(d.verilen, d.bitti && !d.yazYanlis ? 'esit' : 'verilen', `${T.b}°`);
     // köşe harfleri, tepe yıldızı ve dokunma alanları
     K.forEach((p, i) => {
       const u = birim(fark(G, p));
@@ -96,12 +85,8 @@
   function tur() {
     T = liste[idx];
     const K = geometri(T), taban = [0, 1, 2].filter(i => i !== T.tepe);
-    // verilen ve sorulan açılar
-    let verilen, sorulan, verilenDeger, cevap;
-    if (T.tip === 'tepe') { verilen = sec(taban); sorulan = T.tepe; verilenDeger = T.b; cevap = T.tepeAci; }
-    else if (T.tip === 'taban2') { verilen = sec(taban); sorulan = taban.find(i => i !== verilen); verilenDeger = T.b; cevap = T.b; }
-    else { verilen = T.tepe; sorulan = sec(taban); verilenDeger = T.tepeAci; cevap = T.b; }
-    const d = { verilen, sorulan, verilenDeger, cevap, secilen: [], esitGoster: false, tepeBulundu: false, parla: false, yanlisKose: -1, bitti: false };
+    const verilen = sec(taban), ikiz = taban.find(i => i !== verilen);
+    const d = { verilen, ikiz, ikizBulundu: false, ikizYazi: '', yazYanlis: false, tepeBulundu: false, parla: false, yanlisKose: -1, bitti: false };
     let adim = 'tepe', hata = false;
     const esitKenar = `[${T.h[T.tepe]}${T.h[taban[0]]}] ve [${T.h[T.tepe]}${T.h[taban[1]]}]`;
 
@@ -112,13 +97,13 @@
           <div class="ik-soru">
             <div class="ik-soru-ust"><span class="ik-no">${idx + 1}. Soru</span><span class="ik-ad">🔺 ${T.h.join('')} ikizkenar üçgeni</span></div>
             <div class="ik-soru-satir">
-              <span class="ik-kutu sorulan"><small>Bul</small><span>${aci(T.h[sorulan])} = ?</span></span>
+              <span class="ik-kutu sorulan"><small>Bul</small><span>${T.b}°’lik açının ikizi</span></span>
             </div>
           </div>
           <div class="ik-adimlar">
             <span class="ik-adim" data-a="tepe">1 ⭐ Tepeyi bul</span>
-            <span class="ik-adim" data-a="esit">2 🎨 Eşit açılar</span>
-            <span class="ik-adim" data-a="hesap">3 🧮 Hesapla</span>
+            <span class="ik-adim" data-a="ikiz">2 👯 İkiz açıyı bul</span>
+            <span class="ik-adim" data-a="yaz">3 ✏️ Değerini yaz</span>
           </div>
           <p class="ik-gorev" id="ikGorev"></p>
           <div id="ikSecenek"></div>
@@ -130,13 +115,13 @@
     const yenile = () => { cizim.innerHTML = ciz(T, K, d); };
     const adimGoster = () => {
       stage.querySelectorAll('.ik-adim').forEach(s => {
-        const sira = ['tepe', 'esit', 'hesap', 'bitti'];
+        const sira = ['tepe', 'ikiz', 'yaz', 'bitti'];
         s.classList.toggle('aktif', s.dataset.a === adim);
         s.classList.toggle('tamam', sira.indexOf(s.dataset.a) < sira.indexOf(adim));
       });
       gorev.innerHTML = adim === 'tepe' ? '👆 İşaretli iki kenar hangi köşede buluşuyor? O köşeye dokun.'
-        : adim === 'esit' ? '👆 Şimdi <b>eşit olan iki açıya</b> dokun.'
-        : adim === 'hesap' ? `🧮 Üçgenin iç açıları toplamı 180°. ${aci(T.h[sorulan])} kaç derece?` : '';
+        : adim === 'ikiz' ? `👆 ${T.b}°’lik açının <b>ikizi</b> hangisi? O köşeye dokun.`
+        : adim === 'yaz' ? `✏️ Yeşil açı kaç derece? Değerini yaz.` : '';
     };
     const geri = (ok, metin) => { fb.className = 'pg-fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = metin; };
     yenile(); adimGoster();
@@ -146,45 +131,49 @@
       const k = +c.dataset.k;
       if (adim === 'tepe') {
         if (k === T.tepe) {
-          d.tepeBulundu = true; d.parla = false; d.yanlisKose = -1; adim = 'esit';
+          d.tepeBulundu = true; d.parla = false; d.yanlisKose = -1; adim = 'ikiz';
           if (!hata) tepeIlk++;
           geri(true, `✓ Evet! ${esitKenar} kenarları <b>${T.h[T.tepe]}</b> köşesinde buluşuyor. ${T.h[T.tepe]} tepe.`);
         } else {
           hata = true; d.parla = true; d.yanlisKose = k;
           geri(false, `✗ ${T.h[k]} değil. Yanıp sönen işaretli kenarlara bak: <b>ikisinin de değdiği</b> köşe hangisi?`);
         }
-      } else if (adim === 'esit') {
-        if (k === T.tepe) { hata = true; geri(false, '✗ Tepe açısı farklıdır. Eşit açılar <b>tepenin karşısındaki kenarın iki ucunda</b>dır.'); return; }
-        if (!d.secilen.includes(k)) d.secilen.push(k);
-        if (d.secilen.length === 2) {
-          d.esitGoster = true; d.secilen = []; adim = 'hesap';
-          geri(true, `✓ ${aci(T.h[taban[0]])} = ${aci(T.h[taban[1]])}. Taban açıları eşit!`);
-          secenekler();
-        } else geri(true, '👍 Bir tane daha!');
+      } else if (adim === 'ikiz') {
+        if (k === T.tepe) { hata = true; geri(false, '✗ Tepedeki açı ikiz değil. İkiz açılar <b>tepenin karşısındaki kenarın iki ucunda</b>dır.'); return; }
+        if (k === verilen) { hata = true; geri(false, `✗ Bu zaten ${T.b}°’lik açı. Onun ikizi <b>aynı kenarın öbür ucunda</b>!`); return; }
+        d.ikizBulundu = true; adim = 'yaz';
+        geri(true, `✓ Buldun! ${T.h[verilen]} ve ${T.h[ikiz]} köşelerindeki açılar ikiz.`);
+        tuslar();
       } else return;
       yenile(); adimGoster();
     });
 
-    function secenekler() {
-      const yanlis = T.tip === 'tepe' ? [T.b, Math.round((180 - T.b) / 2), 180 - T.b, 90 - T.b]
-        : T.tip === 'taban2' ? [180 - 2 * T.b, Math.round((180 - T.b) / 2), 90 - T.b, 180 - T.b]
-        : [T.tepeAci, 180 - 2 * T.tepeAci, 180 - T.tepeAci, 90 - T.tepeAci];
-      const sik = shuffle([cevap, ...[...new Set(yanlis.filter(x => x > 0 && x < 180 && x !== cevap))].slice(0, 3)]);
+    function tuslar() {
       const kutu = stage.querySelector('#ikSecenek');
-      kutu.innerHTML = `<div class="g-options pg-opts">${sik.map((v, i) => `<button class="g-opt c${i}" data-v="${v}"><b>${'ABCD'[i]}</b>${v}°</button>`).join('')}</div>`;
-      kutu.querySelectorAll('.g-opt').forEach(b => b.addEventListener('click', () => {
-        const ok = +b.dataset.v === cevap;
-        kutu.querySelectorAll('.g-opt').forEach(x => { x.disabled = true; if (+x.dataset.v === cevap) x.classList.add('right'); });
-        if (!ok) { b.classList.add('wrong'); hata = true; }
+      kutu.innerHTML = `<div class="ik-tus">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map(t => `<button type="button" data-t="${t}" class="${t === '✓' ? 'tamam' : t === '⌫' ? 'sil' : ''}">${t === '✓' ? '✓ Tamam' : t}</button>`).join('')}</div>`;
+      let v = '';
+      const goster = () => { d.ikizYazi = v ? v + '°' : ''; yenile(); };
+      const bas = t => {
+        if (adim !== 'yaz') return;
+        if (t === '⌫') v = v.slice(0, -1);
+        else if (t === '✓') return v && kontrol();
+        else if (v.length < 3) v = (v + t).replace(/^0+/, '');
+        goster();
+      };
+      kutu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => bas(b.dataset.t)));
+      const klavye = ev => { if (adim !== 'yaz') return document.removeEventListener('keydown', klavye); if (/^[0-9]$/.test(ev.key)) bas(ev.key); else if (ev.key === 'Backspace') bas('⌫'); else if (ev.key === 'Enter') bas('✓'); };
+      document.addEventListener('keydown', klavye);
+      function kontrol() {
+        const ok = +v === T.b;
         if (ok && !hata) puan++;
-        const tb = T.b, ta = T.tepeAci, Ht = T.h[T.tepe], H1 = T.h[taban[0]], H2 = T.h[taban[1]];
-        const cozum = T.tip === 'tepe' ? `${aci(H1)} = ${aci(H2)} = ${tb}° → ${aci(Ht)} = 180° − ${tb}° − ${tb}° = <b>${ta}°</b>`
-          : T.tip === 'taban2' ? `Taban açıları eşit: ${aci(T.h[sorulan])} = ${aci(T.h[verilen])} = <b>${tb}°</b>`
-          : `${aci(H1)} + ${aci(H2)} = 180° − ${ta}° = ${180 - ta}° → her biri ${180 - ta}° : 2 = <b>${tb}°</b>`;
-        geri(ok, `${ok ? '✓ Doğru!' : `✗ Doğru cevap ${cevap}°.`}<br>${cozum}`);
-        adim = 'bitti'; d.bitti = true; yenile(); adimGoster();
+        d.yazYanlis = !ok; d.bitti = true; adim = 'bitti';
+        if (!ok) { d.ikizYazi = T.b + '°'; d.yazYanlis = false; }
+        kutu.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        geri(ok, ok ? `✓ Doğru! İkiz açılar eşittir: ${aci(T.h[ikiz])} = ${aci(T.h[verilen])} = <b>${T.b}°</b>`
+          : `✗ Sen ${v}° yazdın. İkiz açılar eşittir, bu açı da <b>${T.b}°</b> olmalı.`);
+        yenile(); adimGoster();
         sonraki();
-      }));
+      }
     }
   }
 
@@ -203,7 +192,7 @@
         <h2>${yildiz >= 3 ? 'İkizkenar ustası!' : yildiz >= 2 ? 'Çok iyi!' : 'Biraz daha pratik!'}</h2>
         <div class="g-score"><b>${puan}</b><span>/ ${TUR}</span></div>
         <p class="g-time">Hiç hata yapmadan çözülen üçgen · Tepeyi ilk seferde bulduğun: ${tepeIlk} / ${TUR}</p>
-        <p class="pg-rule">⭐ Eşit kenarlar <b>tepede</b> buluşur. Tepe dışındaki <b>iki açı eşittir</b>. Üçgen dönse de kural aynı!</p>
+        <p class="pg-rule">⭐ Eşit kenarlar <b>tepede</b> buluşur. Tepe dışındaki iki açı <b>ikizdir, yani eşittir</b>. Üçgen dönse de kural aynı!</p>
         <div class="btns g-result-btns">
           <button class="btn btn-yellow" id="ikAgain">↻ Yeni Üçgenler</button>
           <a class="btn btn-lilac" href="oyunlar.html">🎲 Diğer Oyunlar</a>

@@ -3425,3 +3425,11 @@ body.oyun-tam .kz-sahne{height:100%}
 .ik-kutu .ik-sapka::before{top:-.3em}
 .ik-soru-ust{margin-bottom:10px}
 .ik-kutu.verilen{justify-content:center}
+.ik-tus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:0 auto}
+.ik-tus button{min-height:52px;border-radius:14px;border:3px solid #C9B8F0;border-bottom-width:5px;background:#fff;font:800 1.5rem 'Baloo 2',cursive;color:#3D2A73;cursor:pointer}
+.ik-tus button.sil{background:#F6F3FA}
+.ik-tus button.tamam{background:#FFD453;border-color:#C98A00;font-size:1.1rem}
+.ik-tus button:active{transform:translateY(2px)}
+.ik-tus button:disabled{opacity:.5;cursor:default}
+.ik-yay.yanlis{fill:rgba(229,51,59,.3);stroke:#E5333B}
+.ik-kutu.sorulan > span{font-size:1.35rem}
