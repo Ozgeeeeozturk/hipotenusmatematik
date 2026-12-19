@@ -312,6 +312,7 @@ const BUILTIN_GAMES = [
   { href: 'yeni-nesil-veri.html', icon: '📈', type: 'Adım Adım Problem', title: 'Veri Analizi: Yeni Nesil Sorular', text: 'Daire ve sütun grafiklerini birlikte yorumla; takılınca 💬 yol gösterici baloncuğu aç', grades: [8], unit: 'Veri Analizi', color: 'l' },
   { href: 'ondalik-cark.html', icon: '🎡', type: 'Çark Oyunu', title: 'Ondalık Gösterimlerde Toplama ve Çıkarma', text: 'Çarkı çevir, sayıları kaydırıp virgülleri alt alta getir, sonucu basamak basamak yaz', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'y' },
   { href: 'ondalik-market.html', icon: '🛒', type: 'Market Oyunu', title: 'Ondalık Gösterimlerle Alışveriş Problemleri', text: 'Virgülleri hizala, kasada topla, para üstü ver, hedef sepeti tuttur', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'm' },
+  { href: 'ondalik-bolme.html', icon: '➗', type: 'Adım Adım Oyun', title: 'Ondalık Gösterimlerde Bölme', text: 'Önce tahmin et, basamakları sıfırla eşitle, iki virgülü birlikte sil, tam sayılarla böl; hata dedektifi turları', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'm', yeni: true },
   { href: 'carpim-merdiveni.html', icon: '✖️', type: 'Hız Oyunu', title: 'Çarpım Tablosu ve Zihinden Çarpma', text: '10 seviye zihinden çarpma, 100 puana ulaş', grades: [5, 6, 7, 8], color: 'y' },
 ];
 const gRange = gs => (gs.length < 2 ? `${gs[0]}` : gs.every((x, i) => !i || x === gs[i - 1] + 1) ? `${gs[0]}–${gs[gs.length - 1]}` : gs.join(', '));
@@ -822,7 +823,7 @@ const ADA_EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Z
 const ADA_LISTESI = [
   { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'kare-bahce'] },
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'geometri-sovu'] },
-  { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'yanilgi-negatif-kesir', 'limonata-orani'] },
+  { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'yanilgi-negatif-kesir', 'limonata-orani'] },
   { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum', 'ucgen-elemanlari', 'donusum', 'benzerlik'] },
   { id: 'cebir', ad: 'Cebir Adası', renk: '#A9DBF7', koyu: '#2C7FB8', x: 74, y: 68, oyunlar: ['terazi', 'cebir-karolari', 'esitsizlik'] },
   { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'veri-dedektifi', 'olasilik-carki', 'esit-aralik', 'fayans'] },

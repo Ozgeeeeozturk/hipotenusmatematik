@@ -3433,3 +3433,51 @@ body.oyun-tam .kz-sahne{height:100%}
 .ik-tus button:disabled{opacity:.5;cursor:default}
 .ik-yay.yanlis{fill:rgba(229,51,59,.3);stroke:#E5333B}
 .ik-kutu.sorulan > span{font-size:1.35rem}
+/* ---------- Ondalık Gösterimlerde Bölme ---------- */
+.ob-oyun{max-width:760px;margin:0 auto}
+.ob-soru{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid #D9BDF2;border-radius:20px;padding:12px 16px;margin-bottom:10px}
+.ob-soru.dedektif{border-color:#F2C230;background:#FFFBEA}
+.ob-soru p{margin:0;font:700 1.15rem 'Nunito',sans-serif;color:#2D2440;line-height:1.45}
+.ob-ic{font-size:2.4rem;line-height:1}
+.ob-islem{text-align:center;font:800 2.2rem 'Baloo 2',cursive;color:#3D2A73;margin:4px 0 10px}
+.ob-islem.kucuk{font-size:2rem}
+.ob-islem b{color:#D6336C}
+.ob-adimlar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ob-adimlar span{flex:1;min-width:110px;text-align:center;border-radius:999px;padding:6px 8px;font:800 .9rem 'Nunito',sans-serif;background:#EEE8F7;color:#8A7AA8}
+.ob-adimlar span.aktif{background:#7B4FA8;color:#fff;box-shadow:0 0 0 3px #D9BDF2}
+.ob-adimlar span.tamam{background:#DDF5EC;color:#2E9E78}
+.ob-adimlar span.tamam::after{content:' ✓'}
+.ob-alan{background:#F6F3FA;border:3px solid #E4DAF5;border-radius:20px;padding:14px}
+.ob-gorev{font-weight:800;color:#3D2A73;background:#FFF4CC;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.ob-kartlar{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.ob-bol{font:800 2.6rem 'Baloo 2',cursive;color:#3D2A73}
+.ob-kart{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:3px solid #E4DAF5;border-radius:18px;padding:10px 14px}
+.ob-kart.vurgu{border-color:#F2C230;box-shadow:0 0 0 4px rgba(242,194,48,.35)}
+.ob-kart small{font:800 .8rem 'Nunito',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8A7AA8}
+.ob-sayi{display:flex;align-items:flex-end}
+.ob-b{width:44px;height:56px;display:inline-flex;align-items:center;justify-content:center;margin:0 2px;border-radius:10px;background:#EEE8F7;font:800 2rem 'Baloo 2',cursive;color:#2D2440}
+.ob-b.ond{background:#DDEBFF}
+.ob-b.yeni{background:#FFE3EF;color:#D6336C;animation:ob-gir .35s ease-out}
+@keyframes ob-gir{from{transform:scale(.3);opacity:0}}
+.ob-v{font:800 2.4rem 'Baloo 2',cursive;color:#E5333B;margin:0 1px;line-height:1;transition:transform .6s ease-in,opacity .6s}
+.ob-v.ucar{transform:translateY(-60px) rotate(-40deg);opacity:0}
+.ob-sifir{border:3px dashed #D6336C;background:#fff;color:#D6336C;border-radius:12px;padding:4px 12px;font:800 1rem 'Nunito',sans-serif;cursor:pointer}
+.ob-sifir:hover{background:#FFE3EF}
+.ob-sayac{text-align:center;font-weight:700;color:#6B5A8E;margin:10px 0 0}
+.ob-neden{text-align:center;font-weight:700;color:#3D2A73;background:#fff;border-radius:12px;padding:10px;margin:12px 0 0;line-height:1.6}
+.ob-tus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:0 auto}
+.ob-tus button{min-height:52px;border-radius:14px;border:3px solid #C9B8F0;border-bottom-width:5px;background:#fff;font:800 1.5rem 'Baloo 2',cursive;color:#3D2A73;cursor:pointer}
+.ob-tus button.sil{background:#F6F3FA}
+.ob-tus button.tamam{background:#FFD453;border-color:#C98A00;font-size:1.1rem}
+.ob-tus button:disabled{opacity:.5;cursor:default}
+.g-options.ob-iki{grid-template-columns:1fr 1fr}
+.g-options.ob-uc{grid-template-columns:1fr}
+.ob-defter{position:relative;background:repeating-linear-gradient(#fff 0 34px,#CFE3F7 34px 36px);border:3px solid #E4DAF5;border-left:8px solid #F4A3A8;border-radius:14px;padding:10px 18px 14px 26px;margin-bottom:12px;font:700 1.5rem 'Baloo 2',cursive;color:#2C5AA0}
+.ob-defter p{margin:0;line-height:36px}
+.ob-imza{position:absolute;right:14px;bottom:8px;font-size:1rem;color:#8A7AA8}
+.ob-dogru{margin-top:12px;background:#DDF5EC;border-radius:14px;padding:10px 14px;color:#1F6E55;font-weight:700}
+.ob-dogru p{margin:4px 0}
+@media (max-width:520px){.ob-b{width:34px;height:46px;font-size:1.6rem}.ob-islem{font-size:1.8rem}}
+.ob-defter{background-origin:content-box;padding-top:8px;padding-bottom:12px}.ob-defter p{line-height:36px;height:36px;padding-top:4px;box-sizing:border-box}
+.ob-defter{padding-top:0}
+.ob-defter p.ob-d-soru{padding-left:40px}.ob-d-adim{display:inline-block;min-width:84px;font-size:1.05rem;color:#8A7AA8}
