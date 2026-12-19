@@ -3633,3 +3633,13 @@ body.oyun-tam .kz-sahne{height:100%}
 .yv-kural span{display:inline-block;border-radius:8px;padding:0 8px;margin:0 2px}
 .yv-kural .k1{background:#FFF1C2}.yv-kural .k2{background:#FFE3EF}
 @media (max-width:560px){.yv-rak{min-width:46px}.yv-rak b{font-size:1.8rem}.yv-rak.bosluk{margin-left:8px}}
+.yv-sayi{position:relative;padding-top:50px}
+.yv-ok{position:absolute;top:4px;height:46px;pointer-events:none}
+.yv-ok svg{display:block;overflow:visible}
+.yv-ok svg path:first-child{stroke-dasharray:1;stroke-dashoffset:1;animation:yv-ciz .7s ease-out forwards}
+.yv-ok svg path:last-child{opacity:0;animation:yv-belir .2s .65s forwards}
+.yv-ok span{position:absolute;left:50%;top:-6px;transform:translateX(-50%);white-space:nowrap;background:#E5333B;color:#fff;font:800 .8rem 'Nunito',sans-serif;border-radius:999px;padding:0 8px;opacity:0;animation:yv-belir .2s .65s forwards}
+.yv-rak.bak{border-style:dashed;border-color:#E5333B;animation:kz-nabiz 1s 2}
+.yv-rak.bak.sag{border-style:solid;border-color:#E58BAE}
+@keyframes yv-ciz{to{stroke-dashoffset:0}}
+@keyframes yv-belir{to{opacity:1}}

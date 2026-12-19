@@ -111,17 +111,29 @@
     return `<div class="yv-sayi">${ds.map((c, i) => { const ad = ['birler', 'onlar', 'yüzler', 'binler', 'on binler'][L - 1 - i]; const bosluk = (L - 1 - i) % 3 === 2 && i > 0 ? ' bosluk' : ''; return `<button type="button" class="yv-rak${bosluk}${opt.bas === i ? ' bas' : ''}${opt.sag === i ? ' sag' : ''}" data-i="${i}" ${opt.kilit ? 'disabled' : ''}><b>${c}</b><small${opt.etiket ? '' : ' hidden'}>${ad}</small></button>`; }).join('')}</div>`;
   }
 
+  // Yuvarlanan basamaktan hemen sağdakine eğri ok ("sağına bak")
+  function okCiz(kap) {
+    const kutu = kap.querySelector('.yv-sayi'), b = kutu && kutu.querySelector('.yv-rak.bas');
+    if (!b) return; const sg = b.nextElementSibling; if (!sg) return;
+    kutu.querySelector('.yv-ok')?.remove();
+    const k = kutu.getBoundingClientRect(), r1 = b.getBoundingClientRect(), r2 = sg.getBoundingClientRect();
+    const x1 = r1.left + r1.width / 2 - k.left, x2 = r2.left + r2.width / 2 - k.left, w = x2 - x1;
+    const ok = document.createElement('div'); ok.className = 'yv-ok'; ok.style.left = x1 + 'px'; ok.style.width = w + 'px';
+    ok.innerHTML = `<svg viewBox="0 0 ${w} 44" width="${w}" height="44"><path d="M4 40 Q${w / 2} -6 ${w - 6} 36" fill="none" stroke="#E5333B" stroke-width="4" stroke-linecap="round" pathLength="1"/><path d="M${w - 16} 30 L${w - 6} 38 L${w - 3} 25" fill="none" stroke="#E5333B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>sağına bak</span>`;
+    kutu.appendChild(ok); sg.classList.add('bak');
+  }
+
   // ---------- Normal tur ----------
   function normalTur(s, kok) {
     let adim = 1, hata = false, deger = '';
     const yaz = () => {
       kok.innerHTML = `<div class="yv-soru"><span class="yv-soru-s">${fmt(s.n)}</span> sayısını <b class="yv-hedef">en yakın ${BAS[s.p].e}</b> yuvarla</div>
-        <div class="yv-adimlar">${['🎯 Basamağı bul', '⛰️ Sağdaki rakam', '✏️ Sonucu yaz'].map((a, i) => `<span class="${i + 1 === adim ? 'on' : i + 1 < adim ? 'tamam' : ''}">${i + 1}. ${a}</span>`).join('')}</div>
         <div id="yvKart">${sayiKartlari(s, { bas: adim > 1 ? s.iBas : -1, sag: adim > 2 ? s.iSag : -1, kilit: adim !== 1, etiket: adim > 1 || hata })}</div>
         <p class="yv-gorev" id="yvGorev"></p>
         <div id="yvAlan"></div>
         <p class="pg-fb" id="yvFb" aria-live="polite"></p><div class="aci-actions" id="yvAct"></div>`;
       const g = kok.querySelector('#yvGorev'), alan = kok.querySelector('#yvAlan'), fb = kok.querySelector('#yvFb');
+      if (adim > 1) requestAnimationFrame(() => okCiz(kok.querySelector('#yvKart')));
       if (adim === 1) {
         g.innerHTML = `<b>${BAS[s.p].bas}</b> basamağındaki rakama dokun.`;
         kok.querySelectorAll('.yv-rak').forEach(b => b.addEventListener('click', () => {
@@ -129,7 +141,7 @@
           else { hata = true; b.classList.add('yanlis'); kok.querySelectorAll('.yv-rak small').forEach(x => { x.hidden = false; }); geri(fb, false, `✗ Bu <b>${b.querySelector('small').textContent}</b> basamağı. ${BAS[s.p].bas[0].toUpperCase() + BAS[s.p].bas.slice(1)} basamağını bul.`); }
         }));
       } else if (adim === 2) {
-        g.innerHTML = `Hemen <b>sağındaki</b> rakam (${SAG[s.p]} basamağı) hangisi? Tepede o rakama dokun.`;
+        g.hidden = true;
         alan.innerHTML = tepeHTML(s, true);
         const svg = alan.querySelector('svg');
         svg.querySelectorAll('.yv-rk').forEach(el => el.addEventListener('click', () => {
@@ -141,7 +153,7 @@
           }
           svg.querySelectorAll('.yv-rk').forEach(x => x.classList.remove('aktif'));
           el.classList.add('secildi');
-          kok.querySelector('#yvKart').innerHTML = sayiKartlari(s, { bas: s.iBas, sag: s.iSag, kilit: true, etiket: true });
+          kok.querySelector('#yvKart').innerHTML = sayiKartlari(s, { bas: s.iBas, sag: s.iSag, kilit: true, etiket: true }); okCiz(kok.querySelector('#yvKart'));
           geri(fb, true, d >= 5 ? `${d} ≥ 5 → top <b>ileri</b> yuvarlanıyor!` : `${d} < 5 → top <b>geri</b> yuvarlanıyor!`);
           topuYuvarla(svg, d, () => {
             svg.querySelector(d >= 5 ? '#yvVadiSag' : '#yvVadiSol').classList.add('parla');
@@ -193,7 +205,7 @@
       const alan = kok.querySelector('#yvAlan');
       alan.innerHTML = `${sayiKartlari(s, { bas: s.iBas, sag: s.iSag, kilit: true, etiket: true })}${tepeHTML(s, false)}
         <div class="g-options yv-secenek">${karistir([s.alt, s.ust]).map((v, i) => `<button class="g-opt c${i + 1}" data-v="${v}">${fmt(v)}</button>`).join('')}</div>`;
-      const svg = alan.querySelector('svg'); const d = s.sagRakam;
+      okCiz(alan); const svg = alan.querySelector('svg'); const d = s.sagRakam;
       svg.querySelector(`.yv-rk[data-d="${d}"]`).classList.add('secildi');
       alan.querySelectorAll('.yv-secenek .g-opt').forEach(o => o.addEventListener('click', () => {
         const ok = +o.dataset.v === s.sonuc;
