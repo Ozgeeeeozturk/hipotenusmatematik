@@ -3646,3 +3646,6 @@ body.oyun-tam .kz-sahne{height:100%}
 /* ---------- Oyun Adası: ünite rafları, kartta ad üstte ---------- */
 .oa2-kart b{order:-1;justify-content:center;min-height:3.45em}
 .oa2-mini.uni{display:grid;place-items:center;width:52px;height:48px;border-radius:14px;background:var(--r);box-shadow:inset 0 -4px 0 var(--k);font-size:1.7rem}
+.yv-tepe #yvTop{transform-box:fill-box;transform-origin:center}
+.yv-tepe #yvTop.sallan{animation:yv-sallan .45s ease-in-out}
+@keyframes yv-sallan{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}

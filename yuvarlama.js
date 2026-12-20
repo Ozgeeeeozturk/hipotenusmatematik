@@ -82,27 +82,27 @@
   const TY = x => 226 - 186 * (Math.abs(x - 340) >= 300 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (x - 340) / 300));
   function tepeHTML(s, aktif) {
     const yol = 'M20 244 ' + Array.from({ length: 61 }, (_, i) => { const x = 40 + i * 10; return `L${x} ${TY(x).toFixed(1)}`; }).join(' ') + ' L660 244 Z';
-    return `<svg class="yv-tepe" viewBox="0 0 680 300" role="img" aria-label="Yuvarlama tepesi">
+    return `<svg class="yv-tepe" viewBox="0 -26 680 326" role="img" aria-label="Yuvarlama tepesi">
       <path d="${yol}" fill="#9EE6C9" stroke="#2E9E78" stroke-width="4"/>
-      <path d="M340 40 L340 4 L366 14 L340 24" fill="#FFD453" stroke="#C98A00" stroke-width="2"/>
       ${Array.from({ length: 10 }, (_, d) => { const x = TX(d), y = TY(x) - 4; return `<g class="yv-rk${aktif ? ' aktif' : ''}" data-d="${d}" tabindex="${aktif ? 0 : -1}"><circle cx="${x}" cy="${y}" r="21" fill="${d < 5 ? '#FFF1C2' : '#FFE3EF'}" stroke="${d < 5 ? '#F2C230' : '#E58BAE'}" stroke-width="3"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="24" font-weight="800" font-family="Nunito,sans-serif" fill="#2D2440">${d}</text></g>`; }).join('')}
       <text x="215" y="222" text-anchor="middle" class="yv-yon">← geri (0–4)</text>
       <text x="465" y="222" text-anchor="middle" class="yv-yon">ileri (5–9) →</text>
       <g class="yv-vadi sol" id="yvVadiSol"><rect x="8" y="246" width="190" height="48" rx="14"/><text x="103" y="279" text-anchor="middle">${fmt(s.alt)}</text></g>
       <g class="yv-vadi sag" id="yvVadiSag"><rect x="482" y="246" width="190" height="48" rx="14"/><text x="577" y="279" text-anchor="middle">${fmt(s.ust)}</text></g>
-      <circle id="yvTop" r="17" cx="-50" cy="-50" fill="#7B4FA8" stroke="#fff" stroke-width="4"/>
+      <circle id="yvTop" r="17" cx="340" cy="${TY(340) - 30}" fill="#7B4FA8" stroke="#fff" stroke-width="4"/>
     </svg>`;
   }
   function topuYuvarla(svg, d, bitti) {
-    const top = svg.querySelector('#yvTop'), x0 = TX(d), hedef = d >= 5 ? 600 : 80;
-    let t0 = null; const sure = 900;
+    // top tepenin zirvesinde durur; rakama göre geri (sola) ya da ileri (sağa) yuvarlanır
+    const top = svg.querySelector('#yvTop'), x0 = 340, hedef = d >= 5 ? 600 : 80;
+    let t0 = null; const sure = 1100;
     const kare = ts => {
-      if (!t0) t0 = ts; const k = Math.min(1, (ts - t0) / sure), e = k * k;
+      if (!t0) t0 = ts; const k = Math.min(1, (ts - t0) / sure), e = k * k * k;
       const x = x0 + (hedef - x0) * e; top.setAttribute('cx', x); top.setAttribute('cy', TY(x) - 30);
       if (k < 1) requestAnimationFrame(kare); else bitti();
     };
     top.setAttribute('cx', x0); top.setAttribute('cy', TY(x0) - 30);
-    setTimeout(() => requestAnimationFrame(kare), 350);
+    top.classList.add('sallan'); setTimeout(() => { top.classList.remove('sallan'); requestAnimationFrame(kare); }, 450);
   }
 
   // Sayıyı basamak kartlarıyla çiz
