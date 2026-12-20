@@ -87,7 +87,7 @@
     const K = geometri(T), taban = [0, 1, 2].filter(i => i !== T.tepe);
     const verilen = sec(taban), ikiz = taban.find(i => i !== verilen);
     const d = { verilen, ikiz, ikizBulundu: false, ikizYazi: '', yazYanlis: false, tepeBulundu: false, parla: false, yanlisKose: -1, bitti: false };
-    let adim = 'tepe', hata = false;
+    let adim = 'ikiz', hata = false, tepeHata = false;
     const esitKenar = `[${T.h[T.tepe]}${T.h[taban[0]]}] ve [${T.h[T.tepe]}${T.h[taban[1]]}]`;
 
     stage.innerHTML = `${progressBar(idx, TUR)}
@@ -100,11 +100,6 @@
               <span class="ik-kutu sorulan"><small>Bul</small><span>${T.b}°’lik açının ikizi</span></span>
             </div>
           </div>
-          <div class="ik-adimlar">
-            <span class="ik-adim" data-a="tepe">1 ⭐ Tepeyi bul</span>
-            <span class="ik-adim" data-a="ikiz">2 👯 İkiz açıyı bul</span>
-            <span class="ik-adim" data-a="yaz">3 ✏️ Değerini yaz</span>
-          </div>
           <p class="ik-gorev" id="ikGorev"></p>
           <div id="ikSecenek"></div>
           <p class="pg-fb" id="ikFb" aria-live="polite"></p>
@@ -114,13 +109,8 @@
     const cizim = stage.querySelector('#ikCizim'), gorev = stage.querySelector('#ikGorev'), fb = stage.querySelector('#ikFb');
     const yenile = () => { cizim.innerHTML = ciz(T, K, d); };
     const adimGoster = () => {
-      stage.querySelectorAll('.ik-adim').forEach(s => {
-        const sira = ['tepe', 'ikiz', 'yaz', 'bitti'];
-        s.classList.toggle('aktif', s.dataset.a === adim);
-        s.classList.toggle('tamam', sira.indexOf(s.dataset.a) < sira.indexOf(adim));
-      });
-      gorev.innerHTML = adim === 'tepe' ? '👆 İşaretli iki kenar hangi köşede buluşuyor? O köşeye dokun.'
-        : adim === 'ikiz' ? `👆 ${T.b}°’lik açının <b>ikizi</b> hangisi? O köşeye dokun.`
+      gorev.innerHTML = adim === 'ikiz' ? `👆 ${T.b}°’lik açının <b>ikizi</b> hangisi? O köşeye dokun.`
+        : adim === 'tepe' ? '⭐ Şimdi tepeyi bul: işaretli iki kenar hangi köşede buluşuyor? O köşeye dokun.'
         : adim === 'yaz' ? `✏️ Yeşil açı kaç derece? Değerini yaz.` : '';
     };
     const geri = (ok, metin) => { fb.className = 'pg-fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = metin; };
@@ -131,19 +121,19 @@
       const k = +c.dataset.k;
       if (adim === 'tepe') {
         if (k === T.tepe) {
-          d.tepeBulundu = true; d.parla = false; d.yanlisKose = -1; adim = 'ikiz';
-          if (!hata) tepeIlk++;
-          geri(true, `✓ Evet! ${esitKenar} kenarları <b>${T.h[T.tepe]}</b> köşesinde buluşuyor. ${T.h[T.tepe]} tepe.`);
+          d.tepeBulundu = true; d.parla = false; d.yanlisKose = -1; adim = 'yaz';
+          if (!tepeHata) tepeIlk++;
+          geri(true, `✓ Evet! ${esitKenar} kenarları <b>${T.h[T.tepe]}</b> köşesinde buluşuyor. ${T.h[T.tepe]} tepe; ikiz açılar onun karşısındaki kenarın iki ucunda.`);
+          tuslar();
         } else {
-          hata = true; d.parla = true; d.yanlisKose = k;
+          hata = true; tepeHata = true; d.parla = true; d.yanlisKose = k;
           geri(false, `✗ ${T.h[k]} değil. Yanıp sönen işaretli kenarlara bak: <b>ikisinin de değdiği</b> köşe hangisi?`);
         }
       } else if (adim === 'ikiz') {
-        if (k === T.tepe) { hata = true; geri(false, '✗ Tepedeki açı ikiz değil. İkiz açılar <b>tepenin karşısındaki kenarın iki ucunda</b>dır.'); return; }
+        if (k === T.tepe) { hata = true; d.parla = true; yenile(); geri(false, '✗ Bu açı, işaretli iki eşit kenarın <b>arasında</b> kalıyor; ikiz değil. İkiz açılar, eşit kenarların <b>karşısındaki</b> açılardır.'); return; }
         if (k === verilen) { hata = true; geri(false, `✗ Bu zaten ${T.b}°’lik açı. Onun ikizi <b>aynı kenarın öbür ucunda</b>!`); return; }
-        d.ikizBulundu = true; adim = 'yaz';
+        d.ikizBulundu = true; d.parla = false; adim = 'tepe';
         geri(true, `✓ Buldun! ${T.h[verilen]} ve ${T.h[ikiz]} köşelerindeki açılar ikiz.`);
-        tuslar();
       } else return;
       yenile(); adimGoster();
     });
