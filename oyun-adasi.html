@@ -206,8 +206,16 @@ initPage();
     $('oaGorev').querySelectorAll('a[href]').forEach(a => geriKaydet(a, ''));
   }
   // ---- Ünite rafları ----
-  const UNITE_SIRA = ['Sayılar ve Nicelikler (1)', 'Sayılar ve Nicelikler (2)', 'Çarpanlar ve Katlar', 'Üslü İfadeler', 'Kareköklü İfadeler', 'İşlemlerle Cebirsel Düşünme ve Değişimler', 'Doğrusal Denklemler', 'Geometrik Şekiller', 'Geometrik Nicelikler (1)', 'Geometrik Nicelikler (2)', 'Geometrik Cisimler', 'Veri Analizi'];
-  const UNITE_IKON = { 'Sayılar ve Nicelikler (1)': '🔢', 'Sayılar ve Nicelikler (2)': '🍕', 'Çarpanlar ve Katlar': '🧩', 'Üslü İfadeler': '🚀', 'Kareköklü İfadeler': '🌱', 'İşlemlerle Cebirsel Düşünme ve Değişimler': '🧮', 'Doğrusal Denklemler': '⚖️', 'Geometrik Şekiller': '📐', 'Geometrik Nicelikler (1)': '📏', 'Geometrik Nicelikler (2)': '📏', 'Geometrik Cisimler': '🧊', 'Veri Analizi': '📊' };
+  // Ünite sırası: Türkiye Yüzyılı Maarif Modeli, Ortaokul Matematik Öğretim Programı (2026 güncellemesi) işleniş sırası.
+  // 8. sınıf 2026-2027'de 2018 programıyla okutuluyor; onun ünite sırası kullanılır.
+  const UNITE_SIRA_SINIF = {
+    5: ['Geometrik Şekiller', 'Sayılar ve Nicelikler (1)', 'Geometrik Nicelikler', 'Sayılar ve Nicelikler (2)', 'İstatistiksel Araştırma Süreci', 'İşlemlerle Cebirsel Düşünme', 'Veriden Olasılığa'],
+    6: ['Sayılar ve Nicelikler (1)', 'Veriden Olasılığa', 'Sayılar ve Nicelikler (2)', 'İstatistiksel Araştırma Süreci', 'Geometrik Şekiller', 'İşlemlerle Cebirsel Düşünme ve Değişimler', 'Geometrik Nicelikler'],
+    7: ['Sayılar ve Nicelikler (1)', 'Geometrik Nicelikler (1)', 'İstatistiksel Araştırma Süreci', 'Dönüşüm', 'Geometrik Şekiller', 'Sayılar ve Nicelikler (2)', 'Veriden Olasılığa', 'İşlemlerle Cebirsel Düşünme ve Değişimler', 'Geometrik Nicelikler (2)'],
+    8: ['Çarpanlar ve Katlar', 'Üslü İfadeler', 'Kareköklü İfadeler', 'Veri Analizi', 'Basit Olayların Olasılığı', 'Cebirsel İfadeler ve Özdeşlikler', 'Doğrusal Denklemler', 'Eşitsizlikler', 'Üçgenler', 'Eşlik ve Benzerlik', 'Dönüşüm Geometrisi', 'Geometrik Cisimler']
+  };
+  const uniteSirasi = () => (sinif ? UNITE_SIRA_SINIF[sinif] : null) || [...new Set(Object.values(UNITE_SIRA_SINIF).flat())];
+  const UNITE_IKON = { 'Sayılar ve Nicelikler (1)': '🔢', 'Sayılar ve Nicelikler (2)': '🍕', 'Çarpanlar ve Katlar': '🧩', 'Üslü İfadeler': '🚀', 'Kareköklü İfadeler': '🌱', 'İşlemlerle Cebirsel Düşünme ve Değişimler': '🧮', 'İşlemlerle Cebirsel Düşünme': '🧮', 'Cebirsel İfadeler ve Özdeşlikler': '🧮', 'Doğrusal Denklemler': '⚖️', 'Eşitsizlikler': '⚖️', 'Geometrik Şekiller': '📐', 'Üçgenler': '📐', 'Geometrik Nicelikler': '📏', 'Geometrik Nicelikler (1)': '📏', 'Geometrik Nicelikler (2)': '📏', 'Geometrik Cisimler': '🧊', 'Veri Analizi': '📊', 'İstatistiksel Araştırma Süreci': '📊', 'Veriden Olasılığa': '🎲', 'Basit Olayların Olasılığı': '🎲', 'Dönüşüm': '🔄', 'Dönüşüm Geometrisi': '🔄', 'Eşlik ve Benzerlik': '🔍' };
   const DIGER = 'Her Sınıfa Tekrar';
   function raflarCiz() {
     const yd = Seri.hesap().oyun, gruplar = new Map(), gorulen = new Set();
@@ -217,7 +225,8 @@ initPage();
       if (!gruplar.has(u)) gruplar.set(u, []);
       gruplar.get(u).push({ o, A });
     }));
-    const sira = [...gruplar.keys()].sort((a, b) => (UNITE_SIRA.indexOf(a) + 1 || 99) - (UNITE_SIRA.indexOf(b) + 1 || 99));
+    const US = uniteSirasi(), yer = u => u === DIGER ? 999 : (US.indexOf(u) + 1 || 900);
+    const sira = [...gruplar.keys()].sort((a, b) => yer(a) - yer(b));
     $('oaRaflar').innerHTML = sira.map((u, i) => {
       const os = gruplar.get(u), A0 = os[0].A, biten = os.filter(x => yd[x.o.slug]).length;
       return `<section class="oa2-raf" id="ada-u${i}" style="--r:${A0.renk};--k:${A0.koyu}">
