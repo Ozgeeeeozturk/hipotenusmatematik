@@ -205,15 +205,25 @@ initPage();
       ${sonraki ? '' : '<p class="oa2-tamam">🎉 Bugünün görevi tamam! Yarın yeni görev seni bekliyor.</p>'}`;
     $('oaGorev').querySelectorAll('a[href]').forEach(a => geriKaydet(a, ''));
   }
+  // ---- Ünite rafları ----
+  const UNITE_SIRA = ['Sayılar ve Nicelikler (1)', 'Sayılar ve Nicelikler (2)', 'Çarpanlar ve Katlar', 'Üslü İfadeler', 'Kareköklü İfadeler', 'İşlemlerle Cebirsel Düşünme ve Değişimler', 'Doğrusal Denklemler', 'Geometrik Şekiller', 'Geometrik Nicelikler (1)', 'Geometrik Nicelikler (2)', 'Geometrik Cisimler', 'Veri Analizi'];
+  const UNITE_IKON = { 'Sayılar ve Nicelikler (1)': '🔢', 'Sayılar ve Nicelikler (2)': '🍕', 'Çarpanlar ve Katlar': '🧩', 'Üslü İfadeler': '🚀', 'Kareköklü İfadeler': '🌱', 'İşlemlerle Cebirsel Düşünme ve Değişimler': '🧮', 'Doğrusal Denklemler': '⚖️', 'Geometrik Şekiller': '📐', 'Geometrik Nicelikler (1)': '📏', 'Geometrik Nicelikler (2)': '📏', 'Geometrik Cisimler': '🧊', 'Veri Analizi': '📊' };
+  const DIGER = 'Her Sınıfa Tekrar';
   function raflarCiz() {
-    const yd = Seri.hesap().oyun;
-    $('oaRaflar').innerHTML = ADALAR.map(A => {
-      const os = gorunen(A); if (!os.length) return '';
-      const biten = os.filter(o => yd[o.slug]).length;
-      return `<section class="oa2-raf" id="ada-${A.id}" style="--r:${A.renk};--k:${A.koyu}">
-        <div class="oa2-raf-bas"><span class="oa2-mini">${ada(A)}</span><h2>${A.kisa || A.ad}</h2><span class="oa2-sayi">${biten}/${os.length}</span></div>
-        <div class="oa2-kartlar">${os.map(o => { const y = yd[o.slug] || 0; return `
-          <a class="oa2-kart${y ? ' bitti' : ''}" href="${o.href}">
+    const yd = Seri.hesap().oyun, gruplar = new Map(), gorulen = new Set();
+    ADALAR.forEach(A => gorunen(A).forEach(o => {
+      if (gorulen.has(o.slug)) return; gorulen.add(o.slug);
+      const u = gameUnit(o, sinif || o.grades[0]) || DIGER;
+      if (!gruplar.has(u)) gruplar.set(u, []);
+      gruplar.get(u).push({ o, A });
+    }));
+    const sira = [...gruplar.keys()].sort((a, b) => (UNITE_SIRA.indexOf(a) + 1 || 99) - (UNITE_SIRA.indexOf(b) + 1 || 99));
+    $('oaRaflar').innerHTML = sira.map((u, i) => {
+      const os = gruplar.get(u), A0 = os[0].A, biten = os.filter(x => yd[x.o.slug]).length;
+      return `<section class="oa2-raf" id="ada-u${i}" style="--r:${A0.renk};--k:${A0.koyu}">
+        <div class="oa2-raf-bas"><span class="oa2-mini uni" aria-hidden="true">${UNITE_IKON[u] || '🎲'}</span><h2>${u}</h2><span class="oa2-sayi">${biten}/${os.length}</span></div>
+        <div class="oa2-kartlar">${os.map(({ o, A }) => { const y = yd[o.slug] || 0; return `
+          <a class="oa2-kart${y ? ' bitti' : ''}" href="${o.href}" style="--r:${A.renk};--k:${A.koyu}">
             <span class="oa2-resim">${karakter(o, y)}</span>
             <b>${o.title}</b>
             ${o.etkinlik ? '<small>etkinlik</small>' : yildizlar(y)}

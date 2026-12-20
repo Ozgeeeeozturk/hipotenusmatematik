@@ -826,7 +826,7 @@ const Seri = (() => {
 })();
 
 // ---- Oyun Adası: adalar ve oyun sırası (Oyun Adası sayfası ve bitiş ekranındaki "Sıradaki oyun" kullanır) ----
-const ADA_EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Zıpla: Negatif Kesirler', text: 'Negatif kesirleri sayı doğrusunda doğru uçtan say', grades: [7], etkinlik: true } };
+const ADA_EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Zıpla: Negatif Kesirler', text: 'Negatif kesirleri sayı doğrusunda doğru uçtan say', grades: [7], unit: 'Sayılar ve Nicelikler (1)', etkinlik: true } };
 const ADA_LISTESI = [
   { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'zihinden-toplama', 'zihinden-cikarma', 'yuvarlama', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'kare-bahce'] },
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu'] },
@@ -836,7 +836,7 @@ const ADA_LISTESI = [
 ];
 function adaOyunu(slug) {
 const h = slug + '.html', b = BUILTIN_GAMES.find(g => g.href === h);
-return b ? { slug, href: h, icon: b.icon, title: b.title, text: b.text, grades: b.grades } : ADA_EK[h] ? Object.assign({ slug, href: h }, ADA_EK[h]) : null;
+return b ? { slug, href: h, icon: b.icon, title: b.title, text: b.text, grades: b.grades, unit: b.unit, units: b.units } : ADA_EK[h] ? Object.assign({ slug, href: h }, ADA_EK[h]) : null;
 }
 const adaGorunen = (A, sinif) => A.oyunlar.map(adaOyunu).filter(o => o && (!sinif || o.grades.includes(sinif)));
 // Günün görevi: her gün, seçili sınıfa göre farklı adalardan 3 oyun
