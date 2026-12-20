@@ -77,6 +77,20 @@
       return { metin: 'ABC üçgeni\nkenarlarına göre\nhangi üçgendir?', cevap: t, secenek: ['Eşkenar', 'İkizkenar', 'Çeşitkenar'],
         sekil: { tur: 'cember', r1, r2, d, etiket: true }, ipucu: '|AC| = A merkezli çemberin yarıçapı, |BC| = B merkezli çemberin yarıçapı. <b>Eşit kenarları say:</b> 3 eşit → eşkenar, 2 eşit → ikizkenar, hiç eşit yok → çeşitkenar.' };
     },
+    ucgenCevre() { // eşkenar / ikizkenar üçgenin çevresi
+      const eskenar = Math.random() < 0.5, a = rnd(3, 9);
+      if (eskenar) {
+        const s = new Set([3 * a, 2 * a, a + 3, 4 * a]); s.delete(3 * a);
+        return { metin: `Eşkenar üçgenin\nbir kenarı ${a} cm.\nÇevresi kaç cm?`, cevap: 3 * a, secenek: karistir([3 * a, ...[...s].slice(0, 2)]),
+          sekil: { tur: 'cokgen', pts: [[0.5, 0.12], [0.92, 0.85], [0.08, 0.85]], kenarYazi: ['', `${a} cm`, ''], esit: [0, 1, 2], kucuk: 0.82 },
+          ipucu: 'Eşkenar üçgenin <b>üç kenarı da eşittir</b>. Çevre = kenar + kenar + kenar.' };
+      }
+      let b; do { b = rnd(2, 10); } while (b === a || b >= 2 * a);
+      const yan = [a + 2 * b, a + b].filter(v => v !== 2 * a + b);
+      return { metin: `İkizkenar üçgende\neşit kenarlardan biri ${a} cm,\ntaban ${b} cm.\nÇevresi kaç cm?`, cevap: 2 * a + b, secenek: karistir([2 * a + b, ...yan.slice(0, 2)]),
+        sekil: { tur: 'cokgen', pts: [[0.5, 0.1], [0.8, 0.86], [0.2, 0.86]], kenarYazi: [`${a} cm`, `${b} cm`, '?'], esit: [0, 2], kucuk: 0.82 },
+        ipucu: 'İkizkenar üçgenin <b>iki kenarı eşittir</b>. Çevre = eşit kenar + eşit kenar + taban.' };
+    },
     cemberKenar() {
       let r1, r2, d; do { r1 = rnd(3, 8); r2 = rnd(3, 8); d = rnd(3, 9); } while (r1 === r2 || r1 === d || r2 === d || d >= r1 + r2 || d <= Math.abs(r1 - r2));
       const AC = Math.random() < 0.5;
@@ -101,7 +115,7 @@
         ipucu: 'Bütün şekli ve köşegenin ayırdığı <b>iki parçayı</b> ayrı ayrı düşün. Her birinin kenarlarını say.' };
     },
     kosegenDegil() { // altıgen içinde çizilen parçalardan hangisi köşegen değildir?
-      const pts = cokgenNokta(6, true), L = harfler(7), s = rnd(0, 5), t = 0.3 + Math.random() * 0.4;
+      const pts = cokgenNokta(6, true), L = harfler(7), s = rnd(0, 5), t = 0.4 + Math.random() * 0.2;
       const ek = [pts[s][0] + (pts[(s + 1) % 6][0] - pts[s][0]) * t, pts[s][1] + (pts[(s + 1) % 6][1] - pts[s][1]) * t];
       const v = (s + rnd(3, 4)) % 6, kos = karistir([[0, 2], [0, 3], [1, 3], [1, 4], [2, 4], [2, 5], [3, 5], [0, 4], [1, 5]]).slice(0, 2);
       const ad = (a, b) => `[${a}${b}]`, yanlis = ad(L[v], L[6]);
@@ -161,7 +175,7 @@
         ipucu: 'Düzgün çokgen için <b>iki şart</b> birlikte gerekir: tüm kenarlar eşit <b>ve</b> tüm iç açılar eşit. Biri eksikse düzgün değildir.' };
     },
   };
-  const SIRA_COKGEN = [['hangisiCokgen', 'cokgenMi', 'hangisiCokgen'], ['kacDogru', 'enAz', 'hangisiCokgen', 'icindeki'], ['eleman', 'ad', 'icindeki', 'adlandir'], ['kosegenDegil', 'koseKosegen', 'kosegenYok', 'kesim'], ['duzgunMu', 'duzgunOzellik', 'dikAci', 'karsilikli'], ['cemberTur', 'cemberKenar']];
+  const SIRA_COKGEN = [['hangisiCokgen', 'cokgenMi', 'hangisiCokgen'], ['kacDogru', 'enAz', 'hangisiCokgen', 'icindeki'], ['eleman', 'ad', 'icindeki', 'adlandir'], ['kosegenDegil', 'koseKosegen', 'kosegenYok', 'kesim'], ['duzgunMu', 'duzgunOzellik', 'dikAci', 'karsilikli'], ['cemberTur', 'ucgenCevre']];
   // ---- 6. sınıf Çarpanlar ve Katlar (2026-2027 Maarif, MAT.6.1.1 – 6.1.4) ----
   const bolenler = n => { const d = []; for (let i = 1; i <= n; i++) if (n % i === 0) d.push(i); return d; };
   const asalMi = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
@@ -316,7 +330,7 @@
     }
     else if (f.tur === 'uclu') { const w = b / 3; f.alt.forEach((g, i) => { sekilCiz(g, x0 + i * w + w * 0.08, y0 + w * 0.05, w * 0.84); ctx.fillStyle = '#7B4FA8'; ctx.font = `800 ${w * 0.3}px "Baloo 2", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x0 + i * w + w / 2, y0 + w * 1.12); }); }
     else if (f.tur === 'cokgen') {
-      const kc = f.kucuk || (f.harf ? 0.82 : 1), p = f.pts.map(([x, y]) => P([0.5 + (x - 0.5) * kc, 0.5 + (y - 0.5) * kc])), n = p.length;
+      const kc = f.kucuk || (f.harf ? 0.82 : 1), PK = ([x, y]) => P([0.5 + (x - 0.5) * kc, 0.5 + (y - 0.5) * kc]), p = f.pts.map(PK), n = p.length; // çizgiler ve ek noktalar da aynı ölçekle
       if (f.uzat) { ctx.save(); ctx.strokeStyle = '#7B4FA8'; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.rect(x0 - b * 0.08, y0 - b * 0.08, b * 1.16, b * 1.16); ctx.clip();
         for (let i = 0; i < n; i++) { const a = p[i], c = p[(i + 1) % n], dx = c[0] - a[0], dy = c[1] - a[1]; ctx.beginPath(); ctx.moveTo(a[0] - dx * 3, a[1] - dy * 3); ctx.lineTo(c[0] + dx * 3, c[1] + dy * 3); ctx.stroke(); } ctx.restore(); }
       ctx.beginPath(); ctx.moveTo(...p[0]);
@@ -332,11 +346,12 @@
         f.etiket.forEach((t, i) => { if (!t) return; ctx.fillStyle = t === '?' ? '#E5484D' : '#2D2440'; ctx.fillText(t, x0 + kon[i][0] * b, y0 + kon[i][1] * b); }); }
       const mx = p.reduce((s, q) => s + q[0], 0) / n, my = p.reduce((s, q) => s + q[1], 0) / n, dis = (q, u) => { const dx = q[0] - mx, dy = q[1] - my, L = Math.hypot(dx, dy) || 1; return [q[0] + dx / L * u, q[1] + dy / L * u]; };
       if (f.aciRenk) f.aciRenk.forEach((r, i) => { const v = p[i], u = p[(i + n - 1) % n], w = p[(i + 1) % n]; const a1 = Math.atan2(u[1] - v[1], u[0] - v[0]); let d = Math.atan2(w[1] - v[1], w[0] - v[0]) - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(...v); ctx.arc(v[0], v[1], b * 0.09, a1, a1 + d, d < 0); ctx.closePath(); ctx.fill(); });
-      if (f.cizgi) { ctx.strokeStyle = '#2D2440'; ctx.lineWidth = lw * 0.75; f.cizgi.forEach(([a, c]) => { ctx.beginPath(); ctx.moveTo(...P(a)); ctx.lineTo(...P(c)); ctx.stroke(); }); }
+      if (f.cizgi) { ctx.strokeStyle = '#2D2440'; ctx.lineWidth = lw * 0.75; f.cizgi.forEach(([a, c]) => { ctx.beginPath(); ctx.moveTo(...PK(a)); ctx.lineTo(...PK(c)); ctx.stroke(); }); }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (f.kenarYazi) { ctx.font = `800 ${b * 0.12}px "Baloo 2", sans-serif`; ctx.fillStyle = '#2D2440'; f.kenarYazi.forEach((t, i) => { const q = dis([(p[i][0] + p[(i + 1) % n][0]) / 2, (p[i][1] + p[(i + 1) % n][1]) / 2], b * 0.09); ctx.fillText(t, ...q); }); }
+      if (f.kenarYazi) { ctx.font = `800 ${b * 0.12}px "Baloo 2", sans-serif`; ctx.fillStyle = '#2D2440'; f.kenarYazi.forEach((t, i) => { const m = [(p[i][0] + p[(i + 1) % n][0]) / 2, (p[i][1] + p[(i + 1) % n][1]) / 2], u0 = f.esit && f.esit.includes(i) ? 0.17 : 0.09, q = dis(m, b * u0), ux = (q[0] - m[0]) / (b * u0); ctx.textAlign = ux > 0.35 ? 'left' : ux < -0.35 ? 'right' : 'center'; ctx.fillText(t, ...q); }); ctx.textAlign = 'center'; }
+      if (f.esit) { ctx.strokeStyle = '#E5484D'; ctx.lineWidth = lw; f.esit.forEach(i => { const a = p[i], c = p[(i + 1) % n], m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / L * b * 0.035, ny = (c[0] - a[0]) / L * b * 0.035; ctx.beginPath(); ctx.moveTo(m[0] - nx, m[1] - ny); ctx.lineTo(m[0] + nx, m[1] + ny); ctx.stroke(); }); }
       if (f.harf) { ctx.font = `800 ${b * 0.13}px "Baloo 2", sans-serif`; f.harf.forEach((h, i) => { ctx.fillStyle = i === f.vurgu ? '#E5484D' : '#2D2440'; ctx.fillText(h, ...dis(p[i], b * 0.085)); }); }
-      if (f.ekNokta) f.ekNokta.forEach(e => { const q = P(e.p); ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.arc(q[0], q[1], lw * 1.2, 0, 7); ctx.fill(); ctx.fillStyle = '#2D2440'; ctx.font = `800 ${b * 0.13}px "Baloo 2", sans-serif`; ctx.fillText(e.h, ...dis(q, b * 0.085)); });
+      if (f.ekNokta) f.ekNokta.forEach(e => { const q = PK(e.p); ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.arc(q[0], q[1], lw * 1.2, 0, 7); ctx.fill(); ctx.fillStyle = '#2D2440'; ctx.font = `800 ${b * 0.13}px "Baloo 2", sans-serif`; ctx.fillText(e.h, ...dis(q, b * 0.085)); });
     } else if (f.tur === 'cember') {
       const { r1, r2, d } = f, cx = (d * d + r1 * r1 - r2 * r2) / (2 * d), cy = -Math.sqrt(Math.max(0, r1 * r1 - cx * cx));
       const minX = Math.min(-r1, d - r2), maxX = Math.max(r1, d + r2), H = 2 * Math.max(r1, r2), k = b * 0.98 / Math.max(maxX - minX, H);
@@ -377,8 +392,9 @@
       // kontrol noktası + kapı
       const bas = x;
       kontrol.push({ x: bas + 1, y: ZEMIN });
-      const s = soruUret(i), yazi = typeof s.cevap === 'string' && !s.cevapYazi, bw = yazi ? 2.4 : 1.5, ara = yazi ? 0.7 : 1.1, k = s.secenek.length;
-      const x0 = bas + 5.7 - (k * bw + (k - 1) * ara) / 2;
+      const s = soruUret(i), uclu = s.sekil && s.sekil.tur === 'uclu', yazi = typeof s.cevap === 'string' && !s.cevapYazi, bw = yazi ? 2.4 : 1.5, ara = uclu ? 0.6 : yazi ? 0.7 : 1.1, k = s.secenek.length;
+      // üç şekilli sorularda bloklar tabeladaki 1-2-3 numaralarının tam altında durur (aralık = tabeladaki şekil aralığı)
+      const x0 = uclu ? bas + 0.65 : bas + 5.7 - (k * bw + (k - 1) * ara) / 2;
       kapilar.push({
         soru: s, acik: false, duvar: { x: bas + 10, y: 0, w: 1, h: ZEMIN },
         bloklar: s.secenek.map((v, j) => ({ x: x0 + j * (bw + ara), y: 5.9, w: bw, h: 1.5, deger: v, durum: '' })),
@@ -629,7 +645,7 @@
         const satir = g.soru.metin.split('\n'), fs = S * 0.43;
         ctx.font = `800 ${fs}px "Baloo 2", sans-serif`;
         const yw = Math.max(...satir.map(t => ctx.measureText(t).width)), sk = g.soru.sekil, kh = sk ? (sk.tur === 'uclu' ? S * 3.0 : S * 3.3) : 0, kb = sk ? kh * (sk.oran || 1) : 0, pw = kb + yw + S * (sk ? 0.9 : 0.8), ph = S * 3.7;
-        const px = Math.round(Math.min((orta - kamX) * S - pw / 2, (g.duvar.x - 0.25 - kamX) * S - pw)), py = Math.round(S * 1.25);
+        const px = sk && sk.tur === 'uclu' ? Math.round((bl[0].x + bl[0].w / 2 - kamX) * S - S * 0.3 - kb / 6) : Math.round(Math.min((orta - kamX) * S - pw / 2, (g.duvar.x - 0.25 - kamX) * S - pw)), py = Math.round(S * 1.25);
         ctx.fillStyle = '#7A4E2A'; ctx.fillRect((orta - kamX) * S - S * 0.08, py + ph, S * 0.16, 5.9 * S - py - ph);
         ctx.fillStyle = '#C98A4B'; ctx.fillRect(px, py, pw, ph);
         ctx.fillStyle = '#FFF6E6'; ctx.fillRect(px + 4, py + 4, pw - 8, ph - 8);
