@@ -3649,3 +3649,33 @@ body.oyun-tam .kz-sahne{height:100%}
 .yv-tepe #yvTop{transform-box:fill-box;transform-origin:center}
 .yv-tepe #yvTop.sallan{animation:yv-sallan .45s ease-in-out}
 @keyframes yv-sallan{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ===== Ondalık Bölge (obg-) ===== */
+.obg{display:flex;flex-direction:column;align-items:center;gap:10px}
+.obg-hud{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-weight:800;font-size:1rem;background:#F4EFFB;border-radius:16px;padding:8px 14px;width:100%;max-width:760px}
+.obg-hud b{font-family:'Baloo 2',cursive;font-size:1.15rem;color:#5B3F8C}
+.obg-can{letter-spacing:1px}
+.obg-kural{background:#FFF6D6;border:3px solid #F2C94C;border-radius:16px;padding:8px 16px;font-weight:800;font-size:1.1rem;text-align:center;width:100%;max-width:760px;box-sizing:border-box}
+.obg-kural b{color:#7B4FA8;font-family:'Baloo 2',cursive;font-size:1.25rem}
+.obg-alan{width:100%;display:flex;justify-content:center}
+.obg-alan canvas{border-radius:14px;box-shadow:0 6px 0 #E3D8F3,0 10px 24px rgba(60,40,100,.15);touch-action:none;display:block}
+.obg .pg-fb{margin-top:0;min-height:1.5em}
+.obg .pg-fb.uyari{color:#C2577D}
+.obg-pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);gap:6px;justify-content:center}
+.obg-pad button{border:0;border-radius:16px;background:#7B4FA8;color:#fff;font-size:1.5rem;box-shadow:0 4px 0 #5B3F8C;touch-action:none;-webkit-user-select:none;user-select:none}
+.obg-pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #5B3F8C}
+.obg-pad [data-y=yukari]{grid-column:2;grid-row:1}
+.obg-pad [data-y=sol]{grid-column:1;grid-row:2}
+.obg-pad [data-y=asagi]{grid-column:2;grid-row:2}
+.obg-pad [data-y=sag]{grid-column:3;grid-row:2}
+@media (pointer:coarse),(max-width:700px){.obg-pad{display:grid}}
+.obg-giris,.obg-kart{text-align:center;max-width:620px;margin:0 auto;padding:10px 6px}
+.obg-giris h2,.obg-kart h2{font-family:'Baloo 2',cursive;font-size:1.9rem;margin:6px 0 10px}
+.obg-kart h2 b{color:#7B4FA8}
+.obg-kart small{font-weight:800;color:#7B4FA8;letter-spacing:1px}
+.obg-ornek{display:inline-grid;grid-template-columns:repeat(4,auto);gap:8px;padding:14px;border-radius:18px;background:#D9CBF3}
+.obg-ornek span{background:#fff;border:3px solid #7B4FA8;border-radius:999px;padding:4px 12px;font-weight:800}
+.obg-ornek .y{opacity:.55;border-style:dashed}
+.obg-kurallar{list-style:none;padding:0;margin:0 0 16px;text-align:left;display:grid;gap:8px;font-weight:700}
+.obg-kurallar li{background:#F8F5FD;border-radius:12px;padding:8px 12px}
+.obg-basla,.obg-kart .btn{font-size:1.15rem}

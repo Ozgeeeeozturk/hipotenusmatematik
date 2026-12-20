@@ -309,6 +309,7 @@ const BUILTIN_GAMES = [
   { href: 'ondalik-cark.html', icon: '🎡', type: 'Çark Oyunu', title: 'Ondalık Gösterimlerde Toplama ve Çıkarma', text: 'Çarkı çevir, sayıları kaydırıp virgülleri alt alta getir, sonucu basamak basamak yaz', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'y' },
   { href: 'ondalik-market.html', icon: '🛒', type: 'Market Oyunu', title: 'Ondalık Gösterimlerle Alışveriş Problemleri', text: 'Virgülleri hizala, kasada topla, para üstü ver, hedef sepeti tuttur', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'm' },
   { href: 'ondalik-bolme.html', icon: '➗', type: 'Adım Adım Oyun', title: 'Ondalık Gösterimlerde Bölme', text: 'Önce tahmin et, basamakları sıfırla eşitle, iki virgülü birlikte sil, tam sayılarla böl; hata dedektifi turları', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'm', yeni: true },
+  { href: 'ondalik-bolge.html', icon: '🟪', type: 'Alan Kapma', title: 'Ondalık Bölge', text: 'Kurala uyan ondalık sayıları çizgiyle çevrele, rakiplerden önce bölgeni büyüt: karşılaştırma, basamak, kesir eşitliği, yuvarlama, işlem', grades: [6], unit: 'Sayılar ve Nicelikler (2)', color: 'y', yeni: true },
   { href: 'carpim-merdiveni.html', icon: '✖️', type: 'Hız Oyunu', title: 'Çarpım Tablosu ve Zihinden Çarpma', text: '10 seviye zihinden çarpma, 100 puana ulaş', grades: [5, 6, 7, 8], color: 'y' },
 ];
 // Listelerden kaldırılan oyunlar (18 Aralık): sayfaları duruyor; eski ödev ve oyun kayıtlarında adları görünsün diye burada tutulur
@@ -830,7 +831,7 @@ const ADA_EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Z
 const ADA_LISTESI = [
   { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'zihinden-toplama', 'zihinden-cikarma', 'yuvarlama', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'kare-bahce'] },
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu'] },
-  { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'yanilgi-negatif-kesir', 'limonata-orani'] },
+  { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'ondalik-bolge', 'yanilgi-negatif-kesir', 'limonata-orani'] },
   { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
   { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'esit-aralik', 'fayans'] },
 ];
