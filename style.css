@@ -282,6 +282,8 @@ section{padding-block:44px;scroll-margin-top:calc(var(--header-h) + var(--safe-t
   padding-block:28px calc(28px + var(--safe-b));
 }
 .site-footer b{color:var(--yellow)}
+.footer-hazirlayan{margin-top:6px;font-size:.92rem}
+.footer-hazirlayan a{color:#fff;text-decoration:underline;overflow-wrap:anywhere}
 
 /* Yükleme düğmesi ve bildirim */
 .install-btn[hidden]{display:none!important}
