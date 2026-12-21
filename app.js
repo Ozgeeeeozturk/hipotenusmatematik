@@ -1073,7 +1073,8 @@ window.hpGeriAda = function () {
         ? (ogretmen ? satir('takip.html', '📊', 'Öğrenci Takibi') : '')
         : satir('odevlerim.html', '📚', 'Ödevlerim')}${u.yonetici ? satir('uyeler.html', '👥', 'Üyeler') + satir('ogretmen-onaylari.html', '🛡', 'Öğretmen Onayları') : ''}` : ''}
       <hr>
-      ${satir('gizlilik.html', '🔒', 'Gizlilik Politikası', ' ck-kucuk')}`;
+      ${satir('gizlilik.html', '🔒', 'Gizlilik Politikası', ' ck-kucuk')}
+      <p class="ck-alt"><b>Hipotenüs</b> · Matematik her kenarda · © 2026</p>`;
     panel.querySelector('.ck-kapat').addEventListener('click', () => ac(false));
   }
   function ac(acik) {

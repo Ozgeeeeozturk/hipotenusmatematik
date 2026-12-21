@@ -282,7 +282,7 @@ section{padding-block:44px;scroll-margin-top:calc(var(--header-h) + var(--safe-t
   padding-block:28px calc(28px + var(--safe-b));
 }
 .site-footer b{color:var(--yellow)}
-.footer-hazirlayan{margin-top:6px;font-size:.92rem}
+.footer-hazirlayan{margin:0;font-size:.92rem}
 .footer-hazirlayan a{color:#fff;text-decoration:underline;overflow-wrap:anywhere}
 
 /* Yükleme düğmesi ve bildirim */
@@ -745,6 +745,8 @@ body.cekmece-acik{overflow:hidden}
 .ck-siniflar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 4px}
 .ck-sinif{display:grid;place-items:center;background:var(--yellow-light);border-radius:12px;padding:8px 2px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.8rem}
 .ck-sinif b{font:800 1.3rem/1 'Baloo 2',cursive;color:var(--lilac-dark)}
+.ck-alt{margin:10px 8px 4px;font-size:.8rem;color:#8E86A3;text-align:center}
+.ck-alt b{color:var(--purple,#7B4FA8)}
 .cekmece hr{border:0;border-top:2px solid var(--lilac-light);margin:8px 4px}
 @media print{.cekmece,.cekmece-arka,.cekmece-btn{display:none!important}}
 /* Avatar (çizgi karakter) */
