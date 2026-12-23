@@ -2634,6 +2634,10 @@ button.bd-top{cursor:pointer}
 @media (max-width:560px){.kk-sahne canvas{height:min(300px,calc(100vh - 330px))}}
 /* Şerit modeli: soru çerçevesiz, soru işaretleri siyah */
 .pg-step.qbox.sm-soru{border:0;background:none;padding:4px 2px;margin-bottom:10px}
+/* eşit aralık: çerçevesiz soru metni */
+.pg-step.qbox.ea-soru{border:0;background:none;padding:4px 2px;margin:6px 0 16px;font:600 1.4rem/1.5 'Baloo 2',cursive;color:#43307A;text-wrap:pretty}
+.pg-step.qbox.ea-soru b{font-weight:800;color:#C2415B}
+@media(max-width:600px){.pg-step.qbox.ea-soru{font-size:1.15rem;line-height:1.45}}
 .sm-soruisaret{font:800 1.25rem 'Baloo 2',cursive;color:#1E1A2B;margin-right:4px}
 #smAsk input::placeholder{color:#1E1A2B;opacity:1}
 /* Eşit aralık: sağda EBOB algoritması */
@@ -2678,7 +2682,9 @@ button.bd-top{cursor:pointer}
 .fy-al-p{display:inline-grid;place-items:center;min-width:32px;height:30px;font:800 1.05rem 'Baloo 2',cursive;color:var(--lilac-dark);background:none;border:0;padding:0}
 button.fy-al-p{border:2px dashed #CDBFE0;border-radius:50%;width:32px;cursor:pointer;background:#fff}
 button.fy-al-p:disabled{cursor:default;border-color:transparent}
-button.fy-al-p.daire,button.fy-al-p.daire:disabled{border:3px solid #D6456B;color:#D6456B}
+button.fy-al-p.daire{border:3px solid #D6456B;color:#D6456B}
+/* kontrol edilip doğrulanan ortak bölenler yeşil */
+button.fy-al-p.daire:disabled{border:3px solid #2E9E78;color:#1F7F5E;background:#E3F7EE}
 .fy-al-kl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
 .fy-al-kl button{height:36px;border:0;border-radius:10px;background:var(--lilac-light);color:var(--ink);font:800 1.1rem 'Baloo 2',cursive;box-shadow:0 3px 0 #CDBFE0;cursor:pointer}
 .fy-al-kl button.tamam{background:var(--mint);box-shadow:0 3px 0 var(--mint-dark)}
