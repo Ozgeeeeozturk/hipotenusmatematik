@@ -270,7 +270,7 @@ function confetti() {
 const BUILTIN_GAMES = [
   // Yeni oyunlar listenin başında ve "YENİ" etiketiyle görünür
   { href: 'balonlama.html', icon: '🎈', type: 'Adım Adım Çözüm', title: 'İç İçe Kesirli Denklemler', text: 'Bilinmeyenli kısmı balonla kapat, adım adım x’i bul; ipucu ve çözüm yolu', grades: [7, 8], unit: 'İşlemlerle Cebirsel Düşünme ve Değişimler', units: {'7':'İşlemlerle Cebirsel Düşünme ve Değişimler','8':'Doğrusal Denklemler'}, color: 'l', yeni: true },
-  { href: 'karekokten-kacis.html', icon: '🏃', type: 'Keşif Oyunu', title: 'Karekökten Kaçış', text: 'Sayıyı çarpanlarına ayır, aynı iki çarpanı eşleştirip kökün dışına çıkar: √72 = 6√2', grades: [8], unit: 'Kareköklü İfadeler', color: 'l', yeni: true },
+  { href: 'karekokten-kacis.html', icon: '🏃', type: 'Keşif Oyunu', title: 'Karekökten Çıkma', text: 'Sayıyı çarpanlarına ayır, aynı iki çarpanı eşleştirip kökün dışına çıkar: √72 = 6√2', grades: [8], unit: 'Kareköklü İfadeler', color: 'l', yeni: true },
   { href: 'kareler-sovu.html', icon: '🟩', type: 'Yarışma', title: 'Tam Kare Sayılar ve Karekökler', text: 'Tam kare sayıları ve karekökleri ezberle: süreli turlar, jokerler, sürpriz kutular', grades: [8], unit: 'Kareköklü İfadeler', color: 'm', yeni: true },
   { href: 'kare-esles.html', icon: '🟩', type: 'Yarışma', title: 'Kare Eşleştirme Yarışı', text: '1’den 31’e kadar sayıları kareleriyle eşleştir: tek oyuncu zamana karşı ya da iki oyuncu karşı karşıya', grades: [8], unit: 'Kareköklü İfadeler', color: 'y', yeni: true },
   { href: 'geometri-sovu.html', icon: '🎤', type: 'Yarışma', title: 'Doğru, Işın, Doğru Parçası ve Açılar', text: 'Süreli turlar, jokerler, sürpriz kutular: ışın, doğru, açı ve açıölçer', grades: [5], unit: 'Geometrik Şekiller', color: 'l', yeni: true },

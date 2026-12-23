@@ -1,4 +1,4 @@
-/* Karekökten Kaçış (8. sınıf): sayıyı algoritmada asal çarpanlarına ayır, aynı iki çarpanı eşleştir;
+/* Karekökten Çıkma (8. sınıf): sayıyı algoritmada asal çarpanlarına ayır, aynı iki çarpanı eşleştir;
    her çift kökün dışına TEK sayı olarak çıkar, eşi olmayan içeride kalır. */
 (function () {
   initPage();
@@ -157,7 +157,7 @@
     stage.innerHTML = `
       <div class="g-result">
         <div class="g-stars" aria-label="${y} yıldız">${[1, 2, 3].map(k => `<span class="${k <= y ? 'on' : ''}">★</span>`).join('')}</div>
-        <h2>Kaçış tamamlandı!</h2>
+        <h2>Hepsi tamam!</h2>
         <div class="g-score"><b>${puan}</b><span>/ ${SAYILAR.length}</span></div>
         <p class="g-time">Hatasız çözülen sayı</p>
         <div class="kk-ozet">${SAYILAR.map(n => `<span>${kok(n)} = ${S[n][0] > 1 ? S[n][0] : ''}${S[n][1] > 1 ? kok(S[n][1]) : ''}</span>`).join('')}</div>
