@@ -3841,3 +3841,5 @@ a.ck-sinif{background:var(--z)}
 .eh-duzen .fy-sag .eh-gir label>span:first-of-type{flex:1}
 .eh-duzen .fy-sag .eh-gir .btn{width:100%;justify-content:center}
 @media(max-width:899px){.eh-duzen{display:flex;flex-direction:column}.eh-duzen .fy-sol,.eh-duzen .fy-sag{display:contents}#ehBir{order:1}#ehIki{order:2}#ehAlg{order:3}.eh-duzen .pg-quiz{order:4}#ehActions{order:5}}
+.eh-gir label small{display:block;font:700 .8rem/1.2 'Nunito',sans-serif;color:var(--muted)}
+@media(min-width:900px){body:has(.eh-duzen) .sayi-klavye{right:auto;left:24px}}

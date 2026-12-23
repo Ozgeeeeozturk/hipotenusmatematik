@@ -33,6 +33,9 @@
       story: 'Daire biçimli, <b>eş büyüklükte</b> iki masa örtüsünün kenarına çepeçevre dantel dikiliyor. Birinci örtüde <b>8 cm</b> dantelden sonra <b>4 cm</b>, ikinci örtüde <b>14 cm</b> dantelden sonra <b>4 cm</b> boşluk bırakılıyor. Bu düzen çember boyunca hiç bozulmadan tamamlanıyor. <span class="eh-bilgi">Çemberin çevresi = 2 · π · r (π yerine 3 al)</span>',
       q: 'Örtülerin çevresi 2 metreden uzun olduğuna göre yarıçapları <b>en az</b> kaç cm’dir?', siklar: [6, 30, 36, 72], cevap: 36, birim: ' cm' },
   ];
+  const AD_ = { saksi: 'saksı', ciceklik: 'çiçeklik', kare: 'motif', vagon: 'vagon', tas: 'taş' };
+  // “15”, “15 cm” ve “9+6” aynı kabul edilir
+  const oku = t => (String(t).match(/\d+/g) || []).reduce((a, b) => a + +b, 0);
   ROUNDS.forEach(R => { R.u = R.sira.map(s => s.w + s.bos); R.ekok = lcm(R.u[0], R.u[1]); });
   const uygun = (R, L) => (!R.lo || L > R.lo) && (!R.hi || L < R.hi);
   const katlar = R => { const l = []; for (let k = R.ekok; k <= R.M; k += R.ekok) l.push(k); return l; };
@@ -133,22 +136,31 @@
 
     // 1. adım: bir tekrar = nesne + aralık
     function birinci() {
-      $('#ehBir').innerHTML = `<h3><i>1</i> Bir tekrar kaç cm?</h3><p>${cemb ? 'Dantel' : 'Nesne'} ile hemen arkasındaki boşluk birlikte tekrar ediyor.</p>
-        <div class="eh-gir">${R.sira.map((s, i) => `<label style="--c:${s.r}"><span>${s.ad}</span><input type="number" inputmode="numeric" min="1" data-i="${i}" placeholder="?"><span>cm</span></label>`).join('')}<button class="btn btn-yellow" id="ehKon">Kontrol Et</button></div>
+      $('#ehBir').innerHTML = `<h3><i>1</i> Bir tekrar kaç cm?</h3><p>Tüm uzunluğu değil, yalnız <b>1 ${AD_[R.sira[0].tip] || 'dantel'} + 1 boşluk</b> uzunluğunu yaz.</p>
+        <div class="eh-gir">${R.sira.map((s, i) => `<label style="--c:${s.r}"><span>${s.ad}<small>1 ${AD_[s.tip] || 'dantel'} + 1 boşluk</small></span><input type="text" inputmode="numeric" autocomplete="off" data-i="${i}" placeholder="?"><span>cm</span></label>`).join('')}<button class="btn btn-yellow" id="ehKon">Kontrol Et</button></div>
         <p class="eh-msg" id="ehMsg1" aria-live="polite"></p>`;
       const gir = [...stage.querySelectorAll('.eh-gir input')];
       const bak = () => {
-        const msg = $('#ehMsg1'), y = gir.findIndex((g, i) => +g.value !== R.u[i]);
-        gir.forEach((g, i) => { g.className = !g.value ? '' : +g.value === R.u[i] ? 'tam' : 'yok'; });
-        if (y < 0) { tamamBir(); return; }
-        const s = R.sira[y], v = +gir[y].value;
+        const msg = $('#ehMsg1'), y = gir.findIndex((g, i) => oku(g.value) !== R.u[i]);
+        gir.forEach((g, i) => { g.className = !g.value ? '' : oku(g.value) === R.u[i] ? 'tam' : 'yok'; });
+        if (y < 0) { if (document.activeElement) document.activeElement.blur(); tamamBir(); return; }
+        const s = R.sira[y], v = oku(gir[y].value);
         msg.className = 'eh-msg yok';
-        msg.innerHTML = !v ? 'İki kutuyu da doldur.' : s.alan && (v === s.alan || v === s.alan + s.bos) ? `${s.ad}: ${s.alan} cm² karenin <b>alanı</b>. Önce kenar uzunluğunu bul.`
-          : v === s.w ? `${s.ad}: Nesneden sonraki <b>${s.bos} cm</b> boşluğu da ekle.` : v === s.bos ? `${s.ad}: Yalnız boşluğu yazdın, nesneyi de ekle.` : `${s.ad}: nesne + boşluk kaç cm? Tekrar bak.`;
+        msg.innerHTML = !v ? `${s.ad} kutusunu da doldur.` : s.alan && (v === s.alan || v === s.alan + s.bos) ? `${s.ad}: ${s.alan} cm² karenin <b>alanı</b>. Önce kenar uzunluğunu bul.`
+          : v === s.w ? `${s.ad}: Nesneden sonraki <b>${s.bos} cm</b> boşluğu da ekle.` : v > R.u[y] && v % R.u[y] === 0 ? `${s.ad}: ${v} cm birden çok tekrarın uzunluğu. Burada yalnız <b>1 nesne + 1 boşluk</b> isteniyor.` : v === s.bos ? `${s.ad}: Yalnız boşluğu yazdın, nesneyi de ekle.` : `${s.ad}: nesne + boşluk kaç cm? Tekrar bak.`;
         gir[y].focus();
       };
       $('#ehKon').addEventListener('click', bak);
-      gir.forEach(g => g.addEventListener('keydown', e => { if (e.key === 'Enter') bak(); }));
+      gir.forEach((g, i) => {
+        // Enter / ekran klavyesinde Tamam: önce boş kalan kutuya geç, ikisi doluysa kontrol et
+        g.addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const bos = gir.find(x => !x.value); if (bos && g.value) bos.focus(); else bak(); });
+        // ekran klavyesi açılınca kutular, düğme ve uyarı üstünde kalsın
+        g.addEventListener('focus', () => setTimeout(() => {
+          const k = document.querySelector('.sayi-klavye'), m = $('#ehMsg1'); if (!k || k.hidden || !m) return;
+          const kr = k.getBoundingClientRect(), mr = m.getBoundingClientRect();
+          if (mr.right > kr.left && mr.left < kr.right && mr.bottom > kr.top - 8) scrollBy({ top: mr.bottom - kr.top + 8, behavior: 'smooth' });
+        }, 350));
+      });
     }
     function tamamBir() {
       if (basla) return; basla = true;
