@@ -20,10 +20,6 @@
       story: 'Kenar uzunlukları <b>36 m</b>, <b>48 m</b> ve <b>60 m</b> olan üçgen biçimli bir bahçenin çevresine eşit aralıklarla fidan dikilecek. <b>Her köşede</b> birer fidan olacak.', ask: 'Dikilecek fidan sayısı <b>en az</b> kaçtır?' },
   ];
 
-  const NOTE = `<div class="pg-def sa-note">
-    <span class="pg-def-ic" aria-hidden="true">💡</span>
-    <p><b class="k1">Püf noktası:</b> Aralık uzunluğu tüm uzunlukları <mark>tam bölmeli</mark>, yani bir <b class="k2">ortak bölen</b> olmalı. Nesne sayısının <b class="k3">en az</b> olması için aralık <b class="k3">en büyük</b> olmalı: <mark>EBOB</mark>!</p>
-  </div>`;
   const RULE = { var: 'Başta ve sonda var → nesne = aralık + 1', yok: 'Başta ve sonda yok → nesne = aralık − 1', kapali: 'Kapalı şekil (köşelerde var) → nesne = aralık sayısı' };
 
   const sides = R => (R.shape === 'rect' ? [R.lens[0], R.lens[1], R.lens[0], R.lens[1]] : R.lens);
@@ -116,7 +112,7 @@
     const opts = [ans, ...[...new Set(wrong)].filter(v => v > 0 && v !== ans)].slice(0, 4);
     for (let k = 2; opts.length < 4; k += 2) if (!opts.includes(ans + k)) opts.push(ans + k);
     opts.splice(0, 4, ...shuffle(opts));
-    stage.innerHTML = `${NOTE}
+    stage.innerHTML = `
       ${progressBar(idx, ROUNDS.length)}
       ${R.ends === 'kapali' ? '<div class="ea-formula" aria-label="Nesne sayısı eşittir çevre bölü aralık">Nesne sayısı = <span class="frac"><span>Çevre</span><span>Aralık</span></span></div>' : ''}
       <p class="pg-step qbox ea-soru"><span class="fy-qno">${idx + 1}. Soru</span>${R.story}</p>
@@ -190,7 +186,7 @@
 
   function summary() {
     const pct = score / ROUNDS.length, stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
-    stage.innerHTML = `${NOTE}
+    stage.innerHTML = `
       <div class="g-result">
         <div class="g-stars" aria-label="${stars} yıldız">${[1, 2, 3].map(k => `<span class="${k <= stars ? 'on' : ''}">★</span>`).join('')}</div>
         <h2>Eşit aralık kâşifi!</h2>
