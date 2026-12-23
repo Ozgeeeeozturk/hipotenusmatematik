@@ -3833,3 +3833,11 @@ a.ck-sinif{background:var(--z)}
   .tc-sec{gap:8px}.tc-sec button{min-width:72px;padding:6px 12px;font-size:1.3rem}
 }
 @media(prefers-reduced-motion:reduce){.tc-don{animation:none}}
+/* EKOK hizalama: şıklar sorunun altında, 1. adım sağda; tek sütunda adımlar şıklardan önce gelir */
+.eh-duzen .pg-quiz{margin-bottom:12px}
+.eh-duzen .aci-actions:not(:empty){margin:0 0 12px}
+.eh-duzen .fy-sag .eh-adim{padding:12px}
+.eh-duzen .fy-sag .eh-gir label{flex:1 1 100%}
+.eh-duzen .fy-sag .eh-gir label>span:first-of-type{flex:1}
+.eh-duzen .fy-sag .eh-gir .btn{width:100%;justify-content:center}
+@media(max-width:899px){.eh-duzen{display:flex;flex-direction:column}.eh-duzen .fy-sol,.eh-duzen .fy-sag{display:contents}#ehBir{order:1}#ehIki{order:2}#ehAlg{order:3}.eh-duzen .pg-quiz{order:4}#ehActions{order:5}}

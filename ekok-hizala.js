@@ -120,14 +120,14 @@
       ${progressBar(idx, ROUNDS.length)}
       <div class="fy-duzen eh-duzen"><div class="fy-sol">
         <div class="fy-qbox"><span class="fy-qno">${idx + 1}. Soru</span><p>${R.story}</p><div id="ehSekil">${cemb ? cemberSekil(R) : cizgiSekil(R)}</div><p class="fy-qask">${R.q}</p></div>
-        <div class="eh-adim" id="ehBir"></div>
-        <div class="eh-adim" id="ehIki" hidden></div>
-      </div><div class="fy-sag">
-        <div class="fy-alg" id="ehAlg" aria-label="Çarpan algoritması"><h3>🧮 Çarpan algoritması</h3><p class="fy-al-yon">Önce bir tekrarın uzunluğunu bul; sayılar buraya gelecek.</p></div>
         <div class="pg-quiz"><p class="pg-q">Cevabını seç</p>
           <div class="g-options pg-opts">${R.siklar.map((v, i) => `<button class="g-opt c${i}" data-v="${v}"><b>${'ABCD'[i]}</b>${v}${R.birim}</button>`).join('')}</div>
           <p class="pg-fb" id="ehFb" aria-live="polite"></p></div>
         <div class="aci-actions" id="ehActions"></div>
+        <div class="eh-adim" id="ehIki" hidden></div>
+      </div><div class="fy-sag">
+        <div class="eh-adim" id="ehBir"></div>
+        <div class="fy-alg" id="ehAlg" aria-label="Çarpan algoritması"><h3>🧮 Çarpan algoritması</h3><p class="fy-al-yon">Önce bir tekrarın uzunluğunu bul; sayılar buraya gelecek.</p></div>
       </div></div>`;
     const $ = s => stage.querySelector(s);
 
