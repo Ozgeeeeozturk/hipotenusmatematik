@@ -18,11 +18,6 @@
     { t: 'ekok', a: 15, b: 20, ask: 'alan', story: 'Eni <b>15 cm</b>, boyu <b>20 cm</b> olan dikdörtgen fayanslar <b>aynı yönde</b> dizilerek <b>kare biçimli</b> bir zemin oluşturulacak.', q: 'Kare zeminin <b>alanı en az</b> kaç cm² olur?' },
   ];
 
-  const NOTE = `<div class="pg-def sa-note">
-    <span class="pg-def-ic" aria-hidden="true">🧱</span>
-    <p><b class="k1">Zemin büyük, fayans küçük</b> → fayans kenarı zemini <mark>tam bölmeli</mark>: <b class="k2">EBOB</b>. <b class="k1">Fayans verili, kare zemin</b> yapılacak → zemin kenarı fayans kenarlarının <mark>ortak katı</mark>: <b class="k3">EKOK</b>.</p>
-  </div>`;
-
   const answer = R => {
     if (R.t === 'ebob') { const s = gcd(R.W, R.H); return R.ask === 'kenar' ? s : R.ask === 'alan' ? s * s : (R.W / s) * (R.H / s); }
     const L = lcm(R.a, R.b); return R.ask === 'kenar' ? L : R.ask === 'alan' ? L * L : (L / R.a) * (L / R.b);
@@ -49,11 +44,10 @@
 
   function round() {
     const R = ROUNDS[idx];
-    stage.innerHTML = `${NOTE}
+    stage.innerHTML = `
       ${progressBar(idx, ROUNDS.length)}
       <div class="fy-duzen"><div class="fy-sol">
       <div class="fy-qbox"><span class="fy-qno">${idx + 1}. Soru</span><p>${R.story}</p><p class="fy-qask">${R.q}</p></div>
-      <div class="fy-type ${R.t}">${R.t === 'ebob' ? '🔍 Fayans kenarı zemini tam bölmeli → <b>EBOB</b> sorusu' : '🔍 Zemin kenarı fayans kenarlarının ortak katı → <b>EKOK</b> sorusu'}</div>
       <div id="fyLab"></div>
       </div><div class="fy-sag">
       <div class="fy-alg" id="fyAlg" aria-label="Çarpan algoritması"></div>
@@ -63,7 +57,9 @@
       <div class="aci-actions" id="fyActions"></div>
       </div></div>`;
     (R.t === 'ebob' ? ebobLab : ekokLab)(R, stage.querySelector('#fyLab'));
-    carpanAlgoritmasi(stage.querySelector('#fyAlg'), R.t === 'ebob' ? [R.W, R.H] : [R.a, R.b], R.t);
+    carpanAlgoritmasi(stage.querySelector('#fyAlg'), R.t === 'ebob' ? [R.W, R.H] : [R.a, R.b], R.t,
+      // açıklama notu, öğrenci EBOB/EKOK'u bulunca algoritmanın altında çıkar
+      kutu => kutu.insertAdjacentHTML('beforeend', `<div class="fy-type fy-type-alt ${R.t}" role="status">${R.t === 'ebob' ? '🔍 Fayans kenarı zemini tam bölmeli → <b>EBOB</b> sorusu' : '🔍 Zemin kenarı fayans kenarlarının ortak katı → <b>EKOK</b> sorusu'}</div>`));
     if (innerWidth >= 900) requestAnimationFrame(() => { const h = document.querySelector('.site-header'); scrollTo({ top: stage.getBoundingClientRect().top + scrollY - (h ? h.offsetHeight : 0) - 4 }); });
     let done = false;
     stage.querySelectorAll('.pg-opts .g-opt').forEach(b => b.addEventListener('click', () => {
@@ -211,7 +207,7 @@
 
   function summary() {
     const pct = score / ROUNDS.length, stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
-    stage.innerHTML = `${NOTE}
+    stage.innerHTML = `
       <div class="g-result">
         <div class="g-stars" aria-label="${stars} yıldız">${[1, 2, 3].map(k => `<span class="${k <= stars ? 'on' : ''}">★</span>`).join('')}</div>
         <h2>Zemin tamam!</h2>

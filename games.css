@@ -2634,18 +2634,18 @@ button.bd-top{cursor:pointer}
 @media (max-width:560px){.kk-sahne canvas{height:min(300px,calc(100vh - 330px))}}
 /* Şerit modeli: soru çerçevesiz, soru işaretleri siyah */
 .pg-step.qbox.sm-soru{border:0;background:none;padding:4px 2px;margin-bottom:10px}
-/* eşit aralık: çerçevesiz soru metni */
-.pg-step.qbox.ea-soru{border:0;background:none;padding:4px 2px;margin:6px 0 16px;font:600 1.4rem/1.5 'Baloo 2',cursive;color:#43307A;text-wrap:pretty}
-.pg-step.qbox.ea-soru b{font-weight:800;color:#C2415B}
-@media(max-width:600px){.pg-step.qbox.ea-soru{font-size:1.15rem;line-height:1.45}}
+/* eşit aralık ve fayans: çerçevesiz soru metni */
+.pg-step.qbox.ea-soru,.fy-qbox{border:0;background:none;padding:4px 2px;margin:6px 0 16px;font:600 1.4rem/1.5 'Baloo 2',cursive;color:#43307A;text-wrap:pretty}
+.pg-step.qbox.ea-soru b,.fy-qbox b{font-weight:800;color:#C2415B}
+@media(max-width:600px){.pg-step.qbox.ea-soru,.fy-qbox{font-size:1.15rem;line-height:1.45}}
 .sm-soruisaret{font:800 1.25rem 'Baloo 2',cursive;color:#1E1A2B;margin-right:4px}
 #smAsk input::placeholder{color:#1E1A2B;opacity:1}
 /* Eşit aralık: sağda EBOB algoritması */
 .ea-ebob{background:#fff;border:2px solid var(--lilac-light);border-radius:16px;padding:12px 14px;margin-bottom:12px}
 .ea-ebob h3{font:800 1.1rem 'Baloo 2',cursive;color:var(--lilac-dark);margin:0 0 4px}
-#stage .ea-rule-alt{margin:8px auto 2px;text-align:center;line-height:1.6;animation:eaNotGel .4s ease-out}
+#stage .ea-rule-alt,.fy-alg .fy-type-alt{margin:8px auto 2px;text-align:center;line-height:1.6;animation:eaNotGel .4s ease-out}
 @keyframes eaNotGel{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#stage .ea-rule-alt{animation:none}}
+@media(prefers-reduced-motion:reduce){#stage .ea-rule-alt,.fy-alg .fy-type-alt{animation:none}}
 .ea-eb-yon{font-size:.88rem;color:var(--muted);line-height:1.4;margin:0 0 8px}
 .ea-eb-tablo{border-collapse:collapse;margin:0 auto 8px;font:800 1.2rem 'Baloo 2',cursive;color:var(--ink)}
 .ea-eb-tablo td{padding:3px 12px;text-align:right;min-width:44px}
@@ -2702,7 +2702,7 @@ button.fy-al-p.daire:disabled{border:3px solid #2E9E78;color:#1F7F5E;background:
   .play-wrap:has(.fy-duzen){max-width:1180px}
   .fy-duzen{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
   .fy-sag{position:sticky;top:80px}
-  .fy-duzen .fy-qbox{padding:8px 12px;margin-bottom:8px;font-size:.95rem;line-height:1.4}
+  .fy-duzen .fy-qbox{margin:0 0 10px;font-size:1.25rem;line-height:1.45}
   .fy-duzen .fy-type{margin-bottom:6px;padding:4px 12px;font-size:.9rem}
   .fy-duzen .fy-ctrl{margin-bottom:6px}
   .fy-duzen .fy-board{max-height:calc(100vh - 470px);min-height:200px;width:auto;max-width:100%}
