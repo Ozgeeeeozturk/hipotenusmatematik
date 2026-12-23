@@ -39,19 +39,37 @@
     }));
   }
 
+  // Satır kutuya sığana kadar yazıyı küçültür; yeni punto (px) döner
+  function sigdir() {
+    const k = $('#tcSahne'), x = k && k.querySelector('.tc-satir');
+    if (!x) return 0;
+    x.style.fontSize = '';
+    const c = getComputedStyle(k), yer = k.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), p = parseFloat(getComputedStyle(x).fontSize);
+    const y = Math.min(p, Math.floor(p * yer / x.offsetWidth * 98) / 100);
+    x.style.fontSize = y + 'px';
+    return y;
+  }
+  addEventListener('resize', sigdir);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sigdir);
+
   // ---------- Soru ----------
   function soru(k) {
-    const s = SORU[k], B = taban(s), eksi = eksiMi(s);
+    const s = SORU[k], eksi = eksiMi(s);
+    const T = s.par ? `<span class="tc-par">${kes(1, s.b, 1)}</span>` : kes(1, s.b); // üssün çarptığı sayı: tabanın tersi
     hatasiz = true;
     kabuk(`${k + 1}. Soru${AD[k] ? ' · ' + AD[k] : ''}`, `<div class="tc-sahne" id="tcSahne"></div><p class="tc-yon" id="tcYon"></p><div id="tcSoru"></div><p class="tc-not" id="tcNot" aria-live="polite"></p><div id="tcKural"></div>`);
     const on = s.eks ? `<i class="tc-say">${E}</i>` : '', es = '<span class="tc-esit">=</span>';
     const ters1 = `${on}${kes(1, us({ ...s, eks: 0 }, 1))}`;
-    // sol: ifadenin kendisi, sağ: ters çevrilmiş hali; alt: açılım
-    const sahne = (sol, sag, alt, don) => { $('#tcSahne').innerHTML = `<div class="tc-satir"><span>${sol}</span>${es}<span class="${don ? 'tc-don' : ''}">${sag}</span></div>${alt ? `<div class="tc-alt">${alt}</div>` : ''}`; };
+    const acilim = `${on}${s.eks ? '(' : ''}${Array(s.n).fill(T).join(' · ')}${s.eks ? ')' : ''}`;
+    // bütün işlem tek satırda: ifade = ters çevrilmiş hali = açılım = sonuç
+    const sahne = (parca, don) => {
+      $('#tcSahne').innerHTML = `<div class="tc-satir">${parca.map((p, i) => `${i ? es : ''}<span class="${don && i ? 'tc-don' : ''}">${p}</span>`).join('')}</div>`;
+      return sigdir();
+    };
 
     // 1) ters çevir eksisini bul
     const dok = (t, c) => `<button class="tc-dok" data-c="${c}">${t}</button>`;
-    sahne(`<span class="tc-us">${s.eks ? dok(E, 'say') : ''}${s.par ? `(${dok(E, 'say')}${s.b})` : dok(s.b, 'taban')}<sup>${dok(E, 'us')}${s.n}</sup></span>`, '<span class="tc-bos">?</span>');
+    sahne([`<span class="tc-us">${s.eks ? dok(E, 'say') : ''}${s.par ? `(${dok(E, 'say')}${s.b})` : dok(s.b, 'taban')}<sup>${dok(E, 'us')}${s.n}</sup></span>`, '<span class="tc-bos">?</span>']);
     $('#tcYon').innerHTML = '<b>Ters çevir eksisi</b> hangisi? Üzerine dokun.';
     stage.querySelectorAll('.tc-dok').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.c === 'us') { ters(); return; }
@@ -61,18 +79,21 @@
 
     // 2) üs kime ait?
     function ters() {
-      sahne(us(s), ters1, '', 1);
+      sahne([us(s), ters1], 1);
       notYaz(`🔄 Ters döndü! Üsteki eksi işini bitirdi ve gitti.${s.par || s.eks ? ' Sayının eksisi hâlâ yerinde.' : ''}`, 1);
       $('#tcYon').innerHTML = `Üs <b>${s.n}</b>. Hangi sayı ${s.n} kez çarpılacak?`;
-      const eksili = [`(${E}${s.b})`, s.eks ? `Parantez yok! Üs yalnız hemen altındaki <b>${s.b}</b>’${ye(s)} ait. Eksi önde bekliyor.` : 'Tabanda eksi yok. Üsteki eksi tabana geçmez.'];
-      const artili = [`${s.b}`, `Parantez var! Üs, parantezin <b>tamamına</b> ait; eksi de içinde.`];
-      secenek($('#tcSoru'), [artili, eksili], s.par ? 1 : 0, '', isaret);
+      const L = [
+        [kes(1, s.b), 'Parantez var! Üs, parantezin <b>tamamına</b> ait; eksi de içinde.', !s.par],
+        [`<span class="tc-par">${kes(1, s.b, 1)}</span>`, s.eks ? `Parantez yok! Üs yalnız hemen altındaki <b>${s.b}</b>’${ye(s)} ait. Eksi önde bekliyor.` : 'Tabanda eksi yok. Üsteki eksi sayıyı eksi yapmaz, ters çevirir.', s.par],
+        [taban(s), 'Ters çevirmeyi unuttun! Sayının tersi çarpılacak.'],
+      ];
+      secenek($('#tcSoru'), L, L.findIndex(x => x[2]), '', isaret);
     }
     // 3) işaret
     function isaret() {
-      sahne(us(s), ters1, `${es}${on}${kes(1, Array(s.n).fill(B).join(' · '))}`);
-      notYaz(s.par ? `✓ Paydada ${s.n} tane eksi var. İkişer ikişer eşleştir: ${Array.from({ length: Math.floor(s.n / 2) }, () => `<span class="tc-cift">${E}${E}</span>`).join('')}${s.n % 2 ? `<span class="tc-tek">${E}</span>` : ''}`
-        : s.eks ? `✓ Yalnız ${s.b} çarpılıyor. Öndeki <b>tek eksi</b> yerinde duruyor.` : '✓ Paydada hiç eksi yok.', 1);
+      if (sahne([us(s), ters1, acilim]) < 15) sahne([us(s), acilim]); // telefonda yazı okunur kalsın
+      notYaz(s.par ? `✓ ${s.n} tane eksi çarpılıyor. İkişer ikişer eşleştir: ${Array.from({ length: Math.floor(s.n / 2) }, () => `<span class="tc-cift">${E}${E}</span>`).join('')}${s.n % 2 ? `<span class="tc-tek">${E}</span>` : ''}`
+        : s.eks ? `✓ Yalnız ${kes(1, s.b)} çarpılıyor. Öndeki <b>tek eksi</b> yerinde duruyor.` : '✓ Çarpılan sayılarda hiç eksi yok.', 1);
       $('#tcYon').innerHTML = 'Sonucun işareti ne olur?';
       const ipucu = s.par ? (eksi ? 'Eşi olmayan bir eksi kaldı. Tekrar bak.' : 'Her eksinin bir eşi var. Eşleşen iki eksi artı yapar.') : s.eks ? 'Öndeki eksinin eşi yok, kaybolmaz.' : 'Üsteki eksi ters çevirdi ve bitti; sonucu eksi yapmaz.';
       secenek($('#tcSoru'), [['Artı ( + )'], [`Eksi ( ${E} )`]], eksi ? 1 : 0, ipucu, deg);
@@ -85,8 +106,7 @@
       const L = shuffle([[sonuc(s), '', 1], [`${eksi ? E : ''}${d}`, 'Ters çevirmeyi unuttun: sayı paydada olmalı.'], [kes(1, d, !eksi), `İşareti az önce buldun: ${eksi ? 'eksi' : 'artı'}.`], [kes(1, c, eksi), `${s.b} × ${s.n} yapma! ${s.n} tane ${s.b} yan yana çarpılır.`]]);
       secenek($('#tcSoru'), L, L.findIndex(x => x[2]), '', () => {
         if (hatasiz) puan++;
-        sahne(us(s), ters1);
-        $('.tc-satir').insertAdjacentHTML('beforeend', `<span>${es}${sonuc(s)}</span>`);
+        if (sahne([us(s), ters1, acilim, sonuc(s)]) < 15) sahne([us(s), ters1, sonuc(s)]); // telefonda yazı çok küçülecekse açılım çıkar
         $('#tcYon').innerHTML = ''; $('#tcSoru').innerHTML = ''; notYaz(hatasiz ? '✓ Doğru! Hiç hata yapmadın.' : '✓ Doğru sonuca ulaştın.', 1);
         $('#tcKural').innerHTML = `<div class="tc-kural">📌 ${kural(s)}</div>${k === 3 ? `<div class="tc-karsi"><div>${us(PR(3, 4))}<span class="tc-esit">=</span>${sonuc(PR(3, 4))}<small>Eksi parantezin içinde: 4 eksi eşleşti</small></div><div>${us(EK(3, 4))}<span class="tc-esit">=</span>${sonuc(EK(3, 4))}<small>Eksi dışarıda: tek başına kaldı</small></div></div>` : ''}`;
         ileri(k + 1 < TOPLAM ? 'Sonraki Soru →' : 'Bitir 🏁');

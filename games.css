@@ -3783,7 +3783,7 @@ a.ck-sinif{background:var(--z)}
 .eh-ekle .btn:disabled{opacity:.45}
 @media(max-width:600px){.eh-kon{grid-template-columns:1fr}.eh-adim{padding:10px}.eh-ad,.eh-olcu,.eh-hedef{font-size:17px}.eh-es{font-size:20px}}
 /* Ters Çevir Eksisi */
-.tc-kutu{max-width:760px;margin:0 auto;text-align:center}
+.tc-kutu{max-width:920px;margin:0 auto;text-align:center}
 .tc-kutu .fy-qno{margin-bottom:6px}
 .tc-yon{font:600 1.3rem/1.45 'Baloo 2',cursive;color:#43307A;margin:6px 0 12px;text-wrap:pretty}
 .tc-yon:empty{display:none}
@@ -3795,11 +3795,14 @@ a.ck-sinif{background:var(--z)}
 .tc-kesir>span{display:inline-flex;flex-direction:column;text-align:center}
 .tc-kesir u{text-decoration:none;padding:0 .22em;white-space:nowrap}
 .tc-kesir u+u{border-top:.08em solid currentColor;padding-top:.08em}
+.tc-par{display:inline-flex;align-items:center;vertical-align:middle}
+.tc-par::before,.tc-par::after{content:'(';font:600 1.75em/1 'Baloo 2',cursive}
+.tc-par::after{content:')'}
+.tc-par .tc-kesir{margin:0}
 .tc-esit{margin:0 .3em;font-weight:800}
 .tc-sahne{display:grid;place-items:center;min-height:190px;background:#F7F1FD;border-radius:18px;color:#43307A;font:800 3.4rem/1.2 'Baloo 2',cursive;padding:14px;margin-bottom:10px}
-.tc-satir{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.tc-satir{display:inline-flex;align-items:center;width:max-content;white-space:nowrap}
 .tc-satir>span{display:inline-block}
-.tc-alt{font-size:2.2rem;margin-top:8px;white-space:nowrap}
 .tc-bos{display:inline-grid;place-items:center;width:1.5em;height:1.7em;border-radius:14px;background:#E9DFF5;color:#A98BCB}
 .tc-sahne .tc-kesir u .tc-us sup{vertical-align:.6em}
 .tc-say{font-style:normal;color:#C2415B;margin-right:.1em}
@@ -3825,7 +3828,7 @@ a.ck-sinif{background:var(--z)}
 @media(max-width:640px){
   .tc-yon{font-size:1.1rem}
   .tc-sahne{font-size:1.75rem;min-height:140px;padding:10px 4px}
-  .tc-satir{flex-wrap:wrap;row-gap:10px}.tc-alt{font-size:1.2rem}.tc-dok{min-width:40px;min-height:44px}.tc-esit{margin:0 .15em}
+  .tc-dok{min-width:40px;min-height:44px}.tc-esit{margin:0 .15em}
   .tc-karsi>div,.tc-ozet>div{font-size:1.2rem;padding:8px 4px}
   .tc-sec{gap:8px}.tc-sec button{min-width:72px;padding:6px 12px;font-size:1.3rem}
 }
