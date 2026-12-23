@@ -3889,3 +3889,26 @@ button.kk-tas{cursor:pointer;transition:transform .15s}button.kk-tas:hover{trans
   .kk-ozet{grid-template-columns:1fr 1fr;gap:6px}.kk-ozet>span{font-size:.95rem}
 }
 @media(prefers-reduced-motion:reduce){.kk-tas{animation:none!important}}
+/* Katlama ve Kesme: Özdeşlikler */
+.kko-soru p{font:600 1.2rem/1.45 'Baloo 2',cursive;color:#43307A;margin:6px 0;text-wrap:pretty}
+.kko-soru p b{color:#C2415B;font-weight:800}.kko-soru .kko-q{font-weight:800}
+.kko-duzen{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+.kko-sahne{background:#F7F1FD;border-radius:18px;padding:8px;text-align:center}
+.kko-svg{display:block;width:100%;max-height:400px;margin:0 auto}
+.kko-et{font:800 7px 'Baloo 2',cursive;fill:#2D2440;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}
+.kko-tk{padding:8px 16px;font-size:1rem;margin:4px 0 6px}.kko-tk:disabled{opacity:.5}
+.kko-sag{text-align:center}
+.kko-kayit{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kko-kayit li{background:#FFF4C2;color:#4A3A00;border-radius:12px;padding:4px 12px;font:600 1.1rem/1.4 'Baloo 2',cursive}
+.kko-yon{font:600 1.25rem/1.4 'Baloo 2',cursive;color:#43307A;margin:6px 0 12px}.kko-yon:empty{display:none}
+.kko-yon b{color:#C2415B;font-weight:800}.kko-yon small{display:block;font:700 1rem 'Nunito',sans-serif;color:var(--muted)}
+.kko-sec{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.kko-sec button{font:800 1.3rem/1.2 'Baloo 2',cursive;color:#3E2160;background:#fff;border:3px solid #C8A2E8;border-radius:14px;min-width:96px;min-height:58px;padding:6px 14px;cursor:pointer}
+.kko-sec button:hover:not(:disabled){background:var(--lilac-light)}
+.kko-sec button.hata{border-color:#C2415B;background:#FDECEA;color:#C2415B;opacity:.65}
+.kko-sec.uzun{display:grid;grid-template-columns:1fr 1fr}.kko-sec.uzun button{font-size:1.15rem}
+.kko-sec.resim{display:grid;grid-template-columns:repeat(3,1fr)}.kko-sec.resim button{padding:8px;min-width:0;background:#F7F1FD}
+.kko-mini{display:block;width:100%}
+.kko-not{min-height:2.2em;margin:12px 0 0;font-weight:700;font-size:1.05rem;border-radius:12px;padding:6px 12px}
+.kko-not.tam{background:#E3F8EF;color:#14523D}.kko-not.yok{background:#FDECEA;color:#8F2C40}
+@media(max-width:760px){.kko-duzen{grid-template-columns:1fr;gap:10px}.kko-soru p{font-size:1.05rem}.kko-svg{max-height:270px}.kko-sec.uzun{grid-template-columns:1fr}.kko-sec.uzun button{min-height:50px}.kko-sec button{min-width:80px;font-size:1.15rem}.kko-kayit li{font-size:1rem}}

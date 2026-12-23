@@ -270,6 +270,7 @@ function confetti() {
 const BUILTIN_GAMES = [
   // Yeni oyunlar listenin başında ve "YENİ" etiketiyle görünür
   { href: 'balonlama.html', icon: '🎈', type: 'Adım Adım Çözüm', title: 'İç İçe Kesirli Denklemler', text: 'Bilinmeyenli kısmı balonla kapat, adım adım x’i bul; ipucu ve çözüm yolu', grades: [7, 8], unit: 'İşlemlerle Cebirsel Düşünme ve Değişimler', units: {'7':'İşlemlerle Cebirsel Düşünme ve Değişimler','8':'Doğrusal Denklemler'}, color: 'l', yeni: true },
+  { href: 'katlama-ozdeslik.html', icon: '✂️', type: 'Uygulamalı Etkinlik', title: 'Katlama ve Kesme: Özdeşlikler', text: 'Kâğıdı katla, kes, aç; kalan alanı iki kare farkıyla yaz', grades: [8], unit: 'Cebirsel İfadeler ve Özdeşlikler', color: 'm', yeni: true },
   { href: 'karekokten-kacis.html', icon: '🏃', type: 'Keşif Oyunu', title: 'Karekökten Çıkma', text: 'Sayıyı çarpanlarına ayır, aynı iki çarpanı eşleştirip kökün dışına çıkar: √72 = 6√2', grades: [8], unit: 'Kareköklü İfadeler', color: 'l', yeni: true },
   { href: 'kareler-sovu.html', icon: '🟩', type: 'Yarışma', title: 'Tam Kare Sayılar ve Karekökler', text: 'Tam kare sayıları ve karekökleri ezberle: süreli turlar, jokerler, sürpriz kutular', grades: [8], unit: 'Kareköklü İfadeler', color: 'm', yeni: true },
   { href: 'kare-esles.html', icon: '🟩', type: 'Yarışma', title: 'Kare Eşleştirme Yarışı', text: '1’den 31’e kadar sayıları kareleriyle eşleştir: tek oyuncu zamana karşı ya da iki oyuncu karşı karşıya', grades: [8], unit: 'Kareköklü İfadeler', color: 'y', yeni: true },
@@ -845,7 +846,7 @@ const ADA_LISTESI = [
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu'] },
   { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'ondalik-yilan', 'yanilgi-negatif-kesir', 'limonata-orani'] },
   { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
-  { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'esit-aralik', 'fayans', 'ekok-hizala'] },
+  { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'esit-aralik', 'fayans', 'ekok-hizala', 'katlama-ozdeslik'] },
 ];
 function adaOyunu(slug) {
 const h = slug + '.html', b = BUILTIN_GAMES.find(g => g.href === h);
