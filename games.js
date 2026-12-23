@@ -297,6 +297,7 @@ const BUILTIN_GAMES = [
   { href: 'termometre.html', icon: '🌡️', type: 'Görsel Soru', title: 'Negatif Sayılar ve Sıcaklık', text: 'Negatif sıcaklıkları oku, ayarla, karşılaştır', grades: [7], unit: 'Sayılar ve Nicelikler (1)', color: 'y' },
   { href: 'parkur-carpan.html', icon: '🔢', type: 'Parkur Oyunu', title: 'Çarpan Parkuru', text: 'Lavın üstünden zıpla; çarpan, kat, bölünebilme ve asal sayı sorularının doğru cevap bloğuna kafa at!', grades: [6], unit: 'Sayılar ve Nicelikler (1)', color: 'm' },
   { href: 'esit-aralik.html', icon: '💡', type: 'Keşif Oyunu', title: 'EBOB ile Eşit Aralık Problemleri', text: 'Aralığı dene, ortak böleni ve EBOB’u bul', grades: [6, 8], unit: 'Sayılar ve Nicelikler (1)', units: { 8: 'Çarpanlar ve Katlar' }, color: 'm' },
+  { href: 'ekok-hizala.html', icon: '🚂', type: 'Keşif Oyunu', title: 'EKOK ile Hizalama Problemleri', text: 'Nesne ve boşluk tekrarlarını ekle, iki sırayı aynı hizada bitir; uzunluğu, yarıçapı bul', grades: [8], unit: 'Çarpanlar ve Katlar', color: 'l', yeni: true },
   { href: 'fayans.html', icon: '🧱', type: 'Keşif Oyunu', title: 'EBOB ve EKOK Problemleri', text: 'Fayansları kendin yerleştir, en büyük fayansı ve en küçük kare zemini bul', grades: [6, 8], unit: 'Sayılar ve Nicelikler (1)', units: { 8: 'Çarpanlar ve Katlar' }, color: 'm' },
   { href: 'cay-bardagi.html', icon: '🍵', type: 'Keşif Oyunu', title: 'Kesirleri Karşılaştırma ve Sıralama', text: '5/6 mı büyük 10/11 mi? Boş kalan dudak payına bakarak bütüne bir dilim kalan kesirleri karşılaştır ve sırala', grades: [7], unit: 'Sayılar ve Nicelikler (2)', color: 'm' },
   { href: 'serit-modeli.html', icon: '🍫', type: 'Keşif Oyunu', title: 'Şerit Modeli ile Kesir Problemleri', text: 'Bütünü böl, bir parçayı bul, pay kadar boya; kalanın kesrini modelle', grades: [5, 6, 7], unit: 'Sayılar ve Nicelikler (2)', color: 'y' },
@@ -842,7 +843,7 @@ const ADA_LISTESI = [
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu'] },
   { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'ondalik-yilan', 'yanilgi-negatif-kesir', 'limonata-orani'] },
   { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
-  { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'esit-aralik', 'fayans'] },
+  { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'esit-aralik', 'fayans', 'ekok-hizala'] },
 ];
 function adaOyunu(slug) {
 const h = slug + '.html', b = BUILTIN_GAMES.find(g => g.href === h);
