@@ -326,10 +326,12 @@ const KALDIRILAN_OYUNLAR = [
 ];
 const gRange = gs => (gs.length < 2 ? `${gs[0]}` : gs.every((x, i) => !i || x === gs[i - 1] + 1) ? `${gs[0]}–${gs[gs.length - 1]}` : gs.join(', '));
 const gameUnit = (x, gr) => (gr && x.units && x.units[gr]) || x.unit;
+// Sınıf renkleri (5 yeşil, 6 lila, 7 sarı, 8 pembe): birden çok sınıfta ilk sınıftan son sınıfa geçiş
+const sinifRenk = gs => `sr sr${gs[0]}${gs.length > 1 ? ` srs${gs[gs.length - 1]}` : ''}`;
 function builtinCard(g, gr) {
   // Sınıf sayfası: ana sayfadaki kare oyun kutularıyla aynı görünüm; yalnızca ad (ünite adı yazılmaz)
   if (typeof gr !== 'number' || !g.grades.includes(gr)) gr = null;
-  return `<a class="card kare-oyun ${g.color}" href="${g.href}">
+  return `<a class="card kare-oyun ${sinifRenk(gr ? [gr] : g.grades)}" href="${g.href}">
     <span class="sinif-kose" aria-label="${gr || gRange(g.grades)}. sınıf"><b>${gr || gRange(g.grades)}.</b>Sınıf</span>
     <span class="kare-ic" aria-hidden="true">${(window.oyunKarakter && oyunKarakter(g.href.replace('.html', ''))) || g.icon}</span>
     <h3>${g.title}</h3>
@@ -360,6 +362,12 @@ function initPage() {
 
 // ---- Tam ekran: üst menü ve başlık gizlenir, tarayıcı destekliyorsa ekranın tamamı kullanılır ----
 function tamEkranKur() {
+  // Başlıktaki sınıf rozeti sınıfın rengiyle (yazısı oyun başlayınca değişebilir)
+  const rozet = document.querySelector('.play-head .sinif-rozet');
+  if (rozet && !rozet.classList.contains('sr')) {
+    const boya = () => { const s = rozet.textContent.match(/[5-8]/g); rozet.className = `sinif-rozet big ${s ? sinifRenk(s) : ''}`; };
+    boya(); new MutationObserver(boya).observe(rozet, { childList: true, characterData: true, subtree: true });
+  }
   const bas = document.querySelector('.play-head');
   if (!bas || bas.querySelector('.te-btn')) return;
   const d = document, kok = d.documentElement;

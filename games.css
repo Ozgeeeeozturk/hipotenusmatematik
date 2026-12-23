@@ -3735,3 +3735,17 @@ body.oyun-tam .kz-sahne{height:100%}
 .obg-sars{animation:obgSars .4s ease-out}
 @keyframes obgSars{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,-1px)}}
 @media (prefers-reduced-motion:reduce){.obg-sars{animation:none}}
+/* Sınıf renkleri: 5 yeşil, 6 lila, 7 sarı, 8 pembe (ana sayfadaki sınıf kartlarıyla aynı) */
+.sr5,.oy-sinif[data-grade="5"],.ck-sinif[href$="=5"]{--z:#9EE6C9;--z2:#9EE6C9;--k:#2E9E78;--y:#14523D}
+.sr6,.oy-sinif[data-grade="6"],.ck-sinif[href$="=6"]{--z:#C8A2E8;--z2:#C8A2E8;--k:#7B4FA8;--y:#3E2160}
+.sr7,.oy-sinif[data-grade="7"],.ck-sinif[href$="=7"]{--z:#FFD84D;--z2:#FFD84D;--k:#D9A900;--y:#5C4600}
+.sr8,.oy-sinif[data-grade="8"],.ck-sinif[href$="=8"]{--z:#FFB3C4;--z2:#FFB3C4;--k:#D9607F;--y:#7A1F3A}
+.srs6{--z2:#C8A2E8}.srs7{--z2:#FFD84D}.srs8{--z2:#FFB3C4}
+a.card.kare-oyun.sr.sr,a.oy-kart.sr{background:linear-gradient(135deg,var(--z) 35%,var(--z2) 65%);border-bottom-color:var(--k);color:var(--y)}
+a.kare-oyun.sr .sinif-kose,a.oy-kart.sr .oy-ic small{color:var(--y)}
+.sinif-rozet.sr{background:linear-gradient(135deg,var(--z) 35%,var(--z2) 65%);color:var(--y)}
+.oy-sinif[data-grade="5"],.oy-sinif[data-grade="6"],.oy-sinif[data-grade="7"],.oy-sinif[data-grade="8"]{background:var(--z);color:var(--y);box-shadow:0 4px 0 var(--k)}
+.oy-siniflar .oy-sinif[data-grade]:not([data-grade=""]) b{color:var(--y)}
+.oy-siniflar .oy-sinif[data-grade]:not([data-grade=""])[aria-pressed="true"]{background:var(--z);box-shadow:0 4px 0 var(--k),0 0 0 4px #fff,0 4px 0 4px #fff}
+a.ck-sinif,a.ck-sinif b{color:var(--y)}
+a.ck-sinif{background:var(--z)}

@@ -231,14 +231,15 @@ section{padding-block:44px;scroll-margin-top:calc(var(--header-h) + var(--safe-t
   font:inherit;color:var(--ink);position:relative;overflow:hidden;
   transition:transform .15s, box-shadow .15s;
 }
-.grade-card.m{background:var(--mint-light);box-shadow:inset 0 -6px 0 var(--mint)}
-.grade-card.l{background:var(--lilac-light);box-shadow:inset 0 -6px 0 var(--lilac)}
+.grade-card.g5{--z:#9EE6C9;--k:#2E9E78;--y:#14523D}
+.grade-card.g6{--z:#C8A2E8;--k:#7B4FA8;--y:#3E2160}
+.grade-card.g7{--z:#FFD84D;--k:#D9A900;--y:#5C4600}
+.grade-card.g8{--z:#FFB3C4;--k:#D9607F;--y:#7A1F3A}
+.grade-card{background:var(--z);box-shadow:inset 0 -6px 0 var(--k);color:var(--y)}
 .grade-card:hover{transform:scale(1.02)}
 .grade-card .num{font-family:'Baloo 2',cursive;font-size:clamp(3rem,11vw,5.2rem);font-weight:800;line-height:.9}
-.grade-card.m .num{color:var(--mint-dark)}
-.grade-card.l .num{color:var(--lilac-dark)}
 .grade-card h3{font-family:'Baloo 2',cursive;font-size:clamp(1rem,3.4vw,1.3rem);margin:0}
-.grade-card .more{font-size:.8rem;font-weight:800;color:var(--lilac-dark)}
+.grade-card .more{font-size:.8rem;font-weight:800;color:inherit}
 .grade-card[aria-expanded="true"]{background:var(--yellow-light);box-shadow:inset 0 -6px 0 var(--yellow),0 0 0 3px var(--yellow-dark);transform:none}
 .grade-card.mine::before{
   content:"Senin sınıfın";position:absolute;top:10px;left:50%;transform:translateX(-50%);
@@ -625,7 +626,7 @@ section{padding-block:44px;scroll-margin-top:calc(var(--header-h) + var(--safe-t
 .sp-main section.sp-sec{padding-block:0}
 .sp-main section.sp-week{padding:16px 18px}
 .sp-filter{position:static;background:none}
-a.grade-card{color:inherit;text-decoration:none}
+a.grade-card{text-decoration:none}
 .dd-links a.dd-main{background:var(--lilac);color:#fff}
 
 /* ---------- GERİ BUTONU (app.js ekler) ---------- */

@@ -877,7 +877,7 @@ function initHome() {
   if (grid) {
     grid.className = 'grade-board';
     const GRADES = [5, 6, 7, 8];
-    const COLORS = { 5: 'm', 6: 'l', 7: 'l', 8: 'm' };  // dama tahtası gibi
+    const COLORS = { 5: 'g5', 6: 'g6', 7: 'g7', 8: 'g8' };  // her sınıfın kendi rengi
     const nGames = g => (typeof BUILTIN_GAMES !== 'undefined' ? BUILTIN_GAMES.filter(x => x.grades.includes(g)).length : 0);
     grid.innerHTML = GRADES.map(g => `
       <a class="grade-card ${COLORS[g]}" href="sinif.html?s=${g}">

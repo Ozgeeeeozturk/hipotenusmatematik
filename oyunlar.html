@@ -112,14 +112,14 @@
     const rozet = `${odev ? `<span class="oy-rz odev" title="${esc(odev)}">📚 Ödev</span>` : ''}${g.yeni ? '<span class="oy-rz yeni">YENİ</span>' : ''}${y ? `<span class="oy-rz yildiz" aria-label="${y} yıldız">${'★'.repeat(y)}${'☆'.repeat(3 - y)}</span>` : ''}`;
     // Sınıf sayfasındaki kare oyun kutularıyla aynı görünüm (mini: ödev şeridi)
     if (!ek) return builtinCard(g, Number(f.grade) || null).replace(/\s*<\/a>\s*$/, `${rozet ? `<span class="oy-rozetler">${rozet}</span>` : ''}</a>`);
-    return `<a class="oy-kart ${g.color || ''}${ek}" href="${g.href}">
+    return `<a class="oy-kart ${sinifRenk(g.grades)}${ek}" href="${g.href}">
       <span class="oy-ik" aria-hidden="true">${g.icon}</span>
       <span class="oy-ic"><b>${esc(g.title)}</b><small>${esc(g.text)}</small>${rozet ? `<span class="oy-rozetler">${rozet}</span>` : ''}</span>
     </a>`;
   }
   function etkKart(a) {
     const t = TEMPLATES[a.template] || TEMPLATES.quiz;
-    return `<a class="oy-kart ${t.color}" href="oyun.html?id=${encodeURIComponent(a.id)}">
+    return `<a class="oy-kart ${a.grade ? sinifRenk([a.grade]) : t.color}" href="oyun.html?id=${encodeURIComponent(a.id)}">
       <span class="oy-ik" aria-hidden="true">${t.icon}</span>
       <span class="oy-ic"><b>${esc(a.title)}</b><small>${t.short}${a.grade ? ` · ${a.grade}. sınıf` : ''}${a.unit ? ` · ${esc(a.unit)}` : ''}${a.owner_name ? ` · ${esc(shortName(a.owner_name))}` : ''}</small>
         <span class="oy-rozetler"><span class="oy-rz">▶ ${a.play_count || 0}</span>${a.is_public === false ? '<span class="oy-rz">Gizli</span>' : ''}</span></span>
