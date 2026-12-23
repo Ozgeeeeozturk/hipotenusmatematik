@@ -119,7 +119,6 @@
       <div class="ea-duzen">
       <aside class="ea-ebob fy-alg" id="eaEbob" aria-label="EBOB bulma algoritması"></aside>
       <div class="ea-ana">
-      <div class="ea-rule">📏 ${RULE[R.ends].replace(/→ (.*)$/, '→ <span class="ea-formul">$1</span>')}</div>
       <div id="eaBoard"></div>
       <div class="ea-try">
         <span>Aralığı dene:</span>
@@ -140,7 +139,9 @@
       </div>
       <div class="aci-actions" id="eaActions"></div>
       </div></div>`;
-    carpanAlgoritmasi(stage.querySelector('#eaEbob'), [...new Set(R.lens)], 'ebob');
+    carpanAlgoritmasi(stage.querySelector('#eaEbob'), [...new Set(R.lens)], 'ebob',
+      // kural notu, öğrenci EBOB'u bulunca algoritmanın altında çıkar
+      kutu => kutu.insertAdjacentHTML('beforeend', `<div class="ea-rule ea-rule-alt" role="status">📏 ${RULE[R.ends].replace(/→ (.*)$/, '→ <span class="ea-formul">$1</span>')}</div>`));
     const board = stage.querySelector('#eaBoard'), inp = stage.querySelector('#eaX');
     const draw = () => { board.innerHTML = R.ends === 'kapali' ? shapeSVG(R, x) : lineSVG(R, x); };
     function place(v) {

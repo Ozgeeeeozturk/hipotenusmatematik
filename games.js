@@ -864,7 +864,7 @@ const WORKSHEETS = [
 
 // ---- Ortak çarpan algoritması (fayans, eşit aralık): öğrenci bölen merdivenini ekrandaki klavyeyle kendisi doldurur ----
 const asalMi_ = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
-function carpanAlgoritmasi(kutu, sayilar, tur) {
+function carpanAlgoritmasi(kutu, sayilar, tur, bitince) {
   const ad = tur === 'ebob' ? 'EBOB' : 'EKOK';
   const satirlar = [sayilar.slice()], bolenler = [], daire = new Set();
   let asama = 'bol', p = null, yeni = [], yaz = '', klavye = false, mesaj = '', hata = false;
@@ -919,7 +919,7 @@ function carpanAlgoritmasi(kutu, sayilar, tur) {
     if (!yaz) return;
     const v = +yaz; yaz = '';
     if (asama === 'sonuc') {
-      if (v === sonucDeger()) { asama = 'bitti'; mesaj = `✓ Harika! ${ad} = ${v}`; }
+      if (v === sonucDeger()) { asama = 'bitti'; mesaj = `✓ Harika! ${ad} = ${v}`; ciz(); if (bitince) bitince(kutu); return; }
       else { hata = true; mesaj = `✗ Tekrar çarp: ${carpanlar().join(' × ')} = ?`; }
       ciz(); return;
     }

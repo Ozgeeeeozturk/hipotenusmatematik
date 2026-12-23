@@ -2643,6 +2643,9 @@ button.bd-top{cursor:pointer}
 /* Eşit aralık: sağda EBOB algoritması */
 .ea-ebob{background:#fff;border:2px solid var(--lilac-light);border-radius:16px;padding:12px 14px;margin-bottom:12px}
 .ea-ebob h3{font:800 1.1rem 'Baloo 2',cursive;color:var(--lilac-dark);margin:0 0 4px}
+#stage .ea-rule-alt{margin:8px auto 2px;text-align:center;line-height:1.6;animation:eaNotGel .4s ease-out}
+@keyframes eaNotGel{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#stage .ea-rule-alt{animation:none}}
 .ea-eb-yon{font-size:.88rem;color:var(--muted);line-height:1.4;margin:0 0 8px}
 .ea-eb-tablo{border-collapse:collapse;margin:0 auto 8px;font:800 1.2rem 'Baloo 2',cursive;color:var(--ink)}
 .ea-eb-tablo td{padding:3px 12px;text-align:right;min-width:44px}
