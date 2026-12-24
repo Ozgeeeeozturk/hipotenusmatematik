@@ -1285,7 +1285,7 @@ button.bd-top{cursor:pointer}
 .zt-turler .chip{display:grid;text-align:center;line-height:1.2}
 .zt-turler .chip small{font-size:.72rem;font-weight:700;opacity:.75}
 .zt-duzen{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
-.zt-form{background:var(--lilac-light);border-radius:18px;padding:14px;display:grid;gap:10px;position:sticky;top:calc(var(--header-h) + 10px)}
+.zt-form{background:var(--lilac-light);border-radius:18px;padding:14px;display:grid;gap:10px;position:sticky;top:calc(var(--header-h) + var(--safe-t) + 10px);max-height:calc(100vh - var(--header-h) - var(--safe-t) - 20px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--lilac) transparent}
 .zt-form h2{font-family:'Baloo 2',cursive;font-size:1.05rem;color:var(--lilac-dark);margin-top:4px}
 .zt-form label{display:grid;gap:4px;font-weight:800;font-size:.86rem}
 .zt-form label small{font-weight:700;color:var(--muted)}
@@ -1313,7 +1313,7 @@ button.bd-top{cursor:pointer}
 .zt-imzalar{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 12px;margin-top:34px;text-align:center}
 .zt-imza{color:#999;font-size:10pt}
 .zt-onay{text-align:center;margin-top:30px}
-@media (max-width:860px){.zt-duzen{grid-template-columns:1fr}.zt-form{position:static}.zt-belge{padding:22px 18px;font-size:11pt}.zt-imzalar{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){.zt-duzen{grid-template-columns:1fr}.zt-form{position:static;max-height:none;overflow:visible}.zt-belge{padding:22px 18px;font-size:11pt}.zt-imzalar{grid-template-columns:repeat(2,1fr)}}
 @media print{
   @page{size:A4;margin:18mm}
   body{background:#fff!important}
