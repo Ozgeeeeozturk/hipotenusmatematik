@@ -153,20 +153,78 @@
       try { await navigator.clipboard.writeText(weekText()); toast('Haftanın planı kopyalandı 📋'); }
       catch { toast('Kopyalanamadı; metni seçip kopyalayabilirsin.'); }
     });
-    root.querySelector('#kzPrint').addEventListener('click', () => {
-      window.print();
-    });
+    root.querySelector('#kzPrint').addEventListener('click', () => belgeAc());
   }
 
   document.addEventListener('keydown', e => {
-    if (e.target.matches('input, textarea')) return;
+    if (pencere || e.target.matches('input, textarea')) return;
     if (e.key === 'ArrowLeft') root.querySelector('#kzPrev')?.click();
     if (e.key === 'ArrowRight') root.querySelector('#kzNext')?.click();
   });
 
-  // Yazdırırken tüm başlıklar açık olsun
-  addEventListener('beforeprint', () => root.querySelectorAll('.kz-acc').forEach(d => { d.dataset.kapali = d.open ? '' : '1'; d.open = true; }));
-  addEventListener('afterprint', () => root.querySelectorAll('.kz-acc').forEach(d => { if (d.dataset.kapali) d.open = false; }));
+  // ---- 🖨️ Yazdır: resmî tablo biçiminde haftalık plan (önce önizleme, sonra yazdırma) ----
+  function belgeHtml() {
+    const P = plan(grade), w = weeks(grade).find(x => x.no === week), maarif = P.program === 'maarif';
+    // Okul, öğretmen ve müdür adı Öğretmen Dosyası'nda yazıldıysa oradan gelir (yalnızca bu cihazda saklanır)
+    const f = (store.get('hp-ogretmen-dosyasi-v1', null) || {}).f || {};
+    const satirlar = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const liste = t => satirlar(t).map(x => esc(x.replace(/^([A-ZÇĞİÖŞÜ]+[\d.]*\d\.)(?=[^\d\s])/, '$1 '))).join(', ');
+    const surec = [];
+    for (const x of satirlar(w.surec)) {
+      if (!surec.length || /^[a-zçğıöşü]\s?\)/i.test(x) || /^(MAT|M)\.\d/.test(x)) surec.push(x); else surec[surec.length - 1] += ' ' + x;
+    }
+    // Altında açıklaması olmayan kazanım kodu ("M.8.1.2.4.") tek başına yazılmasın
+    const yalnizKod = x => /^(MAT|M)\.[\d.]+$/.test(x);
+    const adimlar = surec.filter((x, i) => !yalnizKod(x) || (surec[i + 1] && !/^(MAT|M)\.\d/.test(surec[i + 1])));
+    const rows = [
+      ['Hafta / Tarih', `${w.no}. hafta · ${esc(w.tarih || '')}`],
+      ['Ders saati', esc(w.saat || '')],
+      ['Ünite / Tema', (w.tema || []).map(t => esc(maarif ? temaName(grade, t) : t)).join(', ')],
+      ['Konu / İçerik çerçevesi', satirlar(w.konu).map(esc).join('<br>')],
+      [maarif ? 'Öğrenme çıktıları' : 'Kazanımlar', (w.ciktilar || []).map(c => `${c.kod ? `<b>${esc(c.kod)}</b> ` : ''}${esc(c.metin)}`).join('<br>')],
+      [maarif ? 'Süreç becerileri' : 'Kazanım açıklamaları', adimlar.map(x => esc(x.replace(/^([a-zçğıöşü])\s?\)\s*/i, '$1) '))).join('<br>')],
+      ['Ölçme ve değerlendirme', liste(w.olcme)],
+      ['Sosyal-duygusal öğrenme becerileri', liste(w.sdb)],
+      ['Değerler', liste(w.degerler)],
+      ['Okuryazarlık becerileri', liste(w.okuryazarlik)],
+      ['Belirli gün ve haftalar', liste(w.gunler)],
+    ].filter(x => x[1]);
+    const ad = v => (v ? esc(v) : '…………………………');
+    return `<p class="zt-ust">2026-2027 EĞİTİM-ÖĞRETİM YILI${f.okul ? `<br>${esc(String(f.okul).toLocaleUpperCase('tr'))}` : ''}<br>${grade}. SINIF MATEMATİK DERSİ HAFTALIK KAZANIM PLANI</p>
+      <table class="zt-bilgi">${rows.map(x => `<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>
+      <div class="kz-imzalar"><div>Ders Öğretmeni<br>${ad(f.ogretmen)}<br><span class="zt-imza">İmza</span></div><div>Okul Müdürü<br>${ad(f.mudur)}<br><span class="zt-imza">İmza</span></div></div>`;
+  }
+  let pencere = null;
+  function belgeKapat() {
+    if (!pencere) return;
+    pencere.remove(); pencere = null;
+    document.documentElement.classList.remove('kz-yaz-acik');
+    root.querySelector('#kzPrint')?.focus();
+  }
+  function belgeAc() {
+    if (pencere) return;
+    pencere = document.createElement('div');
+    pencere.className = 'kz-yaz'; pencere.setAttribute('role', 'dialog'); pencere.setAttribute('aria-modal', 'true'); pencere.setAttribute('aria-label', 'Yazdırma önizlemesi');
+    pencere.innerHTML = `<div class="kz-yaz-ic">
+        <div class="kz-yaz-ust"><button class="btn btn-yellow" type="button" data-yazdir>🖨️ Yazdır / PDF</button><button class="kz-mini" type="button" data-kapat>✕ Kapat</button>
+          <small>✏️ Belgeye tıklayıp istediğin yeri değiştirebilirsin.</small></div>
+        <article class="zt-belge kz-belge" contenteditable="true" spellcheck="false">${belgeHtml()}</article>
+      </div>`;
+    document.body.append(pencere);
+    document.documentElement.classList.add('kz-yaz-acik');
+    // Uzun haftalarda yazı biraz küçülür ki plan tek sayfaya sığsın
+    const belge = pencere.querySelector('.kz-belge'), uzun = belge.textContent.length;
+    if (uzun > 2300) belge.classList.add('sik2'); else if (uzun > 1500) belge.classList.add('sik');
+    pencere.querySelector('[data-yazdir]').addEventListener('click', () => { try { window.print(); } catch (e) { toast('Yazdırma bu cihazda desteklenmiyor.'); } });
+    pencere.querySelector('[data-kapat]').addEventListener('click', belgeKapat);
+    pencere.addEventListener('click', e => { if (e.target === pencere) belgeKapat(); });
+    pencere.querySelector('[data-yazdir]').focus();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') belgeKapat(); });
+  // Ctrl+P ile de aynı belge çıksın
+  let gecici = false;
+  addEventListener('beforeprint', () => { if (!pencere) { gecici = true; belgeAc(); } });
+  addEventListener('afterprint', () => { if (gecici) { gecici = false; belgeKapat(); } });
 
   render();
 })();

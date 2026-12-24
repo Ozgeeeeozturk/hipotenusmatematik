@@ -3912,3 +3912,26 @@ button.kk-tas{cursor:pointer;transition:transform .15s}button.kk-tas:hover{trans
 .kko-not{min-height:2.2em;margin:12px 0 0;font-weight:700;font-size:1.05rem;border-radius:12px;padding:6px 12px}
 .kko-not.tam{background:#E3F8EF;color:#14523D}.kko-not.yok{background:#FDECEA;color:#8F2C40}
 @media(max-width:760px){.kko-duzen{grid-template-columns:1fr;gap:10px}.kko-soru p{font-size:1.05rem}.kko-svg{max-height:270px}.kko-sec.uzun{grid-template-columns:1fr}.kko-sec.uzun button{min-height:50px}.kko-sec button{min-width:80px;font-size:1.15rem}.kko-kayit li{font-size:1rem}}
+
+/* Kazanım Takvimi: yazdırma önizlemesi (resmî tablo) */
+html.kz-yaz-acik{overflow:hidden}
+.kz-yaz{position:fixed;inset:0;z-index:1500;background:rgba(45,36,64,.6);overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + var(--safe-t)) 12px 24px}
+.kz-yaz-ic{max-width:800px;margin:0 auto}
+.kz-yaz-ust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--white);border-radius:14px;padding:10px 12px;position:sticky;top:0;z-index:1;box-shadow:var(--shadow)}
+.kz-yaz-ust small{font-weight:700;color:var(--muted)}
+.kz-belge{color:#111}
+.kz-belge .zt-ust{text-align:center}
+.kz-belge .zt-bilgi th{width:25%}
+.kz-belge.sik .zt-bilgi{font-size:10pt;line-height:1.4}
+.kz-belge.sik2 .zt-bilgi{font-size:9.5pt;line-height:1.3}
+.kz-belge.sik2 .zt-bilgi th,.kz-belge.sik2 .zt-bilgi td{padding:3px 7px}
+.kz-belge.sik2 .kz-imzalar{margin-top:20px}
+.kz-imzalar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px;text-align:center;break-inside:avoid}
+@media print{
+  html.kz-yaz-acik,html.kz-yaz-acik body{overflow:visible;height:auto;min-height:0;padding:0!important;margin:0!important}
+  html.kz-yaz-acik body>*:not(.kz-yaz),.kz-yaz-ust{display:none!important}
+  .kz-yaz{position:static;padding:0;background:none;overflow:visible}
+  .kz-yaz-ic{max-width:none}
+  .kz-belge{position:static!important}
+  .kz-belge .zt-bilgi tr{break-inside:avoid}
+}
