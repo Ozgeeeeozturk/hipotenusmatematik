@@ -60,18 +60,20 @@
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="games.js"></script>
+<script src="cevap-anahtari.js"></script>
 <script>
 (function () {
   initPage();
   const params = new URLSearchParams(location.search);
   let grade = params.get('sinif') || '';
-  const card = w => `<a class="card sp-ws ws-yeni" href="${w.pdf}" target="_blank" rel="noopener">
+  // cevap anahtarı olan kartta iki ayrı düğme bulunur: kartın tamamı PDF bağlantısıdır, anahtar düğmesi üstündedir
+  const card = w => `<${w.cevapId ? 'article' : `a href="${w.pdf}" target="_blank" rel="noopener"`} class="card sp-ws ws-yeni">
       <div class="sp-ws-ust"><span class="sp-ws-bant">📝 Çalışma Kâğıdı</span><span class="ws-sinif">${w.grade}. Sınıf</span><span class="sp-ws-kagit"><img src="${w.thumb}" alt="" loading="lazy" width="397" height="562"></span></div>
-      <div class="sp-ws-alt"><h3>${esc(w.title)}</h3>
+      <div class="sp-ws-alt"><h3>${w.cevapId ? `<a class="ws-tum" href="${w.pdf}" target="_blank" rel="noopener">${esc(w.title)}</a>` : esc(w.title)}</h3>
         <div class="sp-ws-bilgi"><span class="sp-ws-unite">${esc(w.unit)}</span>${String(w.info).split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
-        <span class="sp-pdf">📄 PDF’i aç</span>
+        <div class="ws-dugme"><span class="sp-pdf">📄 PDF’i aç</span>${w.cevapId ? `<button class="ws-anahtar" type="button" data-cevap="${w.cevapId}">${cevapDugmeYazi()}</button>` : ''}</div>
       </div>
-    </a>`;
+    </${w.cevapId ? 'article' : 'a'}>`;
   function render() {
     document.querySelectorAll('[data-grade]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.grade === grade)));
     try { history.replaceState(null, '', grade ? `?sinif=${grade}` : location.pathname); } catch {}
@@ -81,6 +83,7 @@
   }
   document.querySelectorAll('[data-grade]').forEach(c => c.addEventListener('click', () => { grade = c.dataset.grade; render(); }));
   render();
+  if (Auth.ready) Auth.refresh().then(render).catch(() => {});
 })();
 </script>
 </body>

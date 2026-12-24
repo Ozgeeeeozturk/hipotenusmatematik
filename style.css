@@ -937,6 +937,12 @@ html.ag-acik,html.ag-acik body{overflow:hidden}
 .ws-yeni .sp-ws-kagit{width:118px}
 .ws-yeni .sp-pdf{margin-top:0;color:var(--ink);box-shadow:0 3px 0 var(--yellow-dark)}
 .ws-yeni:hover .sp-ws-kagit{transform:rotate(0) translateY(4px) scale(1.04)}
+.ws-yeni{position:relative}
+.ws-yeni .ws-tum{color:inherit;text-decoration:none}
+.ws-yeni .ws-tum::after{content:"";position:absolute;inset:0;z-index:1}
+.ws-dugme{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ws-anahtar{position:relative;z-index:2;font:800 .88rem 'Nunito',sans-serif;color:var(--ink);background:#fff;border:2px solid var(--lilac);border-radius:999px;padding:5px 12px;cursor:pointer}
+.ws-anahtar:hover{background:var(--lilac-light)}
 @media (max-width:560px){.ws-yeni .sp-ws-ust{height:160px}.ws-yeni .sp-ws-kagit{width:104px}}
 /* App Store rozeti (web sitesinde; uygulamanın içinde gizli) */
 .magaza-rozet{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:420px;padding:10px 12px 10px 16px;border-radius:18px;background:#111;color:#fff;box-shadow:0 5px 0 var(--lilac-dark),var(--shadow);text-decoration:none;transition:transform .15s}
