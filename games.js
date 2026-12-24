@@ -282,6 +282,7 @@ const BUILTIN_GAMES = [
   { href: 'yuvarlama.html', icon: '⛰️', type: 'Etkinlik + Oyun', title: 'Doğal Sayılarda Yuvarlama', text: 'Basamağı bul, sağdaki rakamı tepede yerleştir, topu doğru vadiye yuvarla; hata dedektifi turları', grades: [5], unit: 'Sayılar ve Nicelikler (1)', color: 'y', yeni: true },
   { href: 'aci-ustasi.html', icon: '📐', type: 'Sürükle-Bırak', title: 'Doğru Açı ve Tam Açı', text: 'Doğru açı ve tam açıda renkli parçalarla', grades: [5], unit: 'Geometrik Şekiller', color: 'y' },
   { href: 'aci-boyama.html', icon: '🎨', type: 'Sürükle-Bırak', title: 'Ters, Komşu ve Eş Açılar', text: 'Paralel doğrularda açıları yerleştir, ters açılar aynı renkte', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
+  { href: 'bahce-mimari.html', icon: '🏡', type: 'Etkinlik + Oyun', title: 'Bahçe Mimarı: Dikdörtgende Çevre ve Alan', text: 'Çiti çek, çimi ser: çevre ile alanı sınıfça keşfet, sonra bahçe siparişlerini çöz', grades: [5], unit: 'Geometrik Nicelikler', color: 'm', yeni: true },
   { href: 'kayip-hazine.html', icon: '🗺️', type: 'Keşif Oyunu', title: 'Kayıp Hazine: Çember Nedir?', text: 'Kediye 5 adım uzaktaki yerleri bul, noktalar birleşip çember olsun, tanımı sen yaz', grades: [5], unit: 'Geometrik Şekiller', color: 'y', yeni: true },
   { href: 'pergel.html', icon: '⭕', type: 'Sürükle-Bırak', title: 'Çemberde Yarıçap ve Çap', text: 'Pergeli döndür, yarıçap ve çapı keşfet', grades: [5], unit: 'Geometrik Şekiller', color: 'm' },
   { href: 'yaricap-tasi.html', icon: '📏', type: 'Sürükle-Bırak', title: 'Yarıçap ile Kenar Uzunluğu ve Çevre', text: 'Yarıçapları kenarlara taşı, çevreyi bul', grades: [5], unit: 'Geometrik Şekiller', color: 'l' },
@@ -846,7 +847,7 @@ const ADA_LISTESI = [
   { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'zihinden-toplama', 'zihinden-cikarma', 'yuvarlama', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'ters-cevir-eksisi', 'karekokten-kacis', 'kare-bahce'] },
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu'] },
   { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'ondalik-yilan', 'yanilgi-negatif-kesir', 'limonata-orani'] },
-  { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'kayip-hazine', 'pergel', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
+  { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'kayip-hazine', 'pergel', 'bahce-mimari', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
   { id: 'yeninesil', ad: 'Yeni Nesil Problem Çözme Adası', kisa: 'Yeni Nesil Adası', renk: '#FFC2A3', koyu: '#D2622D', x: 90, y: 30, oyunlar: ['yeni-nesil-carpanlar', 'yeni-nesil-veri', 'esit-aralik', 'fayans', 'ekok-hizala', 'katlama-ozdeslik'] },
 ];
 function adaOyunu(slug) {
