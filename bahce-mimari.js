@@ -192,6 +192,8 @@
     cim1: q => [carp(q)],
     eksikCim: q => [satir('Alanı bilinen kenara böl', q.w * q.h, '÷', q.h, q.w, 'Önce alanı (çimi) yaz.', 'Bilinen kenarı yaz.')],
     eksikCit: q => [satir('Çitin yarısı: bir uzun + bir kısa kenar', 2 * (q.w + q.h), '÷', 2, q.w + q.h, 'Önce çitin tamamını yaz.', '', 1), satir('Uzun kenarı çıkar', q.w + q.h, '−', q.w, q.h, ONCE, 'Bilinen kenarı yaz.')],
+    tasarla1: q => [carp(q, 'Bahçenin alanını göster')],
+    tasarla2: q => [topla(q), katla(q), carp(q, 'Şimdi alanını göster: uzunluk × genişlik')],
     paraCim: q => [carp(q, 'Kaç metrekare çim gerekir?'), satir('Metrekare fiyatıyla çarp', q.w * q.h, '×', q.cevap / (q.w * q.h), q.cevap, ONCE, SORU)],
     paraCit: q => [topla(q), katla(q), satir('Metre fiyatıyla çarp', 2 * (q.w + q.h), '×', q.cevap / (2 * (q.w + q.h)), q.cevap, ONCE, SORU)],
     havuz: q => { const [a, b] = q.havuz; return [carp(q, 'Bütün bahçenin alanı'), satir('Havuzun alanı', a, '×', b, a * b, 'Havuzun kenarlarına bak.', 'Havuzun kenarlarına bak.'), satir('Bahçeden havuzu çıkar', q.w * q.h, '−', a * b, q.cevap, 'Önce bütün bahçenin alanını yaz.', 'Havuzun alanını yaz.')]; },
@@ -202,7 +204,7 @@
   function oyun(takim) {
     const M = shuffle(MUSTERI);
     // iki takımda ilk soruyu her bölümde öteki takım alır
-    const sorular = BOLUM.flatMap((b, i) => (takim === 2 ? (i % 2 ? [b[1], b[0]] : b) : shuffle(b))).map((k, i) => { const q = URET[k](); return { ...q, kim: M[i], adimlar: ADIM[k]?.(q) }; });
+    const sorular = BOLUM.flatMap((b, i) => (takim === 2 ? (i % 2 ? [b[1], b[0]] : b) : shuffle(b))).map((k, i) => { const q = URET[k](); return { ...q, kim: M[i], anahtar: k, adimlar: ADIM[k](q) }; });
     const puan = [0, 0]; let no = 0;
 
     function goster() {
@@ -213,8 +215,7 @@
       stage.innerHTML = cerceve(ust, `<div class="bm-siparis"><span class="bm-kim" aria-hidden="true">${q.kim[0]}</span><div><i>${no + 1}. soru · ${q.bolum}</i><p>${q.kim[1]}, ${q.metin.replace(/(\d(?:<\/b>)?) (?=(?:m²?|TL)(?![a-zçğıöşü]))/g, '$1\u00a0')}</p></div></div><div id="bmAdim"></div><p class="pg-fb bm-fb" id="bmFb" aria-live="polite"></p>`, 'Müşterinin bahçesi');
       if (innerWidth <= 820) stage.scrollIntoView({ block: 'start' });
       const svg = stage.querySelector('#bmAlan'), adim = stage.querySelector('#bmAdim');
-      const kol = Math.max(q.w + 3, 10), sat = Math.max(q.h + 2.4, 6.5);
-      const ciz = (ek = {}) => { svg.innerHTML = bahce({ w: q.w, h: q.h, kol, sat, havuz: q.havuz, kapi: q.kapi, etiket: q.etiket, ...ek }); };
+            const ciz = (ek = {}) => { svg.innerHTML = bahce({ w: q.w, h: q.h, kol: Math.max(q.w + 3, 10), sat: Math.max(q.h + 2.4, 6.5), havuz: q.havuz, kapi: q.kapi, etiket: q.etiket, ...ek }); };
       const bilgi = (tur, h) => { const e = stage.querySelector('#bmFb'); e.className = 'pg-fb bm-fb ' + tur; e.innerHTML = h; };
 
       function kapat(dogru) {
@@ -227,17 +228,26 @@
       }
 
       if (q.tasarla) {
-        const d = { w: 4, h: 2 };
-        const plan = () => ({ ...tahta(d), kapali: bitti });
+        const d = { w: 4, h: 2 }; let kuruldu = false;
+        const plan = () => ({ ...tahta(d), kapali: kuruldu });
         const yenile = () => { svg.innerHTML = bahce(plan()); const b = adim.querySelectorAll('.bm-ayar b'); if (b.length) { b[0].textContent = `${d.w} m`; b[1].textContent = `${d.h} m`; } };
-        const kur = (w, h) => { if (bitti) return; d.w = sinir(w, 1, 13); d.h = sinir(h, 1, 8); yenile(); };
+        const kur = (w, h) => { if (kuruldu) return; d.w = sinir(w, 1, 13); d.h = sinir(h, 1, 8); yenile(); };
         adim.innerHTML = `<p class="bm-kural">Köşedeki mor düğmeyi sürükle ya da − + kullan.</p>${ayarHTML(d)}<button class="btn btn-yellow" id="bmTamam">Bahçeyi teslim et ✓</button>`;
         surukle(svg, plan, kur);
         adim.querySelector('.bm-ayar').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) kur(d.w + (b.dataset.k === 'w' ? +b.dataset.d : 0), d.h + (b.dataset.k === 'h' ? +b.dataset.d : 0)); });
         adim.querySelector('#bmTamam').addEventListener('click', () => {
-          if (q.tasarla.ok(d.w, d.h)) { q.cozum = `${d.w} m ve ${d.h} m: çit ${2 * (d.w + d.h)} m, çim ${d.w * d.h} m²`; kapat(true); svg.innerHTML = bahce({ ...tahta(d), tutamac: false, cicek: true }); return; }
-          hata++;
-          if (hata >= 3) { kapat(false); d.w = q.w; d.h = q.h; svg.innerHTML = bahce({ ...tahta(d), tutamac: false }); return; }
+          const tamam = q.tasarla.ok(d.w, d.h);
+          if (!tamam) hata++;
+          if (tamam || hata >= 3) {
+            // bahçe kuruldu (ya da gösterildi): şimdi işlemi yazılır
+            kuruldu = true;
+            if (tamam) { q.w = Math.max(d.w, d.h); q.h = Math.min(d.w, d.h); }
+            const cit = q.anahtar === 'tasarla2';
+            Object.assign(q, { etiket: iki(q.w, q.h), tur: cit ? 'cit' : 'cim', birim: 'm²', cozum: `${cit ? `2 × (${q.w} + ${q.h}) = ${2 * (q.w + q.h)} m, ` : ''}${q.w} × ${q.h} = ${q.w * q.h} m²` });
+            q.adimlar = ADIM[q.anahtar](q);
+            hesap(tamam ? '✓ Bahçe tamam!' : `Şu bahçe olur: ${q.w} m ve ${q.h} m.`);
+            return;
+          }
           bilgi('no', q.tasarla.soyle(d.w, d.h));
         });
         yenile(); return;
@@ -253,13 +263,13 @@
       });
 
       // 2. adım: işlemi satır satır kur; her kutu ayrı denetlenir
-      function hesap() {
+      function hesap(baslik) {
         const L = q.adimlar; let n = 0, k = 0, yazi = '', yanlis = 0;
         const dolu = L.map(a => a.v.map((v, i) => i === a.sabit ? v : null));
         const birimi = i => i === L.length - 1 ? q.birim : q.tur === 'cim' ? 'm²' : 'm';
         bilgi('', '');
-        ciz(q.tur === 'cit' ? { cim: 0 } : { cit: 0 });
-        adim.innerHTML = `<p class="bm-ara">${q.tur === 'cit' ? '🪵 Evet, çevre.' : '🌱 Evet, alan.'}<small> İşlemi adım adım yap:</small></p><div class="bm-islem" id="bmIslem"></div><div class="bm-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(t => `<button data-n="${t}" ${t === '✓' ? 'class="tamam" aria-label="Onayla"' : t === '⌫' ? 'aria-label="Sil"' : ''}>${t}</button>`).join('')}</div>`;
+        ciz(q.tasarla ? { izgara: true } : q.tur === 'cit' ? { cim: 0 } : { cit: 0 });
+        adim.innerHTML = `<p class="bm-ara">${baslik || (q.tur === 'cit' ? '🪵 Evet, çevre.' : '🌱 Evet, alan.')}<small> İşlemi adım adım yap:</small></p><div class="bm-islem" id="bmIslem"></div><div class="bm-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(t => `<button data-n="${t}" ${t === '✓' ? 'class="tamam" aria-label="Onayla"' : t === '⌫' ? 'aria-label="Sil"' : ''}>${t}</button>`).join('')}</div>`;
         const kutular = adim.querySelector('#bmIslem');
         const kutu = (r, i) => i === L[r].sabit ? `<b>${L[r].v[i]}</b>` : r === n && i === k ? `<b class="kutu sira">${yazi}</b>` : dolu[r][i] !== null ? `<b class="kutu tamam">${tl(dolu[r][i])}</b>` : `<b class="kutu" data-kutu="${r}.${i}"></b>`;
         const goruntu = () => { kutular.innerHTML = L.slice(0, n + 1).map((a, r) => `<div class="bm-satir ${r < n ? 'bitti' : ''}"><i>${L.length > 1 ? `${r + 1}. ` : ''}${a.ad}</i><div>${kutu(r, 0)}<u>${a.op}</u>${kutu(r, 1)}<u>=</u>${kutu(r, 2)}<small>${birimi(r)}</small></div></div>`).join(''); if (innerWidth <= 820) adim.querySelector('.bm-tus').scrollIntoView({ block: 'nearest', behavior: 'instant' }); };
