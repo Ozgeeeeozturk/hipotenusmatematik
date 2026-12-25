@@ -182,10 +182,10 @@
     kapi() { const [w, h] = olcu(7, 12, 4, 7), k = ras(1, 3), P = 2 * (w + h); return { bolum: 'Usta', w, h, kapi: k, etiket: iki(w, h), tur: 'cit', cevap: P - k, birim: 'm', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesini çitle çevirecek ama <b>${k} m</b> genişliğinde kapı boşluğu bırakacak. Kaç metre çit gerekir?`, cozum: `2 × (${w} + ${h}) = ${P}, ${P} − ${k} = ${P - k} m` }; },
   };
   // İşlem adımları: [a] işlem [b] = [c]. sabit: önceden yazılı gelen çarpan/bölen (2)
-  const KENAR = 'Bahçenin kenar uzunluklarına bak.', ONCE = 'Bir önceki adımda bulduğun sayıyı yaz.', SORU = 'Soruda verilen sayıyı bul.';
+  const IKI = 'Bir önceki adımda bulduğun sayı ile 2’yi çarp.', KENAR = 'Bahçenin kenar uzunluklarına bak.', ONCE = 'Bir önceki adımda bulduğun sayıyı yaz.', SORU = 'Soruda verilen sayıyı bul.';
   const satir = (ad, a, op, b, c, ia = KENAR, ib = KENAR, sabit = '') => ({ ad, op, sabit, v: [a, b, c], ip: [ia, ib] });
   const topla = q => satir('Bir uzun ve bir kısa kenarı topla', q.w, '+', q.h, q.w + q.h);
-  const katla = q => satir('Bunlardan iki tane var: 2 ile çarp', 2, '×', q.w + q.h, 2 * (q.w + q.h), '', ONCE, 0);
+  const katla = q => satir('Bunlardan iki tane var: 2 ile çarp', 2, '×', q.w + q.h, 2 * (q.w + q.h), IKI, IKI);
   const carp = (q, ad = 'Uzunluk ile genişliği çarp') => satir(ad, q.w, '×', q.h, q.w * q.h);
   const ADIM = {
     cit1: q => [topla(q), katla(q)],
@@ -270,9 +270,10 @@
         bilgi('', '');
         ciz(q.tasarla ? { izgara: true } : q.tur === 'cit' ? { cim: 0 } : { cit: 0 });
         adim.innerHTML = `<p class="bm-ara">${baslik || (q.tur === 'cit' ? '🪵 Evet, çevre.' : '🌱 Evet, alan.')}<small> İşlemi adım adım yap:</small></p><div class="bm-islem" id="bmIslem"></div><div class="bm-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(t => `<button data-n="${t}" ${t === '✓' ? 'class="tamam" aria-label="Onayla"' : t === '⌫' ? 'aria-label="Sil"' : ''}>${t}</button>`).join('')}</div>`;
+        const serbest = a => '+×'.includes(a.op) && a.sabit === '';
         const kutular = adim.querySelector('#bmIslem');
         const kutu = (r, i) => i === L[r].sabit ? `<b>${L[r].v[i]}</b>` : r === n && i === k ? `<b class="kutu sira">${yazi}</b>` : dolu[r][i] !== null ? `<b class="kutu tamam">${tl(dolu[r][i])}</b>` : `<b class="kutu" data-kutu="${r}.${i}"></b>`;
-        const goruntu = () => { kutular.innerHTML = L.slice(0, n + 1).map((a, r) => `<div class="bm-satir ${r < n ? 'bitti' : ''}"><i>${L.length > 1 ? `${r + 1}. ` : ''}${a.ad}</i><div>${kutu(r, 0)}<u>${a.op}</u>${kutu(r, 1)}<u>=</u>${kutu(r, 2)}<small>${birimi(r)}</small></div></div>`).join(''); if (innerWidth <= 820) adim.querySelector('.bm-tus').scrollIntoView({ block: 'nearest', behavior: 'instant' }); };
+        const goruntu = () => { kutular.innerHTML = L.slice(0, n + 1).map((a, r) => `<div class="bm-satir ${r < n ? 'bitti' : ''}"><i>${L.length > 1 ? `${r + 1}. ` : ''}${a.ad}${r === n && serbest(a) ? ' <small>(sıra fark etmez)</small>' : ''}</i><div>${kutu(r, 0)}<u>${a.op}</u>${kutu(r, 1)}<u>=</u>${kutu(r, 2)}<small>${birimi(r)}</small></div></div>`).join(''); if (innerWidth <= 820) adim.querySelector('.bm-tus').scrollIntoView({ block: 'nearest', behavior: 'instant' }); };
         const sonrakiKutu = () => { k = dolu[n].indexOf(null); if (k < 0) { n++; k = 0; yanlis = 0; if (n < L.length) sonrakiKutu(); } };
         function ilerle() {
           yazi = ''; sonrakiKutu();
@@ -282,7 +283,7 @@
         // toplama ve çarpmada sayıların sırası serbest
         function uygun(y) {
           const a = L[n];
-          if (k === 2 || !'+×'.includes(a.op) || a.sabit !== '') return y === a.v[k];
+          if (k === 2 || !serbest(a)) return y === a.v[k];
           const oteki = dolu[n][1 - k];
           return oteki === null ? y === a.v[0] || y === a.v[1] : y === (oteki === a.v[0] ? a.v[1] : a.v[0]);
         }
@@ -298,7 +299,8 @@
         }
         const bas = t => { if (bitti) return; if (t === '✓') return dene(); if (t === '⌫') yazi = yazi.slice(0, -1); else if (yazi.length < 5) yazi = (yazi + t).replace(/^0+(?=\d)/, ''); else return;
           // işlemin sayıları doğru yazılınca kendiliğinden sonraki kutuya geçer; sonuç ✓ ister
-          if (yazi && k < 2 && uygun(+yazi)) return dene();
+          const uzar = L[n].v.slice(0, 2).some(v => String(v) !== yazi && String(v).startsWith(yazi) && uygun(v));
+          if (yazi && k < 2 && uygun(+yazi) && !uzar) return dene();
           goruntu(); };
         // boş kutuya dokununca oraya geçilir (sonuç kutusu için önce iki sayı dolmalı)
         kutular.addEventListener('click', e => {

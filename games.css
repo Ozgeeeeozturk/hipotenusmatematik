@@ -4060,6 +4060,7 @@ html.kz-yaz-acik{overflow:hidden}
 .bm-satir div{display:flex;align-items:center;gap:7px;font:800 1.45rem 'Baloo 2',cursive;color:#43307A}
 .bm-satir u{text-decoration:none}.bm-satir small{font-size:1.1rem}
 .bm-satir .kutu{min-width:58px;height:44px;box-sizing:border-box;padding:0 8px;border:2.5px dashed #C9B8E6;border-radius:12px;text-align:center;line-height:40px;background:#fff;color:#2D2440}
+.bm-satir i small{font-size:.85em;color:#1F7457}
 .bm-satir [data-kutu]{cursor:pointer}
 .bm-satir .sira{border:3px solid #7B4FA8;background:#FFF6D6;line-height:39px}
 .bm-satir .tamam{border:2.5px solid #7CCFAE;background:#E9F9F1;color:#1F7457}
