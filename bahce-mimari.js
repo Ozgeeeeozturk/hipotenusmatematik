@@ -30,7 +30,7 @@
     else for (let k = 0; k < cim; k++) s += `<rect x="${X(k % w)}" y="${Y(Math.floor(k / w) + 1)}" width="${f(u)}" height="${f(u)}" fill="${Math.floor(k / w) % 2 ? '#B9E5A0' : '#A8DC8C'}"/>`;
     if (o.izgara) { let g = ''; for (let i = 1; i < w; i++) g += `M${X(i)} ${Y(0)}V${Y(h)}`; for (let j = 1; j < h; j++) g += `M${X(0)} ${Y(j)}H${X(w)}`; s += `<path d="${g}" stroke="#7FBE62" stroke-width="1.4" fill="none"/>`; }
     if (o.havuz) { const [a, b] = o.havuz, hx = (w - a) / 2, hy = (h - b) / 2; s += `<rect x="${X(hx)}" y="${Y(hy + b)}" width="${f(a * u)}" height="${f(b * u)}" rx="5" fill="#8FD0F0" stroke="#3E8FC0" stroke-width="3"/><text x="${X(w / 2)}" y="${f(+Y(hy + b) + 22)}" class="bm-ol" fill="#1F5F86">${a} m</text><text x="${f(+X(hx) + 8)}" y="${f(+Y(h / 2) + 10)}" class="bm-ol" style="text-anchor:start" fill="#1F5F86">${b} m</text>`; }
-    if (o.cicek) { for (let k = 0; k < Math.min(26, w * h); k++) { const cx = +X(0) + 14 + ((k * 0.7549 + .1) % 1) * (w * u - 28), cy = +Y(h) + 14 + ((k * 0.5698 + .17) % 1) * (h * u - 28); s += `<g class="bm-cicek" style="animation-delay:${k * 25}ms"><circle cx="${f(cx)}" cy="${f(cy)}" r="7" fill="${['#FF9EBB', '#FFD84D', '#C8A2E8', '#fff'][Math.floor(k * 2.6) % 4]}"/><circle cx="${f(cx)}" cy="${f(cy)}" r="2.6" fill="#E08A1E"/></g>`; } }
+    if (o.cicek) { for (let k = 0; k < Math.min(26, w * h); k++) { const cx = +X(0) + 14 + ((k * 0.7549 + .1) % 1) * (w * u - 28), cy = +Y(h) + 14 + ((k * 0.5698 + .17) % 1) * (h * u - 28); if (o.havuz && Math.abs(cx - X(w / 2)) < o.havuz[0] * u / 2 + 11 && Math.abs(cy - Y(h / 2)) < o.havuz[1] * u / 2 + 11) continue; s += `<g class="bm-cicek" style="animation-delay:${k * 25}ms"><circle cx="${f(cx)}" cy="${f(cy)}" r="7" fill="${['#FF9EBB', '#FFD84D', '#C8A2E8', '#fff'][Math.floor(k * 2.6) % 4]}"/><circle cx="${f(cx)}" cy="${f(cy)}" r="2.6" fill="#E08A1E"/></g>`; } }
     // çit: alt → sağ → üst → sol
     const kose = k => k <= w ? [k, 0] : k <= w + h ? [w, k - w] : k <= 2 * w + h ? [2 * w + h - k, h] : [0, P - k];
     const kapi = o.kapi ? [Math.floor((w - o.kapi) / 2), Math.floor((w - o.kapi) / 2) + o.kapi] : null;
@@ -69,8 +69,8 @@
       <svg viewBox="0 0 ${VW} ${VH}" aria-hidden="true">${bahce({ w: 8, h: 5, kol: 10, sat: 7, cicek: true })}</svg>
       <div><p class="bm-soru">Bahçenin <b class="k-cit">kenarına çit</b> çekilir: bu <b class="k-cit">çevre</b>dir.<br><b class="k-cim">İçine çim</b> serilir: bu <b class="k-cim">alan</b>dır.</p>
         <button class="bm-buyuk c1" id="bmKesif"><b>🔎 Birlikte Keşfet</b><span>Akıllı tahtada, sınıfça</span></button>
-        <button class="bm-buyuk c2" data-takim="1"><b>🎮 Oyna</b><span>10 bahçe siparişi</span></button>
-        <button class="bm-buyuk c3" data-takim="2"><b>👥 İki Takım Oyna</b><span>Sırayla, takım başına 5 sipariş</span></button></div></div>`;
+        <button class="bm-buyuk c2" data-takim="1"><b>🎮 Oyna</b><span>10 soru, işlemleri adım adım yap</span></button>
+        <button class="bm-buyuk c3" data-takim="2"><b>👥 İki Takım Oyna</b><span>Sırayla, takım başına 5 soru</span></button></div></div>`;
     stage.querySelector('#bmKesif').addEventListener('click', () => kesif(0));
     stage.querySelectorAll('[data-takim]').forEach(b => b.addEventListener('click', () => oyun(+b.dataset.takim)));
   }
@@ -168,25 +168,41 @@
   const MUSTERI = [['🦊', 'Tilki'], ['🐰', 'Tavşan'], ['🐻', 'Ayı'], ['🦔', 'Kirpi'], ['🦉', 'Baykuş'], ['🐢', 'Kaplumbağa'], ['🐿️', 'Sincap'], ['🐼', 'Panda'], ['🐨', 'Koala'], ['🦆', 'Ördek']];
   const olcu = (a = 5, b = 12, c = 3, e = 7) => { let w, h; do { w = ras(a, b); h = ras(c, e); } while (w <= h || w * h === 2 * (w + h)); return [w, h]; };
   const iki = (w, h) => ({ alt: `${w} m`, sol: `${h} m` });
-  // Her sipariş: metin, tur ('cit'|'cim'|null), cevap, birim, ipucu, cozum, çizim bilgisi; tasarla: {ok, ornek}
+  // Her sipariş: metin, tur ('cit'|'cim'|null), cevap, birim, cozum, çizim bilgisi; tasarla: {ok, ornek}
   const URET = {
-    cit1() { const [w, h] = olcu(); return { bolum: 'Isınma', w, h, etiket: iki(w, h), tur: 'cit', cevap: 2 * (w + h), birim: 'm', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesinin ${sec(['etrafına tel çekecek. Kaç metre tel gerekir?', 'kenarları boyunca ışık zinciri asacak. Zincir kaç metre olmalı?', 'kenarından bir tam tur koşuyor. Kaç metre koşar?'])}`, ipucu: 'Dört kenarı da say: iki uzun, iki kısa.', cozum: `2 × (${w} + ${h}) = ${2 * (w + h)} m` }; },
-    cim1() { const [w, h] = olcu(); return { bolum: 'Isınma', w, h, etiket: iki(w, h), tur: 'cim', cevap: w * h, birim: 'm²', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesinin ${sec(['her yerine çim serecek. Kaç metrekare çim gerekir?', 'zeminini taşla kaplayacak. Kaç metrekare taş gerekir?', 'üzerini örtüyle tamamen kapatacak. Örtü kaç metrekare olmalı?'])}`, ipucu: 'Kareleri satır satır say.', cozum: `${w} × ${h} = ${w * h} m²` }; },
-    eksikCim() { const [w, h] = olcu(6, 12, 3, 7); return { bolum: 'Eksik kenar', w, h, etiket: { alt: '? m', sol: `${h} m` }, tur: 'cim', verilen: true, cevap: w, birim: 'm', metin: `bahçesine <b>${w * h} m² çim</b> sermiş. Bahçenin bir kenarı <b>${h} m</b>. Diğer kenarı kaç metredir?`, ipucu: `${h} ile hangi sayı çarpılırsa ${w * h} olur?`, cozum: `${w * h} ÷ ${h} = ${w} m` }; },
-    eksikCit() { const [w, h] = olcu(6, 12, 3, 7), P = 2 * (w + h); return { bolum: 'Eksik kenar', w, h, etiket: { alt: `${w} m`, sol: '? m' }, tur: 'cit', verilen: true, cevap: h, birim: 'm', metin: `bahçesinin etrafına toplam <b>${P} m çit</b> çekmiş. Uzun kenar <b>${w} m</b>. Kısa kenar kaç metredir?`, ipucu: `Bir uzun ve bir kısa kenarın toplamı çitin yarısıdır: ${P} ÷ 2 = ${P / 2}.`, cozum: `${P} ÷ 2 = ${P / 2}, ${P / 2} − ${w} = ${h} m` }; },
+    cit1() { const [w, h] = olcu(); return { bolum: 'Isınma', w, h, etiket: iki(w, h), tur: 'cit', cevap: 2 * (w + h), birim: 'm', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesinin ${sec(['etrafına tel çekecek. Kaç metre tel gerekir?', 'kenarları boyunca ışık zinciri asacak. Zincir kaç metre olmalı?', 'kenarından bir tam tur koşuyor. Kaç metre koşar?'])}`, cozum: `2 × (${w} + ${h}) = ${2 * (w + h)} m` }; },
+    cim1() { const [w, h] = olcu(); return { bolum: 'Isınma', w, h, etiket: iki(w, h), tur: 'cim', cevap: w * h, birim: 'm²', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesinin ${sec(['her yerine çim serecek. Kaç metrekare çim gerekir?', 'zeminini taşla kaplayacak. Kaç metrekare taş gerekir?', 'üzerini örtüyle tamamen kapatacak. Örtü kaç metrekare olmalı?'])}`, cozum: `${w} × ${h} = ${w * h} m²` }; },
+    eksikCim() { const [w, h] = olcu(6, 12, 3, 7); return { bolum: 'Eksik kenar', w, h, etiket: { alt: '? m', sol: `${h} m` }, tur: 'cim', verilen: true, cevap: w, birim: 'm', metin: `bahçesine <b>${w * h} m² çim</b> sermiş. Bahçenin bir kenarı <b>${h} m</b>. Diğer kenarı kaç metredir?`, cozum: `${w * h} ÷ ${h} = ${w} m` }; },
+    eksikCit() { const [w, h] = olcu(6, 12, 3, 7), P = 2 * (w + h); return { bolum: 'Eksik kenar', w, h, etiket: { alt: `${w} m`, sol: '? m' }, tur: 'cit', verilen: true, cevap: h, birim: 'm', metin: `bahçesinin etrafına toplam <b>${P} m çit</b> çekmiş. Uzun kenar <b>${w} m</b>. Kısa kenar kaç metredir?`, cozum: `${P} ÷ 2 = ${P / 2}, ${P / 2} − ${w} = ${h} m` }; },
     tasarla1() { const [w, h] = sec([[6, 3], [8, 3], [5, 4], [6, 4], [9, 2], [7, 4], [6, 5]]), A = w * h; return { bolum: 'Tasarla', w, h, metin: `tam <b class="k-cim">${A} m² çim</b> alan bir bahçe istiyor. Kareli zeminde kur.`, tasarla: { ok: (a, b) => a * b === A, soyle: (a, b) => `Bu bahçe ${a} × ${b} = ${a * b} m². ${A} m² olmalı.` }, cozum: `Örneğin ${w} × ${h} = ${A} m²` }; },
     tasarla2() { const [w, h] = sec([[5, 3], [7, 3], [6, 4], [8, 3], [7, 5], [8, 4], [9, 4]]), A = w * h, P = 2 * (w + h); return { bolum: 'Tasarla', w, h, metin: `<b class="k-cit">çiti ${P} m</b>, <b class="k-cim">çimi ${A} m²</b> olan bir bahçe istiyor. Kareli zeminde kur.`, tasarla: { ok: (a, b) => a * b === A && 2 * (a + b) === P, soyle: (a, b) => `Bu bahçenin çiti ${2 * (a + b)} m, çimi ${a * b} m². İkisi birden tutmalı.` }, cozum: `${w} m ve ${h} m: çit 2 × ${w + h} = ${P} m, çim ${w} × ${h} = ${A} m²` }; },
-    paraCim() { const [w, h] = olcu(5, 10, 3, 6), t = sec([10, 20, 30, 50]), A = w * h; return { bolum: 'Bütçe', w, h, etiket: iki(w, h), tur: 'cim', cevap: A * t, birim: 'TL', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesini çimle kaplayacak. Çimin <b>metrekaresi ${t} TL</b>. Toplam kaç lira öder?`, ipucu: `Önce kaç metrekare olduğunu bul, sonra ${t} ile çarp.`, cozum: `${w} × ${h} = ${A} m², ${A} × ${t} = ${tl(A * t)} TL` }; },
-    paraCit() { const [w, h] = olcu(5, 10, 3, 6), t = sec([10, 20, 30, 50]), P = 2 * (w + h); return { bolum: 'Bütçe', w, h, etiket: iki(w, h), tur: 'cit', cevap: P * t, birim: 'TL', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesini çitle çevirecek. Çitin <b>metresi ${t} TL</b>. Toplam kaç lira öder?`, ipucu: `Önce kaç metre çit gerektiğini bul, sonra ${t} ile çarp.`, cozum: `2 × (${w} + ${h}) = ${P} m, ${P} × ${t} = ${tl(P * t)} TL` }; },
-    havuz() { const w = ras(8, 12), h = ras(6, 7), a = ras(3, 5), b = ras(2, 3), A = w * h, B = a * b; return { bolum: 'Usta', w, h, havuz: [a, b], etiket: iki(w, h), tur: 'cim', cevap: A - B, birim: 'm²', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesinin ortasına <b>${a} m</b>’ye <b>${b} m</b> havuz yaptırmış. Kalan yere kaç metrekare çim serilir?`, ipucu: 'Bütün bahçeden havuzun yerini çıkar.', cozum: `${w} × ${h} = ${A}, ${a} × ${b} = ${B}, ${A} − ${B} = ${A - B} m²` }; },
-    kapi() { const [w, h] = olcu(7, 12, 4, 7), k = ras(1, 3), P = 2 * (w + h); return { bolum: 'Usta', w, h, kapi: k, etiket: iki(w, h), tur: 'cit', cevap: P - k, birim: 'm', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesini çitle çevirecek ama <b>${k} m</b> genişliğinde kapı boşluğu bırakacak. Kaç metre çit gerekir?`, ipucu: 'Bütün kenarların toplamından kapıyı çıkar.', cozum: `2 × (${w} + ${h}) = ${P}, ${P} − ${k} = ${P - k} m` }; },
+    paraCim() { const [w, h] = olcu(5, 10, 3, 6), t = sec([10, 20, 30, 50]), A = w * h; return { bolum: 'Bütçe', w, h, etiket: iki(w, h), tur: 'cim', cevap: A * t, birim: 'TL', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesini çimle kaplayacak. Çimin <b>metrekaresi ${t} TL</b>. Toplam kaç lira öder?`, cozum: `${w} × ${h} = ${A} m², ${A} × ${t} = ${tl(A * t)} TL` }; },
+    paraCit() { const [w, h] = olcu(5, 10, 3, 6), t = sec([10, 20, 30, 50]), P = 2 * (w + h); return { bolum: 'Bütçe', w, h, etiket: iki(w, h), tur: 'cit', cevap: P * t, birim: 'TL', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesini çitle çevirecek. Çitin <b>metresi ${t} TL</b>. Toplam kaç lira öder?`, cozum: `2 × (${w} + ${h}) = ${P} m, ${P} × ${t} = ${tl(P * t)} TL` }; },
+    havuz() { const w = ras(8, 12), h = ras(6, 7), a = ras(3, 5), b = ras(2, 3), A = w * h, B = a * b; return { bolum: 'Usta', w, h, havuz: [a, b], etiket: iki(w, h), tur: 'cim', cevap: A - B, birim: 'm²', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesinin ortasına <b>${a} m</b>’ye <b>${b} m</b> havuz yaptırmış. Kalan yere kaç metrekare çim serilir?`, cozum: `${w} × ${h} = ${A}, ${a} × ${b} = ${B}, ${A} − ${B} = ${A - B} m²` }; },
+    kapi() { const [w, h] = olcu(7, 12, 4, 7), k = ras(1, 3), P = 2 * (w + h); return { bolum: 'Usta', w, h, kapi: k, etiket: iki(w, h), tur: 'cit', cevap: P - k, birim: 'm', metin: `kenarları <b>${w} m</b> ve <b>${h} m</b> olan bahçesini çitle çevirecek ama <b>${k} m</b> genişliğinde kapı boşluğu bırakacak. Kaç metre çit gerekir?`, cozum: `2 × (${w} + ${h}) = ${P}, ${P} − ${k} = ${P - k} m` }; },
+  };
+  // İşlem adımları: [a] işlem [b] = [c]. sabit: önceden yazılı gelen çarpan/bölen (2)
+  const KENAR = 'Bahçenin kenar uzunluklarına bak.', ONCE = 'Bir önceki adımda bulduğun sayıyı yaz.', SORU = 'Soruda verilen sayıyı bul.';
+  const satir = (ad, a, op, b, c, ia = KENAR, ib = KENAR, sabit = '') => ({ ad, op, sabit, v: [a, b, c], ip: [ia, ib] });
+  const topla = q => satir('Bir uzun ve bir kısa kenarı topla', q.w, '+', q.h, q.w + q.h);
+  const katla = q => satir('Bunlardan iki tane var: 2 ile çarp', 2, '×', q.w + q.h, 2 * (q.w + q.h), '', ONCE, 0);
+  const carp = (q, ad = 'Uzunluk ile genişliği çarp') => satir(ad, q.w, '×', q.h, q.w * q.h);
+  const ADIM = {
+    cit1: q => [topla(q), katla(q)],
+    cim1: q => [carp(q)],
+    eksikCim: q => [satir('Alanı bilinen kenara böl', q.w * q.h, '÷', q.h, q.w, 'Önce alanı (çimi) yaz.', 'Bilinen kenarı yaz.')],
+    eksikCit: q => [satir('Çitin yarısı: bir uzun + bir kısa kenar', 2 * (q.w + q.h), '÷', 2, q.w + q.h, 'Önce çitin tamamını yaz.', '', 1), satir('Uzun kenarı çıkar', q.w + q.h, '−', q.w, q.h, ONCE, 'Bilinen kenarı yaz.')],
+    paraCim: q => [carp(q, 'Kaç metrekare çim gerekir?'), satir('Metrekare fiyatıyla çarp', q.w * q.h, '×', q.cevap / (q.w * q.h), q.cevap, ONCE, SORU)],
+    paraCit: q => [topla(q), katla(q), satir('Metre fiyatıyla çarp', 2 * (q.w + q.h), '×', q.cevap / (2 * (q.w + q.h)), q.cevap, ONCE, SORU)],
+    havuz: q => { const [a, b] = q.havuz; return [carp(q, 'Bütün bahçenin alanı'), satir('Havuzun alanı', a, '×', b, a * b, 'Havuzun kenarlarına bak.', 'Havuzun kenarlarına bak.'), satir('Bahçeden havuzu çıkar', q.w * q.h, '−', a * b, q.cevap, 'Önce bütün bahçenin alanını yaz.', 'Havuzun alanını yaz.')]; },
+    kapi: q => [topla(q), katla(q), satir('Kapı boşluğunu çıkar', 2 * (q.w + q.h), '−', q.kapi, q.cevap, ONCE, 'Kapının genişliğini yaz.')],
   };
   const BOLUM = [['cit1', 'cim1'], ['eksikCim', 'eksikCit'], ['tasarla1', 'tasarla2'], ['paraCim', 'paraCit'], ['havuz', 'kapi']];
 
   function oyun(takim) {
     const M = shuffle(MUSTERI);
     // iki takımda ilk soruyu her bölümde öteki takım alır
-    const sorular = BOLUM.flatMap((b, i) => (takim === 2 ? (i % 2 ? [b[1], b[0]] : b) : shuffle(b))).map((k, i) => ({ ...URET[k](), kim: M[i] }));
+    const sorular = BOLUM.flatMap((b, i) => (takim === 2 ? (i % 2 ? [b[1], b[0]] : b) : shuffle(b))).map((k, i) => { const q = URET[k](); return { ...q, kim: M[i], adimlar: ADIM[k]?.(q) }; });
     const puan = [0, 0]; let no = 0;
 
     function goster() {
@@ -194,7 +210,7 @@
       const q = sorular[no], t = takim === 2 ? no % 2 : 0;
       let hata = 0, bitti = false;
       const ust = `${progressBar(no, sorular.length)}${takim === 2 ? `<div class="bm-takim">${[0, 1].map(i => `<span class="t${i} ${i === t ? 'sira' : ''}">${i + 1}. Takım <b>${puan[i]}</b></span>`).join('')}</div>` : ''}`;
-      stage.innerHTML = cerceve(ust, `<div class="bm-siparis"><span class="bm-kim" aria-hidden="true">${q.kim[0]}</span><div><i>${no + 1}. sipariş · ${q.bolum}</i><p>${q.kim[1]}, ${q.metin.replace(/(\d(?:<\/b>)?) (?=(?:m²?|TL)(?![a-zçğıöşü]))/g, '$1\u00a0')}</p></div></div><div id="bmAdim"></div><p class="pg-fb bm-fb" id="bmFb" aria-live="polite"></p>`, 'Müşterinin bahçesi');
+      stage.innerHTML = cerceve(ust, `<div class="bm-siparis"><span class="bm-kim" aria-hidden="true">${q.kim[0]}</span><div><i>${no + 1}. soru · ${q.bolum}</i><p>${q.kim[1]}, ${q.metin.replace(/(\d(?:<\/b>)?) (?=(?:m²?|TL)(?![a-zçğıöşü]))/g, '$1\u00a0')}</p></div></div><div id="bmAdim"></div><p class="pg-fb bm-fb" id="bmFb" aria-live="polite"></p>`, 'Müşterinin bahçesi');
       if (innerWidth <= 820) stage.scrollIntoView({ block: 'start' });
       const svg = stage.querySelector('#bmAlan'), adim = stage.querySelector('#bmAdim');
       const kol = Math.max(q.w + 3, 10), sat = Math.max(q.h + 2.4, 6.5);
@@ -205,7 +221,7 @@
         bitti = true; document.onkeydown = null;
         const temiz = dogru && hata === 0; if (temiz) puan[t]++;
         bilgi(dogru ? 'ok' : 'no', `${dogru ? (temiz ? '✓ Harika, bahçe çiçek açtı!' : '✓ Doğru!') : 'Çözüme birlikte bakalım:'}<br><span>${q.cozum}</span>`);
-        adim.innerHTML = `<button class="btn btn-yellow" id="bmSonra">${no + 1 < sorular.length ? 'Sonraki sipariş →' : 'Bitir 🏁'}</button>`;
+        adim.innerHTML = `<button class="btn btn-yellow" id="bmSonra">${no + 1 < sorular.length ? 'Sonraki soru →' : 'Bitir 🏁'}</button>`;
         const b = adim.querySelector('#bmSonra'); b.focus({ preventScroll: true });
         b.addEventListener('click', () => { no++; no < sorular.length ? goster() : bitir(); });
       }
@@ -236,39 +252,46 @@
         hesap();
       });
 
-      // 2. adım: sayıyı yaz
+      // 2. adım: işlemi satır satır kur; her kutu ayrı denetlenir
       function hesap() {
-        let yazi = '';
+        const L = q.adimlar; let n = 0, k = 0, yazi = '', yanlis = 0;
+        const dolu = L.map(a => a.v.map((v, i) => i === a.sabit ? v : null));
+        const birimi = i => i === L.length - 1 ? q.birim : q.tur === 'cim' ? 'm²' : 'm';
         bilgi('', '');
         ciz(q.tur === 'cit' ? { cim: 0 } : { cit: 0 });
-        adim.innerHTML = `<p class="bm-ara">${q.tur === 'cit' ? '🪵 Evet, çevre.' : '🌱 Evet, alan.'} Şimdi hesapla:</p><div class="bm-giriskutu"><b id="bmYazi"></b><span>${q.birim}</span></div><div class="bm-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(k => `<button data-n="${k}" ${k === '✓' ? 'class="tamam" aria-label="Onayla"' : k === '⌫' ? 'aria-label="Sil"' : ''}>${k}</button>`).join('')}</div>`;
-        const kutu = adim.querySelector('#bmYazi');
-        const bas = k => {
-          if (bitti) return;
-          if (k === '⌫') yazi = yazi.slice(0, -1);
-          else if (k === '✓') return dene();
-          else if (yazi.length < 5) yazi = (yazi + k).replace(/^0+(?=\d)/, '');
-          kutu.textContent = yazi;
-        };
+        adim.innerHTML = `<p class="bm-ara">${q.tur === 'cit' ? '🪵 Evet, çevre.' : '🌱 Evet, alan.'}<small> İşlemi adım adım yap:</small></p><div class="bm-islem" id="bmIslem"></div><div class="bm-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(t => `<button data-n="${t}" ${t === '✓' ? 'class="tamam" aria-label="Onayla"' : t === '⌫' ? 'aria-label="Sil"' : ''}>${t}</button>`).join('')}</div>`;
+        const kutular = adim.querySelector('#bmIslem');
+        const kutu = (r, i) => i === L[r].sabit ? `<b>${L[r].v[i]}</b>` : r === n && i === k ? `<b class="kutu sira">${yazi}</b>` : dolu[r][i] !== null ? `<b class="kutu tamam">${tl(dolu[r][i])}</b>` : '<b class="kutu"></b>';
+        const goruntu = () => { kutular.innerHTML = L.slice(0, n + 1).map((a, r) => `<div class="bm-satir ${r < n ? 'bitti' : ''}"><i>${L.length > 1 ? `${r + 1}. ` : ''}${a.ad}</i><div>${kutu(r, 0)}<u>${a.op}</u>${kutu(r, 1)}<u>=</u>${kutu(r, 2)}<small>${birimi(r)}</small></div></div>`).join(''); if (innerWidth <= 820) adim.querySelector('.bm-tus').scrollIntoView({ block: 'nearest', behavior: 'instant' }); };
+        const sonrakiKutu = () => { while (k < 3 && dolu[n][k] !== null) k++; if (k === 3) { n++; k = 0; yanlis = 0; if (n < L.length) sonrakiKutu(); } };
+        function ilerle() {
+          yazi = ''; sonrakiKutu();
+          if (n < L.length) return goruntu();
+          temizle(); kapat(true); ciz({ cicek: hata === 0, etiket: iki(q.w, q.h) });
+        }
         function dene() {
           if (!yazi) return;
-          if (+yazi === q.cevap) { kapat(true); return ciz({ cicek: true, etiket: gercek() }); }
-          hata++; const y = +yazi; yazi = ''; kutu.textContent = '';
-          if (hata >= 3) { kapat(false); return ciz({ izgara: true, etiket: gercek() }); }
-          const ters = !q.verilen && !q.havuz && !q.kapi && q.birim !== 'TL' && y === (q.tur === 'cit' ? q.w * q.h : 2 * (q.w + q.h));
-          bilgi('no', ters ? (q.tur === 'cit' ? `${y}, bahçenin <b>içindeki</b> kare sayısı. Bize kenarlar lazım.` : `${y}, bahçenin <b>kenar</b> uzunluğu. Bize içi lazım.`) : q.ipucu);
-          if (!q.verilen) say();
+          const a = L[n], y = +yazi, yerDegisir = '+×'.includes(a.op) && a.sabit === '';
+          // toplama ve çarpmada sayıların sırası serbest
+          const beklenen = k === 1 && yerDegisir && dolu[n][0] !== a.v[0] ? a.v[0] : a.v[k];
+          if (y === beklenen || (k === 0 && yerDegisir && y === a.v[1])) { dolu[n][k] = y; bilgi('', ''); return ilerle(); }
+          hata++; yanlis++; yazi = '';
+          if (yanlis >= 3) { a.v.forEach((v, i) => { dolu[n][i] = v; }); bilgi('no', `Bu adımı birlikte yapalım: ${a.v[0]} ${a.op} ${a.v[1]} = ${tl(a.v[2])}`); return ilerle(); }
+          goruntu();
+          bilgi('no', k < 2 ? a.ip[k] : `${dolu[n][0]} ${a.op} ${dolu[n][1]} işlemini bir daha yap.`);
+          if (k === 2 && !q.verilen && a.v[2] === (q.tur === 'cit' ? 2 * (q.w + q.h) : q.w * q.h)) say();
         }
+        const bas = t => { if (bitti) return; if (t === '✓') return dene(); if (t === '⌫') yazi = yazi.slice(0, -1); else if (yazi.length < 5) yazi = (yazi + t).replace(/^0+(?=\d)/, ''); goruntu(); };
         // yanlışta çit birim birim, çim satır satır sayılır
         function say() {
           temizle(); document.onkeydown = klavye;
           const N = q.tur === 'cit' ? 2 * (q.w + q.h) : q.h, ms = q.tur === 'cit' ? 130 : 480;
-          for (let k = 1; k <= N; k++) sonra(() => { if (!bitti) ciz({ izgara: true, ...(q.tur === 'cit' ? { cit: k, cim: 0 } : { cim: k * q.w, cit: 0 }) }); }, k * ms);
+          for (let i = 1; i <= N; i++) sonra(() => { if (!bitti) ciz({ izgara: true, ...(q.tur === 'cit' ? { cit: i, cim: 0 } : { cim: i * q.w, cit: 0 }) }); }, i * ms);
         }
-        const gercek = () => iki(q.w, q.h);
         const klavye = e => { if (/^\d$/.test(e.key)) bas(e.key); else if (e.key === 'Backspace') bas('⌫'); else if (e.key === 'Enter') { e.preventDefault(); bas('✓'); } };
         document.onkeydown = klavye;
         adim.querySelector('.bm-tus').addEventListener('click', e => { const b = e.target.closest('button'); if (b) bas(b.dataset.n); });
+        sonrakiKutu(); goruntu();
       }
     }
 
@@ -277,9 +300,9 @@
       const top = puan[0] + puan[1], yildiz = top >= 9 ? 3 : top >= 6 ? 2 : top >= 3 ? 1 : 0;
       stage.innerHTML = `<div class="g-result">
         <div class="g-stars" aria-label="${yildiz} yıldız">${[1, 2, 3].map(n => `<span class="${n <= yildiz ? 'on' : ''}">★</span>`).join('')}</div>
-        <h2>${takim === 2 ? (puan[0] === puan[1] ? 'Berabere! İki takım da harikaydı.' : `${puan[0] > puan[1] ? 1 : 2}. Takım kazandı!`) : 'Bütün siparişler teslim edildi!'}</h2>
+        <h2>${takim === 2 ? (puan[0] === puan[1] ? 'Berabere! İki takım da harikaydı.' : `${puan[0] > puan[1] ? 1 : 2}. Takım kazandı!`) : 'Bütün bahçeler tamamlandı!'}</h2>
         <div class="g-score"><b>${top}</b><span>/ ${sorular.length}</span></div>
-        <p class="bm-sonuc">${takim === 2 ? `1. Takım <b>${puan[0]}</b> · 2. Takım <b>${puan[1]}</b> sipariş ilk denemede doğru<br>` : 'sipariş ilk denemede doğru<br>'}<b class="k-cit">Çevre</b> = 2 × (uzunluk + genişlik) &nbsp; <b class="k-cim">Alan</b> = uzunluk × genişlik</p>
+        <p class="bm-sonuc">${takim === 2 ? `1. Takım <b>${puan[0]}</b> · 2. Takım <b>${puan[1]}</b> soru hatasız çözüldü<br>` : 'soru hatasız çözüldü<br>'}<b class="k-cit">Çevre</b> = 2 × (uzunluk + genişlik) &nbsp; <b class="k-cim">Alan</b> = uzunluk × genişlik</p>
         <div class="btns g-result-btns"><button class="btn btn-yellow" id="bmYine">↻ Yeniden Oyna</button><button class="btn btn-lilac" id="bmBas">🔎 Başa Dön</button></div></div>`;
       stage.querySelector('#bmYine').addEventListener('click', () => oyun(takim));
       stage.querySelector('#bmBas').addEventListener('click', giris);

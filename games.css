@@ -4050,12 +4050,19 @@ html.kz-yaz-acik{overflow:hidden}
 .bm-siparis p{margin:2px 0 0;font:600 1.14rem/1.42 'Baloo 2',cursive;color:#2D2440;text-wrap:pretty}
 .bm-kim{font-size:2.3rem;line-height:1;background:#FFF3DF;border-radius:50%;width:60px;height:60px;display:grid;place-items:center;flex-shrink:0}
 .bm-ara{margin:0;font-weight:800;color:#43307A}
+.bm-ara small{font-size:1em}
 .bm-karar{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .bm-karar button{border:3px solid currentColor;border-radius:16px;background:#fff;padding:11px 8px;font:800 1.2rem/1.2 'Baloo 2',cursive;cursor:pointer}
 .bm-karar small{display:block;font:700 .85rem 'Nunito',sans-serif;margin-top:3px}
 .bm-karar button:disabled{opacity:.3}
-.bm-giriskutu{display:flex;align-items:center;gap:10px;font:800 1.4rem 'Baloo 2',cursive;color:#43307A}
-.bm-giriskutu b{min-width:120px;height:48px;box-sizing:border-box;border:3px solid #7B4FA8;border-radius:14px;text-align:center;font-size:1.75rem;line-height:44px;background:#fff}
+.bm-islem{display:grid;gap:8px;width:100%}
+.bm-satir i{display:block;font-style:normal;font-weight:800;font-size:.95rem;color:#5E5475;margin-bottom:3px}
+.bm-satir div{display:flex;align-items:center;gap:7px;font:800 1.45rem 'Baloo 2',cursive;color:#43307A}
+.bm-satir u{text-decoration:none}.bm-satir small{font-size:1.1rem}
+.bm-satir .kutu{min-width:58px;height:44px;box-sizing:border-box;padding:0 8px;border:2.5px dashed #C9B8E6;border-radius:12px;text-align:center;line-height:40px;background:#fff;color:#2D2440}
+.bm-satir .sira{border:3px solid #7B4FA8;background:#FFF6D6;line-height:39px}
+.bm-satir .tamam{border:2.5px solid #7CCFAE;background:#E9F9F1;color:#1F7457}
+.bm-satir.bitti .kutu{height:34px;line-height:29px;min-width:44px}.bm-satir.bitti div{font-size:1.15rem}
 .bm-tus{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%}
 .bm-tus button{height:44px;border:0;border-radius:12px;background:#EDE4FA;color:#2D2440;font:800 1.25rem 'Baloo 2',cursive;cursor:pointer;touch-action:manipulation}
 .bm-tus .tamam{background:#2E9E78;color:#fff}
@@ -4069,5 +4076,11 @@ html.kz-yaz-acik{overflow:hidden}
   .bm-sekme{gap:5px}.bm-sekme button{padding:7px 10px;font-size:.84rem}
   .bm-soru{font-size:1.1rem}.bm-siparis p{font-size:1.04rem}
   .bm-ol{font-size:27px}
+  .bm-satir.bitti i,.bm-satir.bitti:not(:nth-last-child(2)){display:none}
+  .bm-duzen:has(.bm-islem) .bm-alan{max-height:135px}
+  .bm-ara small{display:none}
+  .bm-tus{scroll-margin-bottom:14px}
+  .bm-satir .kutu{min-width:48px;padding:0 5px}.bm-satir div{gap:5px;font-size:1.3rem}
 }
+@media (min-width:821px) and (max-height:780px){.bm-satir.bitti i{display:none}}
 @media (prefers-reduced-motion:reduce){.bm-cicek{animation:none}}
