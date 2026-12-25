@@ -261,27 +261,42 @@
         ciz(q.tur === 'cit' ? { cim: 0 } : { cit: 0 });
         adim.innerHTML = `<p class="bm-ara">${q.tur === 'cit' ? '🪵 Evet, çevre.' : '🌱 Evet, alan.'}<small> İşlemi adım adım yap:</small></p><div class="bm-islem" id="bmIslem"></div><div class="bm-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(t => `<button data-n="${t}" ${t === '✓' ? 'class="tamam" aria-label="Onayla"' : t === '⌫' ? 'aria-label="Sil"' : ''}>${t}</button>`).join('')}</div>`;
         const kutular = adim.querySelector('#bmIslem');
-        const kutu = (r, i) => i === L[r].sabit ? `<b>${L[r].v[i]}</b>` : r === n && i === k ? `<b class="kutu sira">${yazi}</b>` : dolu[r][i] !== null ? `<b class="kutu tamam">${tl(dolu[r][i])}</b>` : '<b class="kutu"></b>';
+        const kutu = (r, i) => i === L[r].sabit ? `<b>${L[r].v[i]}</b>` : r === n && i === k ? `<b class="kutu sira">${yazi}</b>` : dolu[r][i] !== null ? `<b class="kutu tamam">${tl(dolu[r][i])}</b>` : `<b class="kutu" data-kutu="${r}.${i}"></b>`;
         const goruntu = () => { kutular.innerHTML = L.slice(0, n + 1).map((a, r) => `<div class="bm-satir ${r < n ? 'bitti' : ''}"><i>${L.length > 1 ? `${r + 1}. ` : ''}${a.ad}</i><div>${kutu(r, 0)}<u>${a.op}</u>${kutu(r, 1)}<u>=</u>${kutu(r, 2)}<small>${birimi(r)}</small></div></div>`).join(''); if (innerWidth <= 820) adim.querySelector('.bm-tus').scrollIntoView({ block: 'nearest', behavior: 'instant' }); };
-        const sonrakiKutu = () => { while (k < 3 && dolu[n][k] !== null) k++; if (k === 3) { n++; k = 0; yanlis = 0; if (n < L.length) sonrakiKutu(); } };
+        const sonrakiKutu = () => { k = dolu[n].indexOf(null); if (k < 0) { n++; k = 0; yanlis = 0; if (n < L.length) sonrakiKutu(); } };
         function ilerle() {
           yazi = ''; sonrakiKutu();
           if (n < L.length) return goruntu();
           temizle(); kapat(true); ciz({ cicek: hata === 0, etiket: iki(q.w, q.h) });
         }
+        // toplama ve çarpmada sayıların sırası serbest
+        function uygun(y) {
+          const a = L[n];
+          if (k === 2 || !'+×'.includes(a.op) || a.sabit !== '') return y === a.v[k];
+          const oteki = dolu[n][1 - k];
+          return oteki === null ? y === a.v[0] || y === a.v[1] : y === (oteki === a.v[0] ? a.v[1] : a.v[0]);
+        }
         function dene() {
           if (!yazi) return;
-          const a = L[n], y = +yazi, yerDegisir = '+×'.includes(a.op) && a.sabit === '';
-          // toplama ve çarpmada sayıların sırası serbest
-          const beklenen = k === 1 && yerDegisir && dolu[n][0] !== a.v[0] ? a.v[0] : a.v[k];
-          if (y === beklenen || (k === 0 && yerDegisir && y === a.v[1])) { dolu[n][k] = y; bilgi('', ''); return ilerle(); }
+          const a = L[n], y = +yazi;
+          if (uygun(y)) { dolu[n][k] = y; bilgi('', ''); return ilerle(); }
           hata++; yanlis++; yazi = '';
           if (yanlis >= 3) { a.v.forEach((v, i) => { dolu[n][i] = v; }); bilgi('no', `Bu adımı birlikte yapalım: ${a.v[0]} ${a.op} ${a.v[1]} = ${tl(a.v[2])}`); return ilerle(); }
           goruntu();
           bilgi('no', k < 2 ? a.ip[k] : `${dolu[n][0]} ${a.op} ${dolu[n][1]} işlemini bir daha yap.`);
           if (k === 2 && !q.verilen && a.v[2] === (q.tur === 'cit' ? 2 * (q.w + q.h) : q.w * q.h)) say();
         }
-        const bas = t => { if (bitti) return; if (t === '✓') return dene(); if (t === '⌫') yazi = yazi.slice(0, -1); else if (yazi.length < 5) yazi = (yazi + t).replace(/^0+(?=\d)/, ''); goruntu(); };
+        const bas = t => { if (bitti) return; if (t === '✓') return dene(); if (t === '⌫') yazi = yazi.slice(0, -1); else if (yazi.length < 5) yazi = (yazi + t).replace(/^0+(?=\d)/, ''); else return;
+          // işlemin sayıları doğru yazılınca kendiliğinden sonraki kutuya geçer; sonuç ✓ ister
+          if (yazi && k < 2 && uygun(+yazi)) return dene();
+          goruntu(); };
+        // boş kutuya dokununca oraya geçilir (sonuç kutusu için önce iki sayı dolmalı)
+        kutular.addEventListener('click', e => {
+          const b = e.target.closest('[data-kutu]'); if (!b || bitti) return;
+          const [r, i] = b.dataset.kutu.split('.').map(Number); if (r !== n || i === k) return;
+          if (yazi) return dene();
+          if (dolu[n][i] === null && (i < 2 || !dolu[n].slice(0, 2).includes(null))) { k = i; goruntu(); }
+        });
         // yanlışta çit birim birim, çim satır satır sayılır
         function say() {
           temizle(); document.onkeydown = klavye;
