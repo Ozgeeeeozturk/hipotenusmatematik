@@ -194,29 +194,29 @@
   const buyuk = y => ({ tur: 'buyuk', yazi: String(y) });
   const SORU_CARPAN = {
     // MAT.6.1.1 çarpan ve kat
-    carpanMi() {
-      const n = sec([12, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 54, 56, 60, 63, 64, 72, 75, 80, 84, 90, 96]), d = bolenler(n).filter(v => v > 1 && v < n);
+    carpanMi(L) {
+      const n = sec(L === 1 ? [12, 16, 18, 20, 24, 28, 30] : L === 3 ? [84, 90, 96, 108, 120, 126, 132, 144] : [12, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 54, 56, 60, 63, 64, 72, 75, 80, 84, 90, 96]), d = bolenler(n).filter(v => v > 1 && v < n);
       const deg = []; for (let v = 2; v < n; v++) if (!bol(n, v)) deg.push(v);
       const degil = Math.random() < 0.5;
       const cevap = degil ? sec(deg.filter(v => v <= Math.max(...d) + 3)) : sec(d), digerleri = karistir((degil ? d : deg.filter(v => v <= Math.max(...d) + 3)).slice()).slice(0, 2);
       return { metin: `Hangisi ${n} sayısının\nçarpanı ${degil ? 'değildir' : 'dır'}?`.replace(' dır?', 'dır?'), cevap, secenek: karistir([cevap, ...digerleri]), sekil: buyuk(n),
         ipucu: `Bir sayı ${n}’yi <b>kalansız bölüyorsa</b> ${n}’nin çarpanıdır. Her seçeneği dene: ${n} ÷ ? = tam sayı mı?` };
     },
-    katMi() {
-      const k = rnd(3, 12), degil = Math.random() < 0.5, kat = () => k * rnd(3, 12), olmayan = () => { let v; do { v = k * rnd(3, 12) + rnd(1, k - 1); } while (bol(v, k)); return v; };
+    katMi(L) {
+      const k = L === 1 ? rnd(3, 6) : rnd(3, 12), degil = Math.random() < 0.5, kat = () => k * rnd(3, 12), olmayan = () => { let v; do { v = k * rnd(3, 12) + rnd(1, k - 1); } while (bol(v, k)); return v; };
       const cevap = degil ? olmayan() : kat(), s = new Set([cevap]); while (s.size < 3) s.add(degil ? kat() : olmayan());
       return { metin: `Hangisi ${k} sayısının\nkatı ${degil ? 'değildir' : 'dır'}?`.replace(' dır?', 'dır?'), cevap, secenek: karistir([...s]), sekil: buyuk(k),
         ipucu: `${k}’nin katları ${k} ile çarpılarak bulunur: ${k}, ${2 * k}, ${3 * k}, ${4 * k}, … Bir sayı ${k}’ye <b>kalansız bölünüyorsa</b> ${k}’nin katıdır.` };
     },
-    carpanSay() {
-      const n = sec([6, 8, 10, 12, 14, 15, 16, 18, 20, 21, 24, 28, 30, 36]), c = bolenler(n).length;
+    carpanSay(L) {
+      const n = sec(L === 1 ? [6, 8, 10, 12, 14, 15] : L === 3 ? [36, 40, 42, 48, 54, 56, 60, 64, 72, 80, 90, 96, 100] : [6, 8, 10, 12, 14, 15, 16, 18, 20, 21, 24, 28, 30, 36]), c = bolenler(n).length;
       return { metin: `${n} sayısının kaç\ntane çarpanı vardır?`, cevap: c, secenek: yakin(c, 2), sekil: buyuk(n),
         ipucu: `Çarpanları çiftler hâlinde bul: 1 × ${n}, 2 × ${n / 2 === Math.floor(n / 2) ? n / 2 : '?'}, … 1’i ve sayının kendisini de saymayı unutma!` };
     },
     // MAT.6.1.2 bölünebilme
-    bolunur() {
-      const k = sec([2, 3, 4, 5, 6, 9, 10]), degil = Math.random() < 0.5;
-      const uret = ok => { let v; do { v = rnd(100, 9999); } while (bol(v, k) !== ok); return v; };
+    bolunur(L) {
+      const k = sec(L === 1 ? [2, 5, 10] : L === 2 ? [3, 4, 6, 9] : [2, 3, 4, 5, 6, 9, 10]), ust = L === 1 ? 999 : 9999, degil = Math.random() < 0.5;
+      const uret = ok => { let v; do { v = rnd(100, ust); } while (bol(v, k) !== ok); return v; };
       const cevap = uret(!degil), s = new Set([cevap]); while (s.size < 3) s.add(uret(degil));
       return { metin: `Hangisi ${k} ile tam\nbölün${degil ? 'emez' : 'ür'}?`, cevap, secenek: karistir([...s]), sekil: buyuk('÷' + k), ipucu: KURAL[k] };
     },
@@ -226,31 +226,31 @@
       const k = ok[0], diger = karistir([2, 3, 4, 5, 9, 10].filter(v => v !== k)).slice(0, 2);
       return { metin: `${n} sayısı hangi\nsayıya tam bölünür?`, cevap: k, secenek: karistir([k, ...diger]), sekil: buyuk(n), ipucu: 'Kuralları tek tek dene: 2 ve 10 için birler basamağına, 4 için son iki basamağa, 3 ve 9 için rakamlar toplamına bak. ' + KURAL[k] };
     },
-    rakam() {
+    rakam(L) {
       const k = sec([3, 9, 4, 6, 5]);
       for (;;) {
-        const bas = String(rnd(10, 98)), son = Math.random() < 0.5; // kutu sonda mı ortada mı
-        const sayi = d => Number(son ? bas + d : bas[0] + d + bas[1]);
+        const bas = String(L === 3 ? rnd(100, 987) : rnd(10, 98)), son = Math.random() < 0.5; // kutu sonda mı ortada mı
+        const yer = son ? bas.length : rnd(1, bas.length - 1), koy = d => bas.slice(0, yer) + d + bas.slice(yer), sayi = d => Number(koy(d));
         const iyi = [], kotu = []; for (let d = 0; d <= 9; d++) (bol(sayi(d), k) ? iyi : kotu).push(d);
         if (!iyi.length || kotu.length < 2) continue;
-        const cevap = sec(iyi), gorunum = son ? bas + '☐' : bas[0] + '☐' + bas[1];
+        const cevap = sec(iyi), gorunum = koy('☐');
         return { metin: `${gorunum} sayısı ${k} ile tam\nbölünüyor. ☐ yerine\nhangisi gelebilir?`, cevap, secenek: karistir([cevap, ...karistir(kotu).slice(0, 2)]), sekil: buyuk(gorunum), ipucu: KURAL[k] };
       }
     },
     // MAT.6.1.3 asal sayılar ve asal çarpanlar
-    asalSec() {
-      const degil = Math.random() < 0.6, as = ASALLAR.filter(v => v > 10 || Math.random() < 0.4);
-      const cevap = degil ? sec(SINSI) : sec(as), s = new Set([cevap]); while (s.size < 3) s.add(degil ? sec(as) : sec(SINSI));
+    asalSec(L) {
+      const degil = Math.random() < 0.6, as = ASALLAR.filter(v => L === 3 ? v > 40 : v > 10 || Math.random() < 0.4), SINSI_ = L === 3 ? [51, 57, 63, 69, 77, 81, 87, 91, 93] : SINSI;
+      const cevap = degil ? sec(SINSI_) : sec(as), s = new Set([cevap]); while (s.size < 3) s.add(degil ? sec(as) : sec(SINSI_));
       return { metin: `Hangisi asal sayı\n${degil ? 'değildir' : 'dır'}?`.replace('\ndır?', 'dır?'), cevap, secenek: karistir([...s]), sekil: null,
         ipucu: 'Asal sayının yalnızca <b>2 çarpanı</b> vardır: 1 ve kendisi. 3, 7, 11, 13 ile bölünüp bölünmediğini dene. <b>1 asal değildir.</b>' };
     },
-    asalTek() {
-      const n = Math.random() < 0.5 ? sec(ASALLAR.filter(v => v > 10)) : sec(SINSI);
+    asalTek(L) {
+      const n = L === 1 ? sec(Math.random() < 0.5 ? [5, 7, 11, 13, 17, 19, 23, 29] : [9, 12, 15, 20, 21, 25, 27]) : Math.random() < 0.5 ? sec(ASALLAR.filter(v => v > 10)) : sec(SINSI);
       return { metin: `${n} asal sayı\nmıdır?`, cevap: asalMi(n) ? 'Asal' : 'Asal değil', secenek: ['Asal', 'Asal değil'], sekil: buyuk(n),
         ipucu: asalMi(n) ? `${n}’nin 1’den ve kendisinden başka çarpanı var mı? 2, 3, 5, 7 ile bölmeyi dene.` : `${n}’yi 3, 5, 7 gibi küçük asal sayılarla bölmeyi dene. Asal sayının yalnızca <b>1 ve kendisi</b> olmak üzere 2 çarpanı vardır.` };
     },
-    algoritma() { // çarpan algoritmasında ? yerine gelecek asal çarpan
-      let f, n; do { f = Array.from({ length: rnd(3, 5) }, () => sec([2, 2, 3, 3, 5, 7])).sort((a, b) => a - b); n = f.reduce((a, b) => a * b, 1); } while (n > 400 || n < 24);
+    algoritma(L) { // çarpan algoritmasında ? yerine gelecek asal çarpan
+      let f, n; do { f = Array.from({ length: L === 2 ? rnd(3, 4) : L === 3 ? rnd(4, 5) : rnd(3, 5) }, () => sec([2, 2, 3, 3, 5, 7])).sort((a, b) => a - b); n = f.reduce((a, b) => a * b, 1); } while (n > (L === 2 ? 150 : 400) || n < (L === 3 ? 120 : 24));
       const satir = []; let v = n; f.forEach(p => { satir.push([v, p]); v /= p; }); satir.push([1, '']);
       const i = rnd(0, f.length - 1), cevap = f[i], kalan = satir[i][0];
       const diger = karistir([2, 3, 5, 7, 11].filter(p => p !== cevap && !bol(kalan, p))).slice(0, 2);
@@ -258,8 +258,8 @@
       return { metin: `Çarpan algoritmasında\n? yerine hangi asal\nsayı gelmelidir?`, cevap, secenek: karistir([cevap, ...diger]), sekil: { tur: 'algoritma', satir, gizli: i },
         ipucu: `? satırındaki ${kalan} sayısını tam bölen <b>en küçük asal sayıyı</b> bul. Altındaki sayı ${kalan} ÷ ? olmalı.` };
     },
-    asalCarpanlar() {
-      let f, n; do { f = Array.from({ length: rnd(2, 4) }, () => sec([2, 3, 5, 7])); n = f.reduce((a, b) => a * b, 1); } while (n > 300 || n < 12 || new Set(f).size < 2);
+    asalCarpanlar(L) {
+      let f, n; do { f = Array.from({ length: rnd(2, 4) }, () => sec([2, 3, 5, 7])); n = f.reduce((a, b) => a * b, 1); } while (n > (L === 2 ? 150 : 300) || n < (L === 3 ? 90 : 12) || new Set(f).size < 2);
       const as = [...new Set(f)].sort((a, b) => a - b), degil = sec([2, 3, 5, 7, 11].filter(p => !as.includes(p)));
       if (Math.random() < 0.5) {
         const sahte = [...as.slice(0, -1), degil].sort((a, b) => a - b), eksik = as.length > 1 ? as.slice(0, -1) : [...as, degil];
@@ -270,14 +270,15 @@
       return { metin: `Hangisi ${n} sayısının\nasal çarpanı değildir?`, cevap: degil, secenek: karistir([...s]), sekil: buyuk(n), ipucu: `Asal çarpan hem <b>asal</b> olmalı hem de ${n}’yi <b>kalansız bölmeli</b>.` };
     },
     // MAT.6.1.4 ortak kat ve ortak bölen
-    ortakBolen() {
-      const g = sec([2, 3, 4, 5, 6]), a = g * rnd(2, 6); let b; do { b = g * rnd(2, 7); } while (b === a);
+    ortakBolen(L) {
+      const g = sec(L === 1 ? [2, 3, 5] : [2, 3, 4, 5, 6]), a = g * rnd(2, L === 1 ? 4 : 6); let b; do { b = g * rnd(2, L === 1 ? 5 : 7); } while (b === a);
       const ortak = bolenler(a).filter(v => bol(b, v) && v > 1), tek = [...bolenler(a), ...bolenler(b)].filter(v => !(bol(a, v) && bol(b, v)));
       const cevap = sec(ortak), s = new Set([cevap]); karistir(tek).forEach(v => { if (s.size < 3) s.add(v); });
+      while (s.size < 3) { const v = rnd(2, 12); if (!(bol(a, v) && bol(b, v))) s.add(v); }
       return { metin: `Hangisi ${a} ile ${b}\nsayılarının ortak\nbölenidir?`, cevap, secenek: karistir([...s]), sekil: null, ipucu: `Ortak bölen <b>iki sayıyı da</b> kalansız böler. ${a}’nın ve ${b}’nin bölenlerini ayrı ayrı yaz, ikisinde de olanı bul.` };
     },
-    ortakKat() {
-      const a = rnd(2, 9); let b; do { b = rnd(2, 12); } while (b === a);
+    ortakKat(L) {
+      const a = rnd(2, L === 1 ? 5 : 9); let b; do { b = rnd(2, L === 1 ? 6 : 12); } while (b === a);
       const ek = (x, y) => { let k = Math.max(x, y); while (!(bol(k, x) && bol(k, y))) k++; return k; }, e = ek(a, b);
       const cevap = e * rnd(1, 3), s = new Set([cevap]); while (s.size < 3) { const v = sec([a * rnd(2, 9), b * rnd(2, 9)]); if (!(bol(v, a) && bol(v, b))) s.add(v); }
       return { metin: `Hangisi ${a} ile ${b}\nsayılarının ortak\nkatıdır?`, cevap, secenek: karistir([...s]), sekil: null, ipucu: `Ortak kat hem ${a}’nın hem ${b}’nin katıdır. Seçeneği <b>ikisine de</b> bölmeyi dene.` };
@@ -295,15 +296,44 @@
       return { metin: `İki otobüs ${a} ve ${b}\ndakikada bir kalkıyor.\nBirlikte kalktıktan en az kaç\ndakika sonra yine birlikte kalkar?`, cevap: e, secenek: karistir([...s]), sekil: null,
         ipucu: `Aranan sayı hem ${a}’nın hem ${b}’nin katı olmalı: <b>en küçük ortak kat</b>. ${a}’nın katlarını yaz, ${b}’ye de bölüneni bul.` };
     },
+    // ---- Yalnız 3. seviye ----
+    ikiKural() { // iki sayıya birden bölünebilme
+      const [p, q] = sec([[2, 3], [2, 9], [3, 4], [3, 5], [4, 5], [4, 9], [5, 9]]);
+      const uret = (x, y) => { let v; do { v = rnd(100, 2999); } while (bol(v, p) !== x || bol(v, q) !== y); return v; };
+      const cevap = uret(true, true);
+      return { metin: `Hangisi hem ${p} ile\nhem ${q} ile tam\nbölünür?`, cevap, secenek: karistir([cevap, uret(true, false), uret(false, true)]), sekil: buyuk(`÷${p}  ÷${q}`), ipucu: 'Sayı <b>iki kurala da</b> uymalı. ' + KURAL[p] + ' ' + KURAL[q] };
+    },
+    algoritmaBas() { // çarpan algoritmasında en üstteki sayı
+      let f, n; do { f = Array.from({ length: rnd(3, 4) }, () => sec([2, 2, 3, 3, 5, 7])).sort((a, b) => a - b); n = f.reduce((a, b) => a * b, 1); } while (n > 300 || n < 40);
+      const satir = []; let v = n; f.forEach(p => { satir.push([v, p]); v /= p; }); satir.push([1, '']);
+      const alt = satir[1][0], s = new Set([n]); karistir([alt + f[0], alt * (f[0] + 1), n + f[0], n - f[0]]).forEach(x => { if (s.size < 3) s.add(x); });
+      return { metin: 'Çarpan algoritmasında\n? yerine hangi sayı\ngelmelidir?', cevap: n, secenek: karistir([...s]), sekil: { tur: 'algoritma', satir, gizliSol: 0 },
+        ipucu: `? sayısı ${f[0]} ile bölününce ${alt} kalmış. <b>Tersten git:</b> ${alt} × ${f[0]} = ?` };
+    },
+    enBuyukPaket() { // en büyük ortak bölen problemi
+      const g = sec([4, 6, 8, 9, 10, 12]), [m, n] = karistir(sec([[2, 3], [3, 4], [3, 5], [2, 5], [4, 5]]).slice()), a = g * m, b = g * n;
+      const kucuk = sec(bolenler(g).filter(v => v > 1 && v < g)), tekli = [...new Set([...bolenler(a), ...bolenler(b)])].filter(v => v > g && !(bol(a, v) && bol(b, v))).sort((x, y) => x - y)[0];
+      return { metin: `${a} elma ve ${b} armut\nkarıştırılmadan, hiç artmadan\neşit paketlere konacak.\nBir pakette en çok kaç\nmeyve olur?`, cevap: g, secenek: karistir([g, kucuk, tekli]), sekil: null,
+        ipucu: `Paketteki meyve sayısı ${a} ve ${b} sayılarının <b>ortak böleni</b> olmalı. “En çok” dediği için ortak bölenlerin <b>en büyüğünü</b> bul.` };
+    },
   };
-  const SIRA_CARPAN = [['carpanMi', 'katMi', 'carpanSay'], ['bolunur', 'hangisineBolunur', 'rakam'], ['bolunur', 'rakam', 'hangisineBolunur'], ['asalSec', 'asalTek', 'asalSec'], ['algoritma', 'algoritma', 'asalCarpanlar'], ['ortakBolen', 'ortakKat', 'gruplar', 'otobus']];
+  // Her satır bir seviye, her seviyede 6 kapı; sorular seviye seviye zorlaşır
+  const SIRA_CARPAN = [
+    [['carpanMi'], ['katMi'], ['bolunur'], ['carpanSay'], ['asalTek'], ['ortakBolen', 'ortakKat']],
+    [['carpanSay', 'hangisineBolunur'], ['bolunur'], ['rakam'], ['asalSec'], ['algoritma', 'asalCarpanlar'], ['ortakBolen', 'ortakKat', 'gruplar']],
+    [['carpanSay', 'carpanMi'], ['ikiKural'], ['rakam'], ['asalCarpanlar', 'asalSec'], ['algoritma', 'algoritmaBas'], ['otobus', 'enBuyukPaket']],
+  ];
 
   const KONULAR = {
-    cokgen: { SORU: SORU_COKGEN, SIRA: SIRA_COKGEN, ad: 'Çokgen Parkuru', soru: 'çokgen sorusu', soruyu: 'çokgen sorusunu' },
+    cokgen: { SORU: SORU_COKGEN, SIRA: [SIRA_COKGEN], ad: 'Çokgen Parkuru', soru: 'çokgen sorusu', soruyu: 'çokgen sorusunu' },
     carpan: { SORU: SORU_CARPAN, SIRA: SIRA_CARPAN, ad: 'Çarpan Parkuru', soru: 'çarpan ve kat sorusu', soruyu: 'çarpan ve kat sorusunu' },
   };
   const K = KONULAR[KONU_ADI] || KONULAR.cokgen, SORU = K.SORU, SIRA = K.SIRA;
-  const soruUret = i => SORU[sec(SIRA[i])]();
+  // Seviye: açılan en yüksek seviye bu cihazda saklanır
+  const SEVIYE_SAY = SIRA.length, SV_KEY = 'hp-parkur-' + KONU_ADI, SV_AD = ['Kolay', 'Orta', 'Zor'];
+  const acikSeviye = () => { const v = +store.get(SV_KEY, 1); return Math.max(1, Math.min(SEVIYE_SAY, v || 1)); };
+  let seviye = acikSeviye();
+  const soruUret = i => SORU[sec(SIRA[seviye - 1][i])](SEVIYE_SAY > 1 ? seviye : undefined);
 
   // ---- Tabeladaki şekil ----
   function sekilCiz(f, x0, y0, b) { // b×b kutu (piksel)
@@ -323,7 +353,9 @@
       ctx.strokeStyle = '#2D2440'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(xc, ust); ctx.lineTo(xc, ust + sh * (n - 0.15)); ctx.stroke();
       ctx.textBaseline = 'middle'; ctx.font = `800 ${sh * 0.72}px "Baloo 2", sans-serif`;
       f.satir.forEach(([v, p], i) => { const y = ust + sh * (i + 0.5);
-        ctx.fillStyle = '#2D2440'; ctx.textAlign = 'right'; ctx.fillText(String(v), xc - b * 0.06, y);
+        ctx.textAlign = 'right';
+        if (i === f.gizliSol) { ctx.fillStyle = '#FFD84D'; ctx.fillRect(xc - b * 0.3, y - sh * 0.42, b * 0.25, sh * 0.84); ctx.fillStyle = '#E5484D'; ctx.fillText('?', xc - b * 0.14, y); }
+        else { ctx.fillStyle = '#2D2440'; ctx.fillText(String(v), xc - b * 0.06, y); }
         if (p === '') return; ctx.textAlign = 'left';
         if (i === f.gizli) { ctx.fillStyle = '#FFD84D'; ctx.fillRect(xc + b * 0.05, y - sh * 0.42, b * 0.2, sh * 0.84); ctx.fillStyle = '#E5484D'; ctx.fillText('?', xc + b * 0.11, y); }
         else { ctx.fillStyle = '#7B4FA8'; ctx.fillText(String(p), xc + b * 0.07, y); } });
@@ -667,9 +699,10 @@
     ctx.restore();
     // üst bilgi
     const pad = S * 0.3;
-    ctx.fillStyle = 'rgba(45,36,64,.72)'; ctx.fillRect(pad, pad, S * 5.6, S * 0.9);
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = `800 ${S * 0.46}px "Baloo 2", sans-serif`;
-    ctx.fillText(`🔓 ${kapiNo}/${KAPI}   ⏱ ${Math.floor(sure)} sn`, pad * 2, pad + S * 0.47);
+    ctx.textAlign = 'left'; ctx.font = `800 ${S * 0.46}px "Baloo 2", sans-serif`;
+    const ust = `${SEVIYE_SAY > 1 ? `Seviye ${seviye}   ` : ''}🔓 ${kapiNo}/${KAPI}   ⏱ ${Math.floor(sure)} sn`;
+    ctx.fillStyle = 'rgba(45,36,64,.72)'; ctx.fillRect(pad, pad, Math.max(S * 5.6, ctx.measureText(ust).width + pad * 2), S * 0.9);
+    ctx.fillStyle = '#fff'; ctx.fillText(ust, pad * 2, pad + S * 0.47);
     if (mesaj) {
       ctx.textAlign = 'center'; ctx.font = `800 ${S * 0.6}px "Baloo 2", sans-serif`;
       const mw = ctx.measureText(mesaj.yazi).width + S;
@@ -694,26 +727,35 @@
     kaplama.innerHTML = `<div class="pk-kart"><div class="pk-bas"><div class="pk-av">${AV ? avatarSvg(AV.t) : ''}</div><h2>${K.ad}</h2></div>
       <p class="pk-avnot">${AV && AV.kendi ? 'Parkurda <b>kendi avatarınla</b> koşacaksın!' : 'Kendi avatarını yap, parkurda onunla koş!'} <a href="avatarim.html">🎨 Avatarını ${AV && AV.kendi ? 'değiştir' : 'oluştur'}</a></p>
       <p>Tabeladaki <b>${K.soruyu}</b> çöz, <b>doğru cevap bloğuna alttan kafa at</b> ve kilitli kapıyı aç!</p>
+      ${SEVIYE_SAY > 1 ? `<div class="pk-sv" role="group" aria-label="Seviye seç">${SIRA.map((_, i) => { const n = i + 1, kilit = n > acikSeviye(); return `<button type="button" data-sv="${n}" class="${n === seviye ? 'on' : ''}" aria-pressed="${n === seviye}" ${kilit ? 'disabled' : ''}>${kilit ? '🔒 ' : ''}${n}. Seviye<small>${SV_AD[i]}</small></button>`; }).join('')}</div>` : ''}
       <ul><li>🔓 ${KAPI} kilitli kapı, ${KAPI} ${K.soru}</li><li>💡 Yanlış blokta <b>ipucu</b> çıkar, tekrar dene</li><li>🚩 Düşersen son kontrol noktasından devam</li><li>⭐ İlk denemede doğru cevaplar yıldız kazandırır</li></ul>
       <button class="btn btn-yellow pk-basla">▶ Başla</button></div>`;
-    kaplama.querySelector('.pk-basla').addEventListener('click', basla);
+    kaplama.querySelector('.pk-basla').addEventListener('click', () => basla());
+    kaplama.querySelectorAll('[data-sv]').forEach(b => b.addEventListener('click', () => {
+      seviye = +b.dataset.sv;
+      kaplama.querySelectorAll('[data-sv]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    }));
   }
-  function basla() {
+  function basla(yeni) {
+    if (yeni) seviye = yeni;
     avatarYukle();
     dunyaKur(); Object.assign(O, { x: 2, y: ZEMIN - O.h, vx: 0, vy: 0, yon: 1 });
-    sure = 0; ceza = 0; dusme = 0; kapiNo = 0; sonKontrol = { x: 2, y: ZEMIN }; parcacik = []; mesaj = { yazi: 'Hadi başla! ▶', renk: '#7B4FA8', t: 1.5 };
+    sure = 0; ceza = 0; dusme = 0; kapiNo = 0; sonKontrol = { x: 2, y: ZEMIN }; parcacik = []; mesaj = { yazi: SEVIYE_SAY > 1 ? `${seviye}. seviye: Hadi başla! ▶` : 'Hadi başla! ▶', renk: '#7B4FA8', t: 1.5 };
     stage.querySelector('.pk-sayac').textContent = 'Soru 0'; requestAnimationFrame(() => { stage.querySelector('.pk-sayac').textContent = 'Soru 1'; });
     kaplama.hidden = true; durum = 'oyun'; tuval.focus?.();
   }
   function bitir() {
     durum = 'bitti'; tus = { sol: false, sag: false, zipla: false };
     const toplam = Math.floor(sure), ilk = KAPI - dunya.kapilar.filter(g => g.bloklar.some(b => b.durum === 'yanlis')).length, yildiz = ilk === KAPI ? 3 : ilk >= KAPI - 2 ? 2 : 1;
+    const cok = SEVIYE_SAY > 1, sonraki = cok && seviye < SEVIYE_SAY ? seviye + 1 : 0;
+    if (sonraki > acikSeviye()) store.set(SV_KEY, sonraki);
     ses('tebrik'); try { confetti(); } catch (e) {}
     kaplama.hidden = false;
-    kaplama.innerHTML = `<div class="pk-kart"><div class="g-stars">${[1, 2, 3].map(k => `<span class="${k <= yildiz ? 'on' : ''}">★</span>`).join('')}</div>
-      <h2>Parkur tamam! 🏁</h2><p>İlk denemede doğru: <b>${ilk}/${KAPI}</b> · Süre: <b>${toplam} sn</b></p>
-      <div class="btns"><button class="btn btn-yellow pk-basla">↻ Yeni parkur</button><a class="btn btn-lilac" href="oyun-adasi.html">🏝️ Oyun Adası</a></div></div>`;
-    kaplama.querySelector('.pk-basla').addEventListener('click', basla);
+    kaplama.innerHTML = `<div class="pk-kart pk-son"><div class="g-stars">${[1, 2, 3].map(k => `<span class="${k <= yildiz ? 'on' : ''}">★</span>`).join('')}</div>
+      <h2>${!cok ? 'Parkur tamam! 🏁' : sonraki ? `${seviye}. seviye tamam! 🎉` : 'Bütün seviyeler tamam! 🏆'}</h2><p>İlk denemede doğru: <b>${ilk}/${KAPI}</b> · Süre: <b>${toplam} sn</b></p>
+      <div class="btns">${sonraki ? `<button class="btn btn-yellow pk-ileri">▶ ${sonraki}. seviyeye geç</button>` : ''}<button class="btn ${sonraki ? 'btn-ghost-dark' : 'btn-yellow'} pk-basla">↻ ${cok ? 'Tekrar oyna' : 'Yeni parkur'}</button><a class="btn btn-lilac" href="oyun-adasi.html">🏝️ Oyun Adası</a></div></div>`;
+    kaplama.querySelector('.pk-basla').addEventListener('click', () => cok && !sonraki ? giris() : basla()); // son seviyeden sonra seviye seçimine dön
+    const ileri = kaplama.querySelector('.pk-ileri'); if (ileri) ileri.addEventListener('click', () => basla(sonraki));
   }
 
   dunyaKur(); boyutla(); giris(); requestAnimationFrame(dongu);

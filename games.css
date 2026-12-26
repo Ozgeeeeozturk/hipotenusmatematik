@@ -2791,6 +2791,13 @@ button.fy-al-p.daire:disabled{border:3px solid #2E9E78;color:#1F7F5E;background:
 .pk-av{width:58px;height:58px;margin:0;flex:none}
 .pk-kart ul{gap:2px;font-size:.92rem;margin-bottom:10px}
 .pk-avnot{margin:4px 0 6px!important}
+.pk-sv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
+.pk-sv button{border:2px solid #D9BDF2;border-radius:12px;background:#fff;color:var(--ink);font:800 .95rem/1.2 'Baloo 2',cursive;padding:6px 4px;min-height:48px;cursor:pointer}
+.pk-sv small{display:block;font:700 .75rem 'Nunito',sans-serif;color:var(--muted)}
+.pk-sv button.on{background:var(--yellow);border-color:#D9A400}
+.pk-sv button.on small{color:var(--ink)}
+.pk-sv button:disabled{background:#F1EDF6;border-color:#E2DAEE;color:#7A7088;cursor:not-allowed}
+@media (max-width:700px){.pk-kart h2{font-size:1.25rem;line-height:1.2}.pk-kart{width:calc(100% - 16px);padding:10px}.pk-son .g-stars{font-size:1.7rem;line-height:1;margin:0 0 4px}.pk-son p{font-size:.85rem;margin-bottom:6px}.pk-son .btns{gap:8px}.pk-son .btns .btn{padding:8px 10px;font-size:.85rem;min-height:44px}.pk-son .pk-ileri{flex:1 0 100%;justify-content:center;text-align:center;font-size:1rem!important}}
 /* Oyun Adası paneli: satır listesi (her oyun bir satır, Başla sağda) */
 .oa-patika{max-width:720px;gap:10px;padding-top:18px}
 .oa-patika::before{display:none}
