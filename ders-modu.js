@@ -7,11 +7,13 @@
   const ses = ad => { try { Ses.cal(ad); } catch (e) {} };
   const DUR = ['Çoğu yaptı', 'Yarısı yaptı', 'Azı yaptı'];
   let D = null, adim = -1, saat = null, notAcik = false;
+  let sayim = null; // kâğıt kartlarla sayım: { kod, bag, telefon, kam, cevap: [soru başına { kartNo: harf }] }
   let bilet = []; // çıkış biletinde öğretmenin işaretlediği sınıf durumu (0, 1, 2)
 
   const toplam = d => d.adimlar.reduce((t, a) => t + a.dk, 0);
   const adres = () => { try { history.replaceState(null, '', D ? `?ders=${D.id}${adim >= 0 ? `&adim=${adim + 1}` : ''}` : location.pathname); } catch (e) {} };
-  const durdur = () => { clearInterval(saat); saat = null; };
+  const durdur = () => { clearInterval(saat); saat = null; if (sayim && sayim.kam) { sayim.kam.kapat(); sayim.kam = null; } };
+  const kartBirak = () => { if (!sayim) return; if (sayim.kam) sayim.kam.kapat(); if (sayim.bag) { const b = sayim.bag; b.gonder({ t: 'son' }); setTimeout(() => b.kapat(), 600); } sayim = null; };
 
   function liste() {
     D = null; adim = -1; durdur(); kok.classList.remove('dm-ders'); adres();
@@ -21,13 +23,13 @@
   }
 
   function kart(d) {
-    D = d; adim = -1; bilet = []; durdur(); kok.classList.remove('dm-ders'); adres();
+    D = d; adim = -1; bilet = []; durdur(); kartBirak(); kok.classList.remove('dm-ders'); adres();
     const kagit = d.adimlar.find(a => a.tur === 'kagit');
     root.innerHTML = `<article class="dm-kart">
       <small class="dm-kod">${d.sinif}. Sınıf · ${d.konu} · ${d.kod}</small>
       <h1>${d.ad}</h1><p class="dm-cikti">🎯 ${d.cikti}</p>
       <ol class="dm-akis">${d.adimlar.map((a, i) => `<li><button data-a="${i}"><span class="dm-ik">${a.ik}</span><span><b>${a.ad}</b><small>${a.alt}</small></span><em>${a.dk} dk</em></button></li>`).join('')}</ol>
-      <div class="dm-hazir"><b>Derse gelmeden</b><ul>${d.hazirlik.map(h => `<li>${h}</li>`).join('')}</ul>${kagit ? `<a class="kz-mini" href="${kagit.pdf}" target="_blank" rel="noopener">🖨️ Çalışma kâğıdını aç</a>` : ''}</div>
+      <div class="dm-hazir"><b>Derse gelmeden</b><ul>${d.hazirlik.map(h => `<li>${h}</li>`).join('')}<li>İsterseniz <a href="canli-sinif.html">cevap kartlarını</a> dağıtın: çıkış biletini telefonunuz saysın.</li></ul>${kagit ? `<a class="kz-mini" href="${kagit.pdf}" target="_blank" rel="noopener">🖨️ Çalışma kâğıdını aç</a>` : ''}</div>
       <button class="btn btn-yellow dm-basla" id="dmBasla">▶ Dersi başlat · ${toplam(d)} dk</button></article>`;
     root.querySelector('#dmBasla').addEventListener('click', () => git(0));
     root.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => git(+b.dataset.a)));
@@ -124,24 +126,49 @@
   // ---------- 5. Çıkış bileti ----------
   function biletAdim(k, a) {
     let i = 0, acik = false;
+    const cev = () => (sayim && sayim.cevap[i]) || {}, adet = () => Object.keys(cev()).length;
+    const duyur = () => { if (sayim && sayim.bag) sayim.bag.gonder({ t: 'soru', id: i, no: i + 1, toplam: a.sorular.length, acik }); };
+    const canli = () => { const e = k.querySelector('#dmKartSay'); if (e) e.innerHTML = kartDurum(); };
+    const kartDurum = () => `${sayim.telefon ? '🔗 Telefon bağlı' : sayim.kam ? '📷 Kamera açık' : '⏳ Telefon bekleniyor'} · <b>${adet()} kart okundu</b>`;
+    // Cevaplar geldikçe yalnızca sayı görünür; dağılım cevap açılınca (öğrenciler birbirine bakmasın)
+    const al = (n, c) => { if (acik && n === i) return; sayim.cevap[n] = c; canli(); };
+    function kartAc() {
+      sayim = { kod: KartKamera.kodUret(), cevap: [], telefon: false, kam: null };
+      sayim.bag = KartKamera.kanal(sayim.kod, m => {
+        if (!sayim) return;
+        if (m.t === 'merhaba') { sayim.telefon = true; duyur(); ciz(); } else if (m.t === 'cevap' && m.id === i) al(i, KartKamera.temiz(m.c));
+      }, s => { if (sayim) { sayim.sorun = s === 'hata'; canli(); } });
+      ciz();
+    }
+    async function kamera() { const yer = k.querySelector('#dmKamera'); if (!yer || sayim.kam) return; const n = i, x = await KartKamera.ac(yer, c => { if (sayim) al(n, c); }); if (sayim && !acik && i === n && k.isConnected) { sayim.kam = x; canli(); } else x.kapat(); }
+    const kartHtml = () => !sayim ? '<button class="kz-mini" data-kart>📷 Kartlarla say</button>'
+      : `<div class="dm-kartlar">${sayim.telefon ? '' : `<p>Telefonda <b>hipotenusmatematik.com/canli-sinif.html</b> açın, kodu yazın: <strong>${sayim.kod.slice(0, 3)} ${sayim.kod.slice(3)}</strong></p><button class="kz-mini" data-kam>Bu cihazın kamerasını kullan</button>`}<div id="dmKamera"></div><p id="dmKartSay" aria-live="polite">${kartDurum()}</p></div>`;
     const ciz = () => {
-      const s = a.sorular[i], son = i === a.sorular.length - 1;
+      if (!k.isConnected) return;
+      if (sayim && sayim.kam) { sayim.kam.kapat(); sayim.kam = null; }
+      const s = a.sorular[i], son = i === a.sorular.length - 1, d = sayim ? KartKamera.dagilim(cev()) : null, var_ = adet() > 0;
       k.innerHTML = `<div class="dm-soru dm-bilet"><small>${i + 1} / ${a.sorular.length}</small><h2>${s.s}</h2>
-        <ol>${s.sec.map(([y, n], j) => `<li class="${acik ? (j === s.d ? 'iyi' : 'soluk') : ''}"><b>${'ABCD'[j]}</b><span>${y}${acik ? `<small>${n}</small>` : ''}</span></li>`).join('')}</ol>
-        ${acik ? `<p class="dm-sinif">Sınıfta durum nasıl?</p><div class="dm-durum">${DUR.map((d, j) => `<button data-d="${j}" class="d${j}${bilet[i] === j ? ' on' : ''}" aria-pressed="${bilet[i] === j}">${['😀', '🤔', '😟'][j]} ${d}</button>`).join('')}</div>${son ? '' : '<div class="dm-dugme"><button class="btn btn-mint" data-i>Sonraki soru ›</button></div>'}`
-        : '<div class="dm-dugme"><button class="btn btn-lilac" data-c>👀 Cevabı göster</button></div>'}</div>`;
-      k.querySelector('[data-c]')?.addEventListener('click', () => { acik = true; ses('dogru'); ciz(); });
-      k.querySelector('[data-i]')?.addEventListener('click', () => { i++; acik = false; ciz(); });
+        <ol>${s.sec.map(([y, n], j) => `<li class="${acik ? (j === s.d ? 'iyi' : 'soluk') : ''}"><b>${'ABCD'[j]}</b><span>${y}${acik ? `<small>${n}</small>` : ''}</span>${acik && var_ ? `<em class="dm-kac" aria-label="${d[j]} öğrenci">${d[j]} 👤</em>` : ''}</li>`).join('')}</ol>
+        ${acik ? `<p class="dm-sinif">${var_ ? `${adet()} karttan ${d[s.d]} doğru` : 'Sınıfta durum nasıl?'}</p><div class="dm-durum">${DUR.map((x, j) => `<button data-d="${j}" class="d${j}${bilet[i] === j ? ' on' : ''}" aria-pressed="${bilet[i] === j}">${['😀', '🤔', '😟'][j]} ${x}</button>`).join('')}</div>${son ? '' : '<div class="dm-dugme"><button class="btn btn-mint" data-i>Sonraki soru ›</button></div>'}`
+        : `${kartHtml()}<div class="dm-dugme"><button class="btn btn-lilac" data-c>👀 Cevabı göster</button></div>`}</div>`;
+      k.querySelector('[data-kart]')?.addEventListener('click', kartAc);
+      k.querySelector('[data-kam]')?.addEventListener('click', e => { e.currentTarget.hidden = true; sayim.yerel = true; kamera(); });
+      k.querySelector('[data-c]')?.addEventListener('click', () => {
+        acik = true; const n = adet(), o = n ? KartKamera.dagilim(cev())[s.d] / n : 0; if (n) bilet[i] = o >= .7 ? 0 : o >= .4 ? 1 : 2;
+        ses('dogru'); duyur(); ciz();
+      });
+      k.querySelector('[data-i]')?.addEventListener('click', () => { i++; acik = false; duyur(); ciz(); if (sayim && sayim.yerel && !sayim.telefon) { k.querySelector('[data-kam]').hidden = true; kamera(); } });
       k.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { bilet[i] = +b.dataset.d; ciz(); }));
     };
-    ciz();
+    duyur(); ciz();
   }
 
   function bitti() {
+    const cev = sayim ? sayim.cevap : []; kartBirak();
     kok.classList.remove('dm-ders'); ses('tebrik');
     const sorular = D.adimlar.find(a => a.tur === 'bilet').sorular, zor = sorular.filter((_, i) => bilet[i] > 0), isaretli = sorular.some((_, i) => bilet[i] !== undefined);
     root.innerHTML = `<article class="dm-kart dm-son"><div class="dm-kupa">🎉</div><h1>Ders tamamlandı</h1><p class="dm-cikti">${D.ad} · ${D.kod}</p>
-      ${isaretli ? `<ul class="dm-ozet">${sorular.map((s, i) => `<li><span>${s.ad}</span><b class="d${bilet[i] ?? ''}">${bilet[i] === undefined ? 'İşaretlenmedi' : DUR[bilet[i]]}</b></li>`).join('')}</ul>` : ''}
+      ${isaretli ? `<ul class="dm-ozet">${sorular.map((s, i) => `<li><span>${s.ad}</span><b class="d${bilet[i] ?? ''}">${bilet[i] === undefined ? 'İşaretlenmedi' : DUR[bilet[i]]}${cev[i] && Object.keys(cev[i]).length ? ` · ${KartKamera.dagilim(cev[i])[s.d]}/${Object.keys(cev[i]).length}` : ''}</b></li>`).join('')}</ul>` : ''}
       ${!isaretli ? '' : zor.length ? `<div class="dm-hazir"><b>Sonraki derse bununla başlayın</b><ul>${zor.map(s => `<li>${s.ad}: <a href="${s.oneri[1]}">${s.oneri[0]}</a></li>`).join('')}</ul></div>` : '<div class="dm-hazir"><b>Sınıf hazır, sonraki konuya geçebilirsiniz.</b></div>'}
       <div class="dm-dugme"><a class="btn btn-yellow" href="takip.html">📚 Ödev ver</a><a class="btn btn-lilac" href="kazanimlar.html?sinif=${D.sinif}">📋 Öğretmen Masası</a><button class="kz-mini" id="dmBas">↻ Baştan</button></div></article>`;
     root.querySelector('#dmBas').addEventListener('click', () => kart(D));
