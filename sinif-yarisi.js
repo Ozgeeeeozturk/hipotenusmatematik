@@ -1,5 +1,5 @@
 /* Sınıfça Yarış (tahta ekranı). İki kullanım:
-   - Kendi cihazlarıyla: öğrenciler katil.html'den kod ve takma adla girer, puan doğruluk + biraz hız.
+   - Kendi cihazlarıyla: öğrenciler Hipotenüs uygulamasındaki Oyuna Katıl ekranından (katil.html) kod ve takma adla girer, puan doğruluk + biraz hız.
    - Takımlarla: 2-4 takım tahtada sırayla cevaplar; bilemezse soru sıradaki takıma yarım puanla geçer. */
 (function () {
   initPage();
@@ -21,7 +21,7 @@
     kok.classList.remove('dm-ders');
     root.innerHTML = `<article class="dm-kart yr-giris"><small class="dm-kod">${set.sinif}. Sınıf · ${set.konu}</small><h1>${set.ik} Sınıfça Yarış: ${set.ad}</h1><p class="dm-cikti">${set.sorular.length} soru. Soru tahtada çıkar, bütün sınıf cevaplar.</p>
       ${m ? `<p class="yr-uyari" role="alert">${m}</p>` : ''}
-      <div class="yr-sec"><button id="yrCihaz"><span>📱</span><b>Kendi cihazlarıyla</b><small>Öğrenciler tahtadaki kodla telefon, tablet ya da bilgisayardan katılır.</small></button>
+      <div class="yr-sec"><button id="yrCihaz"${Yaris.CIHAZLI ? '' : ' disabled'}><span>📱</span><b>Kendi cihazlarıyla</b><small>${Yaris.CIHAZLI ? 'Öğrenciler tahtadaki kodla Hipotenüs uygulamasından katılır.' : 'Hipotenüs uygulamasının yeni sürümüyle açılacak.'}</small></button>
       <div><span>👥</span><b>Takımlarla tahtada</b><small>Öğrencide cihaz gerekmez. Takımlar sırayla tahtaya dokunur.</small><p>${[2, 3, 4].map(n => `<button class="btn btn-lilac" data-n="${n}">${n} takım</button>`).join('')}</p></div></div></article>`;
     root.querySelector('#yrCihaz').addEventListener('click', lobi);
     root.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => takimBasla(+b.dataset.n)));
@@ -50,7 +50,7 @@
       }
     });
     kok.classList.add('dm-ders'); addEventListener('beforeunload', uyar);
-    sahne(`${ust('Oyuna katılın')}<section class="yr-lobi"><div class="yr-kod"><p>Adrese girin:<b>hipotenusmatematik.com/katil</b></p><p>Kodu yazın:<strong>${kod.slice(0, 3)} ${kod.slice(3)}</strong></p></div>${Yaris.karekod(`https://hipotenusmatematik.com/katil.html?k=${kod}`)}</section>
+    sahne(`${ust('Oyuna katılın')}<section class="yr-lobi"><div class="yr-kod"><p>Hipotenüs uygulamasını açın:<b>🎮 Oyuna Katıl’a basın</b></p><p>Kodu yazın:<strong>${kod.slice(0, 3)} ${kod.slice(3)}</strong></p></div><figure class="yr-indir">${Yaris.karekod('https://hipotenusmatematik.com/katil.html')}<figcaption>Uygulama yoksa okutup indirin</figcaption></figure></section>
       <section class="yr-gelen"><p id="yrSay" aria-live="polite">Bağlanıyor…</p><div id="yrAd"></div></section><footer class="yr-alt"><small>Uygun olmayan adı silmek için üstüne dokunun.</small><button class="btn btn-yellow" id="yrBasla" disabled>▶ Oyunu başlat</button></footer>`);
     root.querySelector('#yrBasla').addEventListener('click', () => soruAc(0));
   }

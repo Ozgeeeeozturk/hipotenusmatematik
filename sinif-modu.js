@@ -38,6 +38,10 @@
   let g = [5, 6, 7, 8].includes(+q.get('sinif')) ? +q.get('sinif') : ([5, 6, 7, 8].includes(store.get('hip_kz_grade', 5)) ? store.get('hip_kz_grade', 5) : 5);
   let no = +q.get('hafta'), bolum = BOLUM.some(b => b[0] === q.get('bolum')) ? q.get('bolum') : 'kazanim';
   if (!haftalar(g).some(w => w.no === no)) no = buHafta(g);
+  // Hazır 40 dakikalık dersi olan haftada menünün başında "Dersi başlat" çıkar
+  const dersler = () => DERSLER.filter(d => d.sinif === g && d.haftalar.includes(no)).map(d => ({ ad: d.ad, alt: `${d.konu} · 40 dakika`, ik: '▶️', href: `ders-modu.html?gomulu=1&ders=${d.id}` }));
+  const menu = () => (dersler().length ? [['basla', '▶', 'Dersi başlat']] : []).concat(BOLUM);
+  if (q.get('bolum') === 'basla') bolum = 'basla';
   const W = () => haftalar(g).find(w => w.no === no);
   const TR = s => String(s).toLocaleUpperCase('tr');
 
@@ -49,7 +53,6 @@
       const kart = s => { const [ad, ek] = s.split('?'), o = BUILTIN_GAMES.find(x => x.href === ad + '.html'); return o && { ad: o.title, alt: o.text, ik: o.icon, href: `${o.href}?gomulu=1${ek ? '&' + ek : ''}` }; };
       const L = sec.map(kart).filter(Boolean);
       if (!K.length) BUILTIN_GAMES.filter(o => o.grades.includes(g) && temalar.includes(typeof gameUnit === 'function' ? gameUnit(o, g) : o.unit) && !/[?#]/.test(o.href) && /Oyun|Yarışma|Hız|Soru/.test(o.type) === (tur === 'oyun')).forEach(o => L.push(kart(o.href.replace('.html', ''))));
-      if (tur === 'ders') DERSLER.filter(d => d.sinif === g && d.haftalar.includes(no)).reverse().forEach(d => L.unshift({ ad: d.ad, alt: `${d.konu} · 40 dakikalık hazır ders`, ik: '▶️', href: `ders-modu.html?gomulu=1&ders=${d.id}` }));
       return L;
     }
     if (tur === 'kagit' || tur === 'set') return WORKSHEETS.filter(s => (s.tur === 'set') === (tur === 'set') && (K.length ? sec.includes(s.pdf.replace(/^materyal\/|\.pdf$/g, '')) : (s.grades || [s.grade]).includes(g) && temalar.includes(s.unit))).map(s => ({ ad: s.title, alt: s.info, pdf: s.pdf, resim: s.thumb }));
@@ -78,7 +81,7 @@
       const L = [...icerik('oyun'), ...icerik('kagit')];
       k.innerHTML = `<div class="sm-yazi"><h2>Bu haftanın ödevi</h2>${L.length ? `<p>Bu hafta ödev olarak verebilecekleriniz:</p><ul>${L.map(x => `<li>${x.ik || '📝'} ${esc(x.ad)}</li>`).join('')}</ul>` : ''}<p><a class="btn btn-yellow" href="takip.html">📚 Sınıfıma ödev ver</a></p></div>`;
     } else {
-      const L = icerik(bolum);
+      const L = bolum === 'basla' ? dersler() : icerik(bolum);
       if (!L.length) k.innerHTML = bos(ADLAR[bolum]);
       else if (L.length === 1) ac(k, L[0], true);
       else {
@@ -88,16 +91,16 @@
     }
   }
   function ciz() {
-    const L = haftalar(g);
+    const L = haftalar(g); if (!menu().some(b => b[0] === bolum)) bolum = 'kazanim';
     root.innerHTML = `<div class="sm"><header class="sm-ust">
         <div class="sm-sec"><select id="smSinif" aria-label="Sınıf">${[5, 6, 7, 8].map(x => `<option value="${x}"${x === g ? ' selected' : ''}>${x}. Sınıf</option>`).join('')}</select><select id="smHafta" aria-label="Hafta">${L.map(w => `<option value="${w.no}"${w.no === no ? ' selected' : ''}>${w.no}. Hafta · ${esc(String(w.tarih).replace(/^[:\s]+/, ''))}</option>`).join('')}</select></div>
         <h1>Sınıf Modu</h1>
-        <div class="sm-sag"><button class="kz-mini" id="smTam">⛶ Tam ekran</button><a class="dm-cik" href="kazanimlar.html" aria-label="Sınıf Modu'ndan çık">✕</a></div></header>
-      <nav class="sm-menu" aria-label="Bölümler">${BOLUM.map(([id, ik, ad]) => `<button data-b="${id}"${id === bolum ? ' class="on" aria-current="page"' : ''}><span aria-hidden="true">${ik}</span>${ad}</button>`).join('')}</nav>
+        <div class="sm-sag"><button class="kz-mini" id="smTam">⛶ Tam ekran</button><a class="dm-cik" href="index.html" aria-label="Sınıf Modu'ndan çık">✕</a></div></header>
+      <nav class="sm-menu" aria-label="Bölümler">${menu().map(([id, ik, ad]) => `<button data-b="${id}" class="${id === 'basla' ? 'basla ' : ''}${id === bolum ? 'on' : ''}"${id === bolum ? ' aria-current="page"' : ''}><span aria-hidden="true">${ik}</span>${ad}</button>`).join('')}</nav>
       <section class="sm-icerik" id="smIcerik"></section></div>`;
     const yaz = () => { try { history.replaceState(null, '', `?sinif=${g}&hafta=${no}&bolum=${bolum}`); } catch (e) {} };
     root.querySelector('#smSinif').addEventListener('change', e => { g = +e.target.value; no = buHafta(g); ciz(); });
-    root.querySelector('#smHafta').addEventListener('change', e => { no = +e.target.value; yaz(); goster(); });
+    root.querySelector('#smHafta').addEventListener('change', e => { no = +e.target.value; ciz(); root.querySelector('#smHafta').focus(); });
     root.querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', () => { bolum = b.dataset.b; root.querySelectorAll('[data-b]').forEach(x => { x.classList.toggle('on', x === b); x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); }); yaz(); goster(); }));
     const T = root.querySelector('#smTam'), d = document; if (!d.documentElement.requestFullscreen) T.hidden = true;
     T.addEventListener('click', () => (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}));

@@ -3,6 +3,9 @@
    İki kanal: tahtadan öğrencilere (yaris-KOD-t) ve öğrencilerden tahtaya (yaris-KOD-o). Öğrenci ikinciyi dinlemez,
    böylece bir cevap bütün cihazlara dağılmaz ve başkasının cevabı görünmez. */
 const Yaris = (() => {
+  // Öğrenci yalnızca Hipotenüs uygulamasından katılır. Katılım ekranı uygulamaya 1.4 ile geliyor:
+  // 1.4 mağazada yayınlanınca SURUM_CIKTI true yapılacak, o zamana kadar sitede yalnızca takımlı oyun açık.
+  const SURUM_CIKTI = false, CIHAZLI = SURUM_CIKTI || IS_APP;
   const varMi = () => typeof sb !== 'undefined' && !!sb;
   const ad = (kod, y) => `yaris-${kod}-${y}`;
   function dinle(kod, y, gelen, durum) {
@@ -71,5 +74,5 @@ const Yaris = (() => {
     const A = kare(metin); if (!A) return ''; let d = ''; A.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x} ${y}h1v1h-1z`; }));
     return `<svg class="yr-qr" viewBox="-4 -4 37 37" role="img" aria-label="Katılım karekodu"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path d="${d}" fill="#2D2440" shape-rendering="crispEdges"/></svg>`;
   }
-  return { varMi, dinle, ilet, kodUret, kimlik, temizAd, karistir, sekil, kare, karekod };
+  return { CIHAZLI, varMi, dinle, ilet, kodUret, kimlik, temizAd, karistir, sekil, kare, karekod };
 })();

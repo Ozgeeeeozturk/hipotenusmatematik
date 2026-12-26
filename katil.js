@@ -1,4 +1,4 @@
-/* Sınıfça Yarış (öğrenci ekranı): kod + takma ad, sonra yalnızca cevap düğmeleri. Üyelik gerekmez, hiçbir şey kaydedilmez. */
+/* Sınıfça Yarış (öğrenci ekranı): yalnızca Hipotenüs uygulamasında çalışır. Kod + takma ad, sonra cevap düğmeleri. Üyelik gerekmez, hiçbir şey kaydedilmez. */
 (function () {
   initPage();
   const root = document.getElementById('ders'), H = 'ABCD', K = 'hip_yaris';
@@ -11,9 +11,9 @@
   function giris(m) {
     kes(); ben = null; document.documentElement.classList.remove('dm-ders'); const k = new URLSearchParams(location.search).get('k') || '';
     root.innerHTML = `<article class="dm-kart yk-giris"><h1>🎮 Oyuna katıl</h1>${m ? `<p class="yr-uyari" role="alert">${m}</p>` : ''}
-      <form><label>Tahtadaki kod<input name="kod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" value="${/^\d{6}$/.test(k) ? k : ''}" required></label><label>Takma adın<input name="ad" autocomplete="off" maxlength="14" placeholder="Örn. Kaplan" required></label><small>Soyadını yazma. Takma adın oyun bitince silinir.</small><button class="btn btn-yellow">Katıl</button></form></article>`;
+      <form><label>Tahtadaki kod<input name="kod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" value="${/^\d{6}$/.test(k) ? k : ''}" required></label><label>Takma adın<input name="ad" autocomplete="off" maxlength="14" placeholder="Örn. Kaplan" value="${esc(store.get('hip_takma', ''))}" required></label><small>Soyadını yazma. Takma adın oyun bitince silinir.</small><button class="btn btn-yellow">Katıl</button></form></article>`;
     const f = root.querySelector('form'); if (f.kod.value) f.ad.focus();
-    f.addEventListener('submit', e => { e.preventDefault(); const kod = f.kod.value.replace(/\D/g, ''), ad = Yaris.temizAd(f.ad.value); if (kod.length !== 6) return giris('Kod 6 rakamdan oluşur.'); if (!ad) return giris('Bir takma ad yaz.'); katil({ kod, ad, id: Yaris.kimlik() }); });
+    f.addEventListener('submit', e => { e.preventDefault(); const kod = f.kod.value.replace(/\D/g, ''), ad = Yaris.temizAd(f.ad.value); if (kod.length !== 6) return giris('Kod 6 rakamdan oluşur.'); if (!ad) return giris('Bir takma ad yaz.'); store.set('hip_takma', ad); katil({ kod, ad, id: Yaris.kimlik() }); });
   }
   function katil(b) {
     if (!Yaris.varMi()) return giris('Bağlantı kurulamadı. İnterneti kontrol et.');
@@ -52,6 +52,14 @@
       const r = (m.r || {})[ben.id] || [0, 0, 0]; yaz(null); if (r[0] && r[0] < 4) { ses('tebrik'); try { confetti(); } catch (e) {} }
       kutu(`${ust('')}<div class="yk-orta iyi"><span>${['🏁', '🥇', '🥈', '🥉'][r[0]] || '🏁'}</span><p class="yk-buyuk">${r[0] ? `${r[0]}. oldun!` : 'Oyun bitti'}</p><p><b>${r[2]} / ${m.toplam}</b> doğru · ${r[1]} puan</p><a class="btn btn-yellow" href="katil.html">Yeni oyuna katıl</a></div>`);
     }
+  }
+  // Uygulama arka plandan dönünce güncel soruyu yeniden iste
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ben && ben.girdi && hal && hal.asama !== 'son') Yaris.ilet(ben.kod, { t: 'gir', id: ben.id, ad: ben.ad }); });
+  // Siteden katılım yok: tarayıcıda açan öğrenci uygulamaya yönlendirilir
+  if (!IS_APP) {
+    const android = /Android/i.test(navigator.userAgent);
+    root.innerHTML = `<article class="dm-kart yk-indir"><span aria-hidden="true">🎮</span><h1>Oyuna uygulamadan katılınır</h1>${!Yaris.CIHAZLI ? '<p>Bu özellik Hipotenüs uygulamasının yeni sürümüyle geliyor.</p>' : android ? '<p>Hipotenüs’ün Android uygulaması yakında Google Play’de.</p>' : '<p>Hipotenüs uygulamasını indir, aç ve <b>Oyuna Katıl</b>’a bas. Uygulama sende varsa güncel olduğundan emin ol.</p><a class="btn btn-yellow" href="https://apps.apple.com/tr/app/hipoten%C3%BCs/id6834816946" target="_blank" rel="noopener">App Store’dan indir</a>'}</article>`;
+    return;
   }
   const eski = oku(), k = new URLSearchParams(location.search).get('k');
   if (eski && eski.kod && (!k || k === eski.kod)) katil({ kod: eski.kod, ad: eski.ad, id: eski.id }); else giris();

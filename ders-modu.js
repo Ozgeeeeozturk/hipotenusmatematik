@@ -118,7 +118,7 @@
 
   // ---------- 4. Çalışma kâğıdı ----------
   function kagit(k, a) {
-    k.innerHTML = `<div class="dm-kagit"><a href="${a.pdf}" target="_blank" rel="noopener"><img src="${a.resim}" alt="Çalışma kâğıdı önizlemesi"></a><div><h2>Kâğıtları dağıtın</h2><p>Öğrenciler ${a.alt.split(',')[0]} üzerinde <b>bireysel</b> çalışır. Bitiren, sıra arkadaşıyla cevabını karşılaştırır.</p><a class="btn btn-lilac" href="${a.pdf}" target="_blank" rel="noopener">🖨️ Aç / yazdır</a><p class="dm-ufak">Kâğıt dağıtamıyorsanız açıp tahtaya yansıtın.</p></div></div>`;
+    k.innerHTML = `<div class="dm-kagit"><a href="${a.pdf}" target="_blank" rel="noopener"><img src="${a.resim}" alt="Çalışma kâğıdı önizlemesi"></a><div><h2>Kâğıtları dağıtın</h2><p>Öğrenciler soruları <b>bireysel</b> çözer. Bitiren, sıra arkadaşıyla cevabını karşılaştırır.</p><a class="btn btn-lilac" href="${a.pdf}" target="_blank" rel="noopener">🖨️ Aç / yazdır</a><p class="dm-ufak">Kâğıt dağıtamıyorsanız açıp tahtaya yansıtın.</p></div></div>`;
   }
 
   // ---------- 5. Çıkış bileti ----------

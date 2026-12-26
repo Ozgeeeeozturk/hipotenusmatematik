@@ -694,6 +694,8 @@ function renderPersonal() {
 function selamCiz(u) {
   const av = document.getElementById('selamAv'), bas = document.getElementById('selamBaslik'), alt = document.getElementById('selamAlt'), uc = document.getElementById('selamUcuncu');
   if (!av || !bas) return;
+  // Sınıf Modu kartı: öğretmene ve giriş yapmamış olana görünür (okul tahtasında çoğu zaman giriş yapılmaz), öğrenciye görünmez
+  const sm = document.getElementById('sinifModuKart'); if (sm) sm.hidden = !!u && u.role !== 'ogretmen';
   if (!av.dataset.logo) av.dataset.logo = av.innerHTML;
   if (!u) {
     av.innerHTML = av.dataset.logo; av.classList.remove('kisi');
@@ -1068,8 +1070,10 @@ window.hpGeriAda = function () {
       <div class="ck-siniflar">${[5, 6, 7, 8].map(s => `<a href="sinif.html?s=${s}" class="ck-sinif"><b>${s}.</b>Sınıf</a>`).join('')}</div>
       <hr>
       ${satir('oyun-adasi.html', '🏝️', 'Oyun Adası')}
+      ${IS_APP ? satir('katil.html', '🎮', 'Oyuna Katıl') : ''}
       ${satir('oyunlar.html', '🎲', 'Oyunlar')}
       ${satir('materyaller.html', '📐', 'Sınıf İçi Materyaller')}
+      ${!u || u.role === 'ogretmen' ? satir('sinif-modu.html', '🏫', 'Sınıf Modu') : ''}
       ${satir('kazanimlar.html', '📋', 'Öğretmen Masası')}
       ${satir('matematik-tarihi.html', '🎬', 'Matematik Tarihi')}
       ${u ? `<hr>${u.role === 'ogretmen'
