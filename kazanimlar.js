@@ -83,6 +83,7 @@
 
 
 
+    const ders = (typeof DERSLER !== 'undefined' ? DERSLER : []).filter(x => x.sinif === grade && x.haftalar.includes(week));
     root.innerHTML = `
       <div class="kz-grades kz-grades-ust" role="tablist" aria-label="Sınıf">${GRADES.map(g => `<button class="chip" role="tab" data-g="${g}" aria-pressed="${g === grade}">${g}. Sınıf</button>`).join('')}</div>
       <section class="kz-panel kz-nokta">
@@ -96,6 +97,7 @@
       </section>
       ${week !== now ? `<div class="kz-jump"><button class="kz-mini" id="kzNow">📍 Bu haftaya dön (${now}. hafta)</button></div>` : ''}
       ${special}
+      ${ders.map(x => `<a class="dm-davet" href="ders-modu.html?ders=${x.id}"><span>▶</span><span><b>Dersi başlat: ${esc(x.ad)}</b><small>${esc(x.konu)} · 40 dakika hazır akış</small></span></a>`).join('')}
       <article class="kz-card" id="kzCard">
         <p class="kz-print-title">${grade}. Sınıf Matematik · ${w.no}. Hafta (${esc(w.tarih || '')})</p>
         ${bolum('tema', 'y', '📘', 'Ünite/Tema', (w.tema || []).map(t => maarif ? temaName(grade, t) : t).join(', '),

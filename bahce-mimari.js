@@ -338,5 +338,7 @@
     goster();
   }
 
-  giris();
+  // Ders Modu ve doğrudan bağlantı: ?sekme=1..5 ilgili keşif sekmesini açar
+  const ilkSekme = +new URLSearchParams(location.search).get('sekme');
+  if (ilkSekme >= 1 && ilkSekme <= SEKME.length) kesif(ilkSekme - 1); else giris();
 })();

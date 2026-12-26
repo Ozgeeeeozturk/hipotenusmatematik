@@ -12,6 +12,7 @@ const Ses = (() => {
   const ETIKET = { hepsi: ['🔊', 'Ses: müzik ve efektler açık'], efekt: ['🔉', 'Ses: yalnızca efektler (müzik kapalı)'], sessiz: ['🔇', 'Ses kapalı'] };
   let durum = (typeof store !== 'undefined' && store.get('hip_ses', 'hepsi')) || 'hepsi';
   if (!DURUMLAR.includes(durum)) durum = 'hepsi';
+  if (durum === 'hepsi' && (document.documentElement.classList.contains('gomulu') || document.getElementById('ders'))) durum = 'efekt'; // derste arka plan müziği çalmaz
   let ctx = null, ana = null, efektK = null, muzikK = null, muzikAcik = false, zamanlayici = null, sonrakiVurus = 0, vurus = 0;
 
   function baglam() {

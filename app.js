@@ -1,5 +1,8 @@
 /* ================= Hipotenüs ortak betik ================= */
 
+// Ders Modu içinde açılan etkinlik: üst çubuk ve başlık gizlenir (games.css: .gomulu)
+if (window.self !== window.top && /[?&]gomulu=1\b/.test(location.search)) document.documentElement.classList.add('gomulu');
+
 // ---- ⚔️ Düello: iki öğrenciye aynı sorular gelsin diye oyun sayfası ?duello=…&tohum=… ile açılınca
 // Math.random tohumlu (mulberry32) olur. Süs efektleri (konfeti) gerçek rastgeleyi kullanır.
 (function () {
