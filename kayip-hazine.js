@@ -130,10 +130,10 @@
   // ---- 3) İzle: noktalar çoğalır, birleşip çember olur ----
   function izle(acilar) {
     const u = 32, KARE = [[8, '8 nokta buldun.'], [16, 'Aralarına yenilerini koyalım: 16 nokta.'], [36, '36 nokta… Hepsi kediye 5 adım uzakta.'], [72, '72 nokta… Şekli görüyor musun?'], [160, 'Aralarında boşluk kalmıyor…']];
-    const svg = sahne(2, `<p class="kh-soru" id="khMetin" aria-live="polite"></p><div class="kh-dugmeler" id="khAlt"></div>`, 'Noktalar çoğalıp çember oluşturuyor');
-    const metin = stage.querySelector('#khMetin'), alt = stage.querySelector('#khAlt');
+    const svg = sahne(2, `<p class="kh-soru" id="khMetin" aria-live="polite"></p><div class="kh-tanim" id="khTarif" aria-live="polite" hidden></div><div class="kh-dugmeler" id="khAlt"></div>`, 'Noktalar çoğalıp çember oluşturuyor');
+    const metin = stage.querySelector('#khMetin'), alt = stage.querySelector('#khAlt'), tarif = stage.querySelector('#khTarif');
     function oynat() {
-      temizle(); alt.innerHTML = '';
+      temizle(); alt.innerHTML = ''; tarif.hidden = true; tarif.innerHTML = '';
       KARE.forEach(([n, yazi], i) => sonra(() => {
         const liste = n === 8 ? acilar : Array.from({ length: n }, (_, k) => k * 2 * Math.PI / n);
         const r = n <= 16 ? 9 : n <= 36 ? 7 : 5;
@@ -144,6 +144,8 @@
         const [x, y] = nokta(HEDEF, 0.6, u);
         svg.innerHTML = ZEMIN + `<circle cx="${CX}" cy="${CY}" r="${HEDEF * u}" fill="none" stroke="#FFD84D" stroke-width="18" class="kh-isik"/><circle cx="${CX}" cy="${CY}" r="${HEDEF * u}" fill="none" stroke="#7B4FA8" stroke-width="6"/>` + ip(x, y, '#B27C00') + altin(x, y) + KEDI + MERKEZ + etiket(x, y, '5 adım', '#B27C00');
         metin.innerHTML = '🎉 Noktalar birleşti ve bir <b>çember</b> oldu!';
+        tarif.hidden = false;
+        tarif.innerHTML = '<p>Bir noktaya <b>eşit uzaklıkta</b> olan bütün noktaların oluşturduğu şekle <b>çember</b> denir.</p>';
         confetti();
         alt.innerHTML = '<button class="btn btn-yellow" id="khDevam">Devam →</button><button class="btn btn-ghost-dark" id="khTekrar">↻ Tekrar izle</button>';
         alt.querySelector('#khDevam').addEventListener('click', tanim);

@@ -3976,6 +3976,7 @@ html.kz-yaz-acik{overflow:hidden}
 .kh-devam:disabled{opacity:.45;cursor:default}
 .kh-tanim{background:#F7F3FD;border-radius:16px;padding:12px 16px;display:grid;gap:8px;font:600 1.12rem/1.85 'Baloo 2',cursive;color:#2D2440}
 .kh-tanim p{margin:0}
+.kh-tanim[hidden]{display:none}
 .kh-bos{display:inline-block;min-width:64px;text-align:center;border-radius:9px;padding:0 9px;line-height:1.5;border:2px dashed #C9B8E6;color:#9A86BC;background:#fff}
 .kh-bos.simdi{border:2.5px solid #E2A400;background:#FFF6D6;color:#8A6400}
 .kh-bos.dolu{border:2px solid #2E9E78;background:#D5F3E6;color:#1F7457;font-weight:800}
