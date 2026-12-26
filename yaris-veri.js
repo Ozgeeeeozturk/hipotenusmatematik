@@ -1,0 +1,22 @@
+/* Sınıfça Yarış soru setleri. Yeni konu eklemek için YARISLAR'a bir kayıt yazmak yeterli.
+   soru: { s: metin, sekil: [en, boy, 'kare' | 'cm' | 'm'] (isteğe bağlı), sn: süre, ad: kısa konu, cz: çözüm, sec: [[şık, bu şıkkı seçen ne yapmış]] }
+   sec içinde İLK şık doğrudur; şıklar her oyunda karıştırılır. */
+const YARISLAR = [
+  {
+    id: 'cevre-alan', sinif: 5, ik: '🏡', ad: 'Çevre ve Alan', konu: 'Dikdörtgenin Çevre Uzunluğu ve Alanı',
+    sorular: [
+      { s: 'Bu bahçenin <b>çevresi</b> kaç metredir?', sekil: [7, 4, 'm'], sn: 30, ad: 'Çevreyi bulma', cz: '7 + 4 + 7 + 4 = 22', sec: [['22 m', ''], ['11 m', 'Yalnızca iki kenarı topladı'], ['28 m', 'Çevre yerine alanı buldu'], ['18 m', 'Bir kenarı unuttu']] },
+      { s: 'Bu dikdörtgenin <b>alanı</b> kaç birimkaredir?', sekil: [5, 3, 'kare'], sn: 30, ad: 'Kareleri sayarak alan', cz: 'Her sırada 5 kare, 3 sıra: 5 × 3 = 15', sec: [['15', ''], ['16', 'Alan yerine çevreyi buldu'], ['8', 'Kenarları çarpmak yerine topladı'], ['12', 'Bir sütunu saymadı']] },
+      { s: 'Hangi iş için <b>alanı</b> bilmemiz gerekir?', sn: 30, ad: 'Çevre mi, alan mı?', cz: 'Zemini kaplamak alanla, kenarı dolaşmak çevreyle ilgilidir.', sec: [['Odanın zeminini halıyla kaplamak', ''], ['Bahçenin etrafına çit çekmek', 'Çit kenarları dolaşır: çevre'], ['Resmin kenarına çerçeve yapmak', 'Çerçeve kenarları dolaşır: çevre'], ['Örtünün kenarına dantel dikmek', 'Dantel kenarları dolaşır: çevre']] },
+      { s: 'Çevresi <b>20 cm</b>, uzun kenarı <b>7 cm</b> olan dikdörtgenin kısa kenarı kaç santimetredir?', sn: 45, ad: 'Çevreden kenar bulma', cz: '20 ÷ 2 = 10, 10 − 7 = 3', sec: [['3 cm', ''], ['13 cm', '20’den yalnızca bir kenarı çıkardı'], ['6 cm', 'İki uzun kenarı çıkardı, kalanı 2’ye bölmedi'], ['10 cm', 'Çevrenin yarısını buldu, orada durdu']] },
+      { s: 'Alanı <b>24 m²</b>, kısa kenarı <b>4 m</b> olan dikdörtgenin uzun kenarı kaç metredir?', sn: 40, ad: 'Alandan kenar bulma', cz: '24 ÷ 4 = 6', sec: [['6 m', ''], ['20 m', 'Bölmek yerine çıkardı'], ['8 m', '24’ü alan değil çevre sandı'], ['96 m', 'Bölmek yerine çarptı']] },
+      { s: 'Bir kenarı <b>5 cm</b> olan karenin <b>alanı</b> kaç santimetrekaredir?', sekil: [5, 5, 'cm'], sn: 30, ad: 'Karenin alanı', cz: '5 × 5 = 25', sec: [['25 cm²', ''], ['20 cm²', 'Alan yerine çevreyi buldu'], ['10 cm²', '5 × 5 yerine 5 + 5 yaptı'], ['15 cm²', 'Üç kenarı topladı']] },
+      { s: 'Hangi dikdörtgenin <b>çevresi 18 birimdir</b>?', sn: 45, ad: 'Kenarlardan çevreye', cz: '2 × (5 + 4) = 18', sec: [['Kenarları 5 ve 4', ''], ['Kenarları 9 ve 2', 'Alanı 18, çevresi 22'], ['Kenarları 10 ve 8', 'İki kenarın toplamı 18, çevresi 36'], ['Kenarları 18 ve 1', 'Alanı 18, çevresi 38']] },
+      { s: 'Dördünün de çevresi <b>16 birim</b>. Hangisinin <b>alanı en büyüktür</b>?', sn: 45, ad: 'Aynı çevre, farklı alan', cz: '4 × 4 = 16. Çevre aynıyken kenarlar birbirine yaklaştıkça alan büyür.', sec: [['4 × 4', ''], ['5 × 3', 'Alanı 15'], ['6 × 2', 'Alanı 12'], ['7 × 1', 'Alanı 7, en küçüğü']] },
+      { s: 'Defne, 8 m’ye 5 m bahçesinin etrafına <b>2 sıra</b> tel çekecek. Kaç metre tel gerekir?', sekil: [8, 5, 'm'], sn: 50, ad: 'Çevre problemi', cz: 'Çevre 2 × (8 + 5) = 26, iki sıra 26 × 2 = 52', sec: [['52 m', ''], ['26 m', 'Yalnızca bir sıra hesapladı'], ['40 m', 'Çevre yerine alanı buldu'], ['80 m', 'Alanı bulup 2 ile çarptı']] },
+      { s: 'Kenarları 6 ve 4 birim olan dikdörtgenin uzun kenarı <b>2 birim uzatılırsa</b> çevresi kaç birim artar?', sekil: [6, 4, 'kare'], sn: 50, ad: 'Kenar uzayınca çevre', cz: 'Karşılıklı iki uzun kenar da 2 birim uzar: 2 + 2 = 4', sec: [['4', ''], ['2', 'Karşıdaki kenarın da uzadığını unuttu'], ['8', 'Alandaki artışı buldu'], ['24', 'Artışı değil yeni çevreyi buldu']] },
+      { s: 'Kenarı 4 cm olan <b>iki eş kare</b> yan yana birleştirildi. Oluşan dikdörtgenin çevresi kaç santimetredir?', sekil: [8, 4, 'iki'], sn: 50, ad: 'Birleştirilen şekillerde çevre', cz: 'Yeni kenarlar 8 ve 4: 2 × (8 + 4) = 24', sec: [['24 cm', ''], ['32 cm', 'İki karenin çevresini topladı, içte kalan kenarları da saydı'], ['28 cm', 'İçte kalan kenarı bir kez çıkardı, iki kez çıkarmalıydı'], ['16 cm', 'Yalnızca bir karenin çevresini buldu']] },
+      { s: 'Dördünün de alanı <b>36 birimkare</b>. Hangisinin <b>çevresi en kısadır</b>?', sn: 50, ad: 'Aynı alan, farklı çevre', cz: '6 × 6’nın çevresi 24. Alan aynıyken kareye yaklaştıkça çevre kısalır.', sec: [['6 × 6', ''], ['9 × 4', 'Çevresi 26'], ['12 × 3', 'Çevresi 30'], ['18 × 2', 'Çevresi 40, en uzunu']] },
+    ],
+  },
+];
