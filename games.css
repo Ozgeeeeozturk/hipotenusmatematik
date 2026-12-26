@@ -4224,23 +4224,3 @@ html.kz-yaz-acik{overflow:hidden}
 .dm-davet>span:first-child{flex:none;width:46px;height:46px;border-radius:50%;background:#2D2440;color:#FFD84D;display:grid;place-items:center;font-size:1.2rem}.dm-davet b{display:block;font:800 1.3rem/1.2 'Baloo 2',cursive}.dm-davet small{font-weight:700;font-size:.95rem}
 @media (max-width:800px){.dm-cubuk nav button:not(.on) b{display:none}}
 @media (max-width:560px){.dm-cubuk nav b{display:none}.dm-cerceve{min-height:calc(100dvh - 140px)}.dm-bilet ol{grid-template-columns:1fr}.dm-kagit img{height:auto;width:min(230px,70%)}.dm-kagit{text-align:center}.dm-alt .btn{padding-inline:14px}.dm-saat{padding:0 10px;font-size:1rem}.dm-puan span{padding:4px 10px}}
-
-/* ================= Canlı Sınıf (kâğıt kartlar) ================= */
-.cs-adim{margin:0 0 14px;padding-left:22px;display:grid;gap:12px;font-weight:700;line-height:1.5}.cs-adim .btn{margin-top:8px}
-.cs-mevcut{display:flex;gap:10px;align-items:center;font-weight:800;margin-bottom:12px}
-.cs-mevcut input,.cs-bagla input{border:3px solid #D9C8F2;border-radius:14px;font:800 1.3rem 'Baloo 2',cursive;padding:4px 10px;width:84px;text-align:center;color:#2D2440}
-.cs-bagla{margin-top:16px;background:#FAF7FE;border:2px solid #E3D8F3;border-radius:16px;padding:12px 16px;font-weight:700;line-height:1.5}.cs-bagla>div{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.cs-bagla input{width:170px;letter-spacing:.15em}
-.cs-gizli{margin:14px 0 0;font-weight:700;color:#4A3B69;font-size:.95rem}.cs-uyari{background:#FFF1C2;border-radius:14px;padding:10px 14px;font-weight:800;margin:0 0 12px}
-.cs-okut{height:calc(100dvh - 16px - var(--safe-t,0px) - var(--safe-b,0px));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;color:#fff}
-.cs-okut header{display:flex;gap:12px;align-items:center;font:800 1.2rem 'Baloo 2',cursive}.cs-okut header b{flex:1;min-width:0}.cs-okut header span{background:#FFD84D;color:#2D2440;border-radius:999px;padding:4px 16px;font-size:1.3rem;white-space:nowrap}.cs-okut header .tamam{background:#9EE6C9}
-.cs-okut footer{background:#fff;color:#2D2440;border-radius:20px;padding:10px 14px}.cs-okut footer p{margin:0 0 8px;font-weight:800;text-align:center}.cs-okut footer>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.cs-canli{font-weight:800;color:#1F6B50}
-.kk-kutu{position:relative;height:100%;border-radius:20px;overflow:hidden;background:#1B1236;display:grid;place-items:center}
-.kk-kutu video,.kk-kutu canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.kk-mesaj{position:relative;margin:auto 14px 14px;align-self:end;background:rgba(27,18,54,.85);color:#fff;border-radius:14px;padding:8px 16px;font-weight:800;text-align:center}.kk-mesaj[hidden]{display:none}
-.cs-sutun{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;margin:12px 0 16px}
-.cs-sutun button{border:3px solid #E3D8F3;background:#fff;border-radius:18px;padding:10px 6px;display:grid;justify-items:center;gap:6px;cursor:pointer;color:#2D2440;font:800 1.5rem 'Baloo 2',cursive;height:100%;align-content:end}
-.cs-sutun em{font-style:normal}.cs-sutun i{width:56%;border-radius:8px 8px 0 0;background:#9C7BD6}.cs-sutun .iyi{border-color:#2E9E78;background:#DDF6EC}.cs-sutun .iyi i{background:#2E9E78}.cs-sutun .soluk i{background:#CDBCE6}
-.dm-kartlar{display:grid;justify-items:center;gap:8px;background:#F4EEFC;border-radius:18px;padding:12px 20px;font-weight:700;font-size:1.1rem;max-width:760px}.dm-kartlar p{margin:0;line-height:1.5}.dm-kartlar strong{font:800 2.2rem/1 'Baloo 2',cursive;color:#7B4FA8;white-space:nowrap;letter-spacing:.05em;margin-left:6px}
-#dmKamera:empty{display:none}#dmKamera{width:min(560px,80vw);aspect-ratio:16/9}
-.dm-kac{margin-left:auto;font-style:normal;white-space:nowrap;background:#EEE6FA;border-radius:999px;padding:2px 14px}.dm-bilet .iyi .dm-kac{background:#9EE6C9}
-@media(max-height:520px) and (orientation:landscape){.cs-okut{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 176px}.cs-okut header{grid-column:1/-1}.cs-okut footer{display:flex;flex-direction:column;justify-content:space-between}.cs-okut footer>div{flex-direction:column-reverse}.cs-okut footer .btn{width:100%;padding-inline:8px;font-size:1rem}}
