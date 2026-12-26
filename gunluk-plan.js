@@ -16,6 +16,9 @@ initPage();
 
   let D = { sinif: '5', hafta: {}, f: {} };
   try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  // Sınıf Modu içinden: ?sinif=5&hafta=14 (kayıtlı seçimi değiştirmez)
+  const Q = new URLSearchParams(location.search);
+  if (/^[5-8]$/.test(Q.get('sinif') || '')) { D.sinif = Q.get('sinif'); if (+Q.get('hafta')) D.hafta = Object.assign({}, D.hafta, { [D.sinif]: +Q.get('hafta') }); }
   const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
   [...form.elements].forEach(el => { if (el.name && el.name !== 'hafta' && D.f[el.name] != null) el.value = D.f[el.name]; });
 

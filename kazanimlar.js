@@ -97,6 +97,7 @@
       </section>
       ${week !== now ? `<div class="kz-jump"><button class="kz-mini" id="kzNow">📍 Bu haftaya dön (${now}. hafta)</button></div>` : ''}
       ${special}
+      ${grade > 4 ? `<a class="dm-davet" href="sinif-modu.html?sinif=${grade}&hafta=${week}"><span>🏫</span><span><b>Sınıf Modu</b><small>Bu haftanın dersi tahtada tek ekranda</small></span></a>` : ''}
       ${ders.map(x => `<a class="dm-davet" href="ders-modu.html?ders=${x.id}"><span>▶</span><span><b>Dersi başlat: ${esc(x.ad)}</b><small>${esc(x.konu)} · 40 dakika hazır akış</small></span></a>`).join('')}
       <article class="kz-card" id="kzCard">
         <p class="kz-print-title">${grade}. Sınıf Matematik · ${w.no}. Hafta (${esc(w.tarih || '')})</p>
