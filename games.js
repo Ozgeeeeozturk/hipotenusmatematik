@@ -269,6 +269,7 @@ function confetti() {
 // ---- Hazır etkileşimli oyunlar ----
 const BUILTIN_GAMES = [
   // Yeni oyunlar listenin başında ve "YENİ" etiketiyle görünür
+  { href: 'iki-kare-farki.html', icon: '🟨', type: 'Keşif Oyunu', title: 'İki Kare Farkı', text: 'Köşeyi çıkar, kalanı dikdörtgene çevir; sonra 9 karoluk kareyi tamamla: a² − b² = (a − b)(a + b)', grades: [8], unit: 'Cebirsel İfadeler ve Özdeşlikler', color: 'm', yeni: true },
   { href: 'tam-kare.html', icon: '🔲', type: 'Keşif Oyunu', title: 'Tam Kare Toplamı ve Farkı', text: 'Kareyi parçalarından kur, sonra 9 karoluk kareyi tamamla: (a + b)² ve (a − b)²', grades: [8], unit: 'Cebirsel İfadeler ve Özdeşlikler', color: 'm', yeni: true },
   { href: 'balonlama.html', icon: '🎈', type: 'Adım Adım Çözüm', title: 'İç İçe Kesirli Denklemler', text: 'Bilinmeyenli kısmı balonla kapat, adım adım x’i bul; ipucu ve çözüm yolu', grades: [7, 8], unit: 'İşlemlerle Cebirsel Düşünme ve Değişimler', units: {'7':'İşlemlerle Cebirsel Düşünme ve Değişimler','8':'Doğrusal Denklemler'}, color: 'l', yeni: true },
   { href: 'katlama-ozdeslik.html', icon: '✂️', type: 'Uygulamalı Etkinlik', title: 'Katlama ve Kesme: Özdeşlikler', text: 'Kâğıdı katla, kes, aç; kalan alanı iki kare farkıyla yaz', grades: [8], unit: 'Cebirsel İfadeler ve Özdeşlikler', color: 'm', yeni: true },
@@ -847,7 +848,7 @@ const Seri = (() => {
 // ---- Oyun Adası: adalar ve oyun sırası (Oyun Adası sayfası ve bitiş ekranındaki "Sıradaki oyun" kullanır) ----
 const ADA_EK = { 'yanilgi-negatif-kesir.html': { icon: '🐸', title: '0’dan Zıpla: Negatif Kesirler', text: 'Negatif kesirleri sayı doğrusunda doğru uçtan say', grades: [7], unit: 'Sayılar ve Nicelikler (1)', etkinlik: true } };
 const ADA_LISTESI = [
-  { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'zihinden-toplama', 'zihinden-cikarma', 'yuvarlama', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'ters-cevir-eksisi', 'karekokten-kacis', 'kare-bahce', 'tam-kare'] },
+  { id: 'sayilar', ad: 'Sayılar Adası', renk: '#9EE6C9', koyu: '#2E9E78', x: 10, y: 72, oyunlar: ['basamak-degeri', 'zihinden-toplama', 'zihinden-cikarma', 'yuvarlama', 'parkur-carpan', 'carpim-merdiveni', 'cekirge', 'termometre', 'kazi', 'us-kulesi', 'ters-cevir-eksisi', 'karekokten-kacis', 'kare-bahce', 'tam-kare', 'iki-kare-farki'] },
   { id: 'yarisma', ad: 'Yarışma Adası', renk: '#FFD3E0', koyu: '#C2577D', x: 26, y: 30, oyunlar: ['kareler-sovu', 'kare-esles', 'geometri-sovu', 'alan-kapmaca', 'sinif-yarisi'] },
   { id: 'kesirler', ad: 'Kesirler Adası', renk: '#FFE07A', koyu: '#C99A12', x: 42, y: 70, oyunlar: ['cay-bardagi', 'serit-modeli', 'ondalik-market', 'ondalik-cark', 'ondalik-bolme', 'ondalik-yilan', 'yanilgi-negatif-kesir', 'limonata-orani'] },
   { id: 'geometri', ad: 'Geometri Adası', renk: '#D9BDF2', koyu: '#7B4FA8', x: 58, y: 28, oyunlar: ['aci-ustasi', 'ikizkenar', 'aci-boyama', 'saat-aci', 'es-dogru', 'kayip-hazine', 'pergel', 'bahce-mimari', 'cember-ucgen', 'parkur', 'yaricap-tasi', 'katla-kes', 'alan-atolyesi', 'acinim', 'acinim-katla', 'prizmalar', 'kup-gorunum'] },
