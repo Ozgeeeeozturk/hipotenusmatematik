@@ -51,7 +51,7 @@
   </header>
   <h1 class="oa2-baslik">🏝️ Oyun Adası</h1>
   <div class="oa2-sinif" role="group" aria-label="Sınıf seç" id="oaSinif"></div>
-  <section class="oa2-hedef" id="oaHedef" aria-label="Günlük yıldız hedefi"></section>
+  <section class="oa2-yaris" id="oaYaris" aria-label="Sınıfça Yarış" hidden></section>
   <div id="oaRaflar"></div>
 </main>
 
@@ -242,14 +242,16 @@ initPage();
     }).join('') || '<p class="oa2-bos">Bu sınıf için henüz oyun yok.</p>';
     $('oaRaflar').querySelectorAll('.oa2-raf').forEach(r => r.querySelectorAll('a[href]').forEach(a => geriKaydet(a, r.id.slice(4))));
   }
-  function hedefCiz() {
-    const d = gunlukHedef(Seri.hesap().bugunYildiz);
-    $('oaHedef').innerHTML = `${hediyeSvg(d.bitti)}
-      <div class="oa2-hedef-bas"><span>⭐ Günlük Hedef</span><span>Seviye ${d.aktif}/${d.seviye}</span></div>
-      <div class="oa2-hedef-bar"><i style="width:${Math.round(d.icinde / d.adim * 100)}%"></i><b>${d.icinde}/${d.adim} ★</b></div>
-      <small>${d.bitti ? '🏆 Bugünün 5 seviyesi de tamam!' : `5. seviyeye ulaşmak için en az ${d.kalanOyun} oyun daha`}</small>`;
+  // Sınıfça Yarış kartı: seçilen sınıfın yarışması varsa görünür. Kodla katılma yalnızca uygulamada
+  function yarisCiz() {
+    const o = oyun('sinif-yarisi'), k = $('oaYaris');
+    k.hidden = !o || !!(sinif && !o.grades.includes(sinif)); if (k.hidden) return;
+    k.innerHTML = `<span class="oa2-yaris-ik">${karakter(o, 3)}</span>
+      <div><h2>🏁 Sınıfça Yarış</h2><p>Bütün sınıf aynı anda yarışıyor! <b>${o.grades[0]}. sınıf · ${o.title.split(': ')[1] || ''}</b></p></div>
+      <nav><a class="basla" href="${o.href}">▶ Yarışı başlat</a>${IS_APP ? '<a class="katil" href="katil.html">🎮 Oyuna Katıl</a>' : ''}</nav>`;
+    k.querySelectorAll('a').forEach(x => geriKaydet(x, ''));
   }
-  function ciz() { hud(); sinifCiz(); hedefCiz(); raflarCiz(); }
+  function ciz() { hud(); sinifCiz(); yarisCiz(); raflarCiz(); }
 
   ciz();
   const q = new URLSearchParams(location.search).get('ada');
