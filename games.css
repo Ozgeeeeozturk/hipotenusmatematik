@@ -1199,41 +1199,27 @@ button.bd-top{cursor:pointer}
 
 /* Sembollerin Tarihi */
 .st{max-width:860px}
-.st-ornek{font-size:1.3rem!important;font-style:italic;opacity:.9}
-.st-yol{display:grid;gap:10px;margin:8px 0 14px}
-.st-adim{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;position:relative}
-.st-adim:not(:last-child)::after{content:"⬇";position:absolute;left:34px;bottom:-14px;color:var(--yellow-dark);font-size:.9rem;z-index:1}
-.st-adim.son{outline:3px solid var(--yellow)}
-.st-adim p{margin-top:2px;line-height:1.5}
-.st-sem{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:60px;height:60px;border-radius:16px;background:var(--lilac-dark);color:#fff;font:800 2rem 'Baloo 2',cursive;padding:0 8px}
-.st-ar{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:2.2rem}
-.st-cizgi{border-top:3px solid #fff;padding:0 4px;margin-left:-2px;line-height:1.1}
-.st-kare{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;background:#fff;border-radius:16px;padding:14px}
-.st-kare svg{width:100%;height:auto;display:block}
-.st-kare h3{font-family:'Baloo 2',cursive;font-size:1.15rem}
 .st-not{font-size:.92rem;background:var(--yellow-light);border-radius:12px;padding:8px 12px}
 .st-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
 .st-kart{background:var(--lilac-light);border-radius:18px;padding:12px 14px;border:2px solid transparent}
-.st-kart[open]{border-color:var(--lilac);background:#fff}
-.st-kart summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center}
-.st-kart summary::-webkit-details-marker{display:none}
-.st-kart p{line-height:1.55;margin-top:8px}
+button.st-kart{display:flex;gap:12px;align-items:center;text-align:left;cursor:pointer;font-family:inherit;color:inherit;width:100%;height:100%}
+button.st-kart:hover{border-color:var(--lilac)}
+.st-pencere{border:0;padding:0;margin:auto;border-radius:24px;background:#fff;width:min(820px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;color:var(--ink)}
+.st-pencere::backdrop{background:rgba(45,20,80,.6)}
+.st-kapat{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--lilac-light);color:var(--lilac-dark);font-size:1.2rem;font-weight:800;cursor:pointer;z-index:1}
+.st-hikaye{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:center;padding:22px;position:relative}
+.st-hikaye figure{margin:0;background:var(--lilac-light);border-radius:16px;padding:10px}
+.st-hikaye svg{display:block;width:100%;height:auto}
+.st-hikaye svg text{font-family:'Baloo 2',cursive;font-weight:800;text-anchor:middle}
+.st-hikaye figcaption{text-align:center;font-weight:700;font-size:.88rem;line-height:1.35;color:var(--muted);margin-top:6px}
+.st-hikaye h3{padding-right:46px;display:flex;gap:12px;align-items:center}
+.st-hikaye p{line-height:1.55;margin-top:10px}
+@media (max-width:700px){.st-hikaye{grid-template-columns:1fr}.st-hikaye{padding:64px 18px 20px}.st-hikaye h3{padding-right:0}.st-hikaye figure{max-width:380px;width:100%;margin:0 auto}}
 .st-buyuk{flex-shrink:0;display:grid;place-items:center;min-width:56px;height:56px;border-radius:14px;background:#fff;color:var(--lilac-dark);font:800 1.7rem 'Baloo 2',cursive;padding:0 6px;box-shadow:0 3px 0 var(--lilac)}
-.st-kart[open] .st-buyuk{background:var(--yellow);color:var(--ink);box-shadow:0 3px 0 var(--yellow-dark)}
+.st-hikaye .st-buyuk{background:var(--yellow);color:var(--ink);box-shadow:0 3px 0 var(--yellow-dark)}
 .st-ad{display:grid;line-height:1.25}
 .st-ad b{font-family:'Baloo 2',cursive;font-size:1.05rem}
 .st-ad small{font-weight:700;color:var(--muted);font-size:.78rem}
-.st-oyun-ust{display:flex;justify-content:space-between;font-weight:800;color:var(--lilac-dark)}
-.st-ikili{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0}
-.st-secim{display:grid;justify-items:center;gap:4px;min-width:140px;border:3px solid var(--lilac);background:#fff;border-radius:20px;padding:14px 16px;cursor:pointer;box-shadow:0 4px 0 var(--lilac);font-family:'Nunito',sans-serif}
-.st-secim span{font:800 2.6rem 'Baloo 2',cursive;color:var(--lilac-dark);line-height:1}
-.st-secim small{font-weight:800;color:var(--muted)}
-.st-secim:disabled{cursor:default}
-.st-secim.dogru{border-color:var(--mint-dark);box-shadow:0 4px 0 var(--mint-dark);background:var(--mint-light)}
-.st-secim.genc{opacity:.6}
-.st-vs{font-weight:800;color:var(--muted)}
-@media (max-width:640px){.st-kare{grid-template-columns:1fr}.st-kare svg{max-width:180px;margin:0 auto}.st-secim{min-width:120px}}
-
 /* Matematik ve Günlük Yaşam */
 .gy{max-width:860px}
 .gy section[id]{scroll-margin-top:80px}
