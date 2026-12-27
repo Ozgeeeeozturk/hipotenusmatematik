@@ -192,7 +192,7 @@ initPage();
     $('oaSinif').innerHTML = [5, 6, 7, 8, 0].map(s => `<button data-s="${s}" aria-pressed="${s === sinif}">${s ? s + '. Sınıf' : 'Tümü'}</button>`).join('');
     $('oaSinif').querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
       sinif = +b.dataset.s; try { localStorage.setItem('hp-ada-sinif', sinif); } catch (e) {}
-      ciz();
+      acik.clear(); ciz();
     }));
   }
   const gunGorevi = () => gunGoreviListe(sinif);
@@ -217,6 +217,16 @@ initPage();
   const uniteSirasi = () => (sinif ? UNITE_SIRA_SINIF[sinif] : null) || [...new Set(Object.values(UNITE_SIRA_SINIF).flat())];
   const UNITE_IKON = { 'Sayılar ve Nicelikler (1)': '🔢', 'Sayılar ve Nicelikler (2)': '🍕', 'Çarpanlar ve Katlar': '🧩', 'Üslü İfadeler': '🚀', 'Kareköklü İfadeler': '🌱', 'İşlemlerle Cebirsel Düşünme ve Değişimler': '🧮', 'İşlemlerle Cebirsel Düşünme': '🧮', 'Cebirsel İfadeler ve Özdeşlikler': '🧮', 'Doğrusal Denklemler': '⚖️', 'Eşitsizlikler': '⚖️', 'Geometrik Şekiller': '📐', 'Üçgenler': '📐', 'Geometrik Nicelikler': '📏', 'Geometrik Nicelikler (1)': '📏', 'Geometrik Nicelikler (2)': '📏', 'Geometrik Cisimler': '🧊', 'Veri Analizi': '📊', 'İstatistiksel Araştırma Süreci': '📊', 'Veriden Olasılığa': '🎲', 'Basit Olayların Olasılığı': '🎲', 'Dönüşüm': '🔄', 'Dönüşüm Geometrisi': '🔄', 'Eşlik ve Benzerlik': '🔍' };
   const DIGER = 'Her Sınıfa Tekrar';
+  // Ünitenin oyunları liste kartı olarak: karakter, ad, yıldız ve ▶; fazlası düğmeyle açılır
+  const RENK = ['#FFD84D', '#8FE3C6', '#FFB3CC', '#A9D4FF', '#C9A8F5', '#FFC48A'];
+  const acik = new Set();
+  function vitrin(os, yd, no) {
+    const sinir = innerWidth >= 1050 ? 9 : innerWidth >= 700 ? 8 : 6, hepsi = acik.has(no) || os.length <= sinir + 1;
+    return `<div class="oa2-liste">${(hepsi ? os : os.slice(0, sinir)).map(({ o }, i) => { const y = yd[o.slug] || 0; return `
+      <a class="oa2-oge" href="${o.href}"><span class="oa2-kr" style="background:${RENK[(i + no) % RENK.length]}">${karakter(o, y)}</span>
+        <span class="oa2-ad"><b>${o.title}</b>${y ? yildizlar(y) : `<small>${o.etkinlik ? 'Etkinlik' : 'Henüz oynamadın'}</small>`}</span><span class="oa2-ok" aria-hidden="true">▶</span></a>`; }).join('')}
+    </div>${hepsi ? '' : `<button class="oa2-daha" data-daha="${no}">＋ ${os.length - sinir} oyun daha</button>`}`;
+  }
   function raflarCiz() {
     const yd = Seri.hesap().oyun, gruplar = new Map(), gorulen = new Set();
     ADALAR.forEach(A => gorunen(A).forEach(o => {
@@ -231,15 +241,10 @@ initPage();
       const os = gruplar.get(u), A0 = os[0].A, biten = os.filter(x => yd[x.o.slug]).length;
       return `<section class="oa2-raf" id="ada-u${i}" style="--r:${A0.renk};--k:${A0.koyu}">
         <div class="oa2-raf-bas"><span class="oa2-mini uni" aria-hidden="true">${UNITE_IKON[u] || '🎲'}</span><h2>${u}</h2><span class="oa2-sayi">${biten}/${os.length}</span></div>
-        <div class="oa2-kartlar">${os.map(({ o, A }) => { const y = yd[o.slug] || 0; return `
-          <a class="oa2-kart${y ? ' bitti' : ''}" href="${o.href}" style="--r:${A.renk};--k:${A.koyu}">
-            <span class="oa2-resim">${karakter(o, y)}</span>
-            <b>${o.title}</b>
-            ${o.etkinlik ? '<small>etkinlik</small>' : yildizlar(y)}
-            <span class="oa2-bar"><i style="width:${Math.round(y / 3 * 100)}%"></i></span>
-          </a>`; }).join('')}</div>
+        ${vitrin(os, yd, i)}
       </section>`;
     }).join('') || '<p class="oa2-bos">Bu sınıf için henüz oyun yok.</p>';
+    $('oaRaflar').querySelectorAll('[data-daha]').forEach(d => d.addEventListener('click', () => { acik.add(+d.dataset.daha); raflarCiz(); }));
     $('oaRaflar').querySelectorAll('.oa2-raf').forEach(r => r.querySelectorAll('a[href]').forEach(a => geriKaydet(a, r.id.slice(4))));
   }
   // Sınıfça Yarış kartı: seçilen sınıfın yarışması varsa görünür. Kodla katılma yalnızca uygulamada
