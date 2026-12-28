@@ -14,9 +14,9 @@
     'MAT.5.3.7': { ders: ['cember-ucgen', 'yaricap-tasi'], oyun: ['ikizkenar'], kagit: ['cemberin-temel-elemanlari'] },
     'MAT.5.1.1': { ders: ['sayi-basamak'], oyun: ['basamak-degeri'], set: ['basamak-degeri-paketi'] },
     'MAT.5.1.2': { ders: ['zihinden-toplama', 'zihinden-cikarma', 'yuvarlama'], oyun: ['alan-kapmaca', 'carpim-merdiveni'], set: ['carpim-carki-paketi'] },
-    'MAT.5.4.1': { ders: ['bahce-mimari?sekme=1'], oyun: ['sinif-yarisi', 'bahce-mimari'], kagit: ['dikdortgen-cevre'] },
-    'MAT.5.4.2': { ders: ['bahce-mimari?sekme=2'], oyun: ['sinif-yarisi', 'bahce-mimari'] },
-    'MAT.5.4.3': { ders: ['bahce-mimari?sekme=3'], oyun: ['sinif-yarisi', 'bahce-mimari'], kagit: ['dikdortgen-cevre'] },
+    'MAT.5.4.1': { ders: ['bahce-mimari?sekme=1'], oyun: ['sinif-yarisi', 'bahce-mimari'], kagit: ['dikdortgen-cevre'], set: ['cevre-alan-kes-yapistir'] },
+    'MAT.5.4.2': { ders: ['bahce-mimari?sekme=2'], oyun: ['sinif-yarisi', 'bahce-mimari'], set: ['cevre-alan-kes-yapistir'] },
+    'MAT.5.4.3': { ders: ['bahce-mimari?sekme=3'], oyun: ['sinif-yarisi', 'bahce-mimari'], kagit: ['dikdortgen-cevre'], set: ['cevre-alan-kes-yapistir'] },
     'MAT.5.4.4': { ders: ['bahce-mimari?sekme=1'], oyun: ['sinif-yarisi', 'bahce-mimari'] },
   };
   // 8. sınıf (2018 programı): kazanım kodunun başı → sitedeki ünite
