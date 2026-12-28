@@ -95,7 +95,7 @@
     root.innerHTML = `<div class="sm"><header class="sm-ust">
         <div class="sm-sec"><select id="smSinif" aria-label="Sınıf">${[5, 6, 7, 8].map(x => `<option value="${x}"${x === g ? ' selected' : ''}>${x}. Sınıf</option>`).join('')}</select><select id="smHafta" aria-label="Hafta">${L.map(w => `<option value="${w.no}"${w.no === no ? ' selected' : ''}>${w.no}. Hafta · ${esc(String(w.tarih).replace(/^[:\s]+/, ''))}</option>`).join('')}</select></div>
         <h1>Sınıf Modu</h1>
-        <div class="sm-sag"><button class="kz-mini" id="smTam">⛶ Tam ekran</button><a class="dm-cik" href="sinif.html?s=${g}" aria-label="Sınıf Modu'ndan çık">✕</a></div></header>
+        <div class="sm-sag"><button class="kz-mini" id="smTam">⛶ Tam ekran</button><a class="dm-cik" href="sinif.html?s=${g}&b=materyal" aria-label="Sınıf Modu'ndan çık">✕</a></div></header>
       <nav class="sm-menu" aria-label="Bölümler">${menu().map(([id, ik, ad]) => `<button data-b="${id}" class="${id === 'basla' ? 'basla ' : ''}${id === bolum ? 'on' : ''}"${id === bolum ? ' aria-current="page"' : ''}><span aria-hidden="true">${ik}</span>${ad}</button>`).join('')}</nav>
       <section class="sm-icerik" id="smIcerik"></section></div>`;
     const yaz = () => { try { history.replaceState(null, '', `?sinif=${g}&hafta=${no}&bolum=${bolum}`); } catch (e) {} };

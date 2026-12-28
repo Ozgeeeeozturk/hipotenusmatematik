@@ -110,6 +110,7 @@
   function matSec() {
     const bu = haftaMateryal(), dig = materyaller().filter(x => x !== bu);
     return `<section class="sp-sec"><div class="sp-sec-h"><h2>🧰 Sınıf İçi Materyal</h2></div>
+      ${dersKart()}
       ${bu ? matKart(bu, true) : '<p class="sp-mat-yok">Bu haftanın konusu için somut materyal hazırlanıyor. Diğer materyallere göz atabilirsin.</p>'}
       ${dig.length ? `<h3 class="sp-mat-h">Diğer materyaller</h3><div class="sp-mat-liste">${dig.map(x => matKart(x)).join('')}</div>` : ''}
     </section>`;
@@ -138,7 +139,6 @@
       </div>
       <div class="wrap sp-main">
         ${bolum ? `<a class="sp-geri" href="sinif.html?s=${g}">‹ ${g}. Sınıf kategorileri</a>` : ''}
-        ${bolum ? '' : dersKart()}
         <div class="sp-kat" role="group" aria-label="Kategoriler"${bolum ? ' hidden' : ''}>
           ${KAT.map(k => `<a class="sp-kat-k ${k.id}" href="${k.href || `sinif.html?s=${g}&b=${k.id}`}"><span class="sp-kat-ik" aria-hidden="true">${k.ik}</span><b>${k.ad}</b><small>${k.alt()}</small></a>`).join('')}
         </div>

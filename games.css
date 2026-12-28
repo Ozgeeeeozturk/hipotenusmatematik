@@ -4288,9 +4288,10 @@ html.kz-yaz-acik{overflow:hidden}
 @media (max-width:760px){.tk-duzen{grid-template-columns:1fr;gap:10px}.tk-svg{max-width:236px}.tk-bolum small{display:none}.tk-sekil .fy-qno{font-size:.85rem;padding:1px 7px}.tk-mozaik{width:190px;border-radius:18px;padding:8px;gap:5px}.tk-mozaik i{border-radius:9px;font-size:1.2rem}.tk-mozaik .altin{font-size:1.5rem}.tk-bolum{gap:6px}.tk-bolum button{flex-direction:column;gap:3px;text-align:center;padding:7px 4px}.tk-bolum b{font-size:.92rem}.tk-bolum i{width:24px;height:24px;font-size:.9rem}.tk-yan .kk-yon{text-align:center;font-size:1.1rem;margin:10px 0}.tk-kart button,.tk-sik button{min-height:50px;font-size:1.12rem}}
 @media (prefers-reduced-motion:reduce){.tk-svg *,.tk-mozaik *{animation:none!important;transition:none!important}.tk-p.aktif rect{fill:#E9DCFB}}
 /* Sınıf sayfası: haftanın dersi (Sınıf Modu) */
-.sp-ders{display:flex;align-items:center;gap:16px;box-sizing:border-box;width:100%;max-width:980px;margin:0 auto 18px;padding:14px 18px 18px;border-radius:24px;background:#fff;color:#2D2440;text-decoration:none;box-shadow:inset 0 -6px 0 #DCCBF5;transition:transform .15s}
+.sp-ders{display:flex;align-items:center;gap:16px;box-sizing:border-box;width:100%;margin:14px 0 18px;padding:14px 18px 18px;border-radius:24px;background:#fff;color:#2D2440;text-decoration:none;box-shadow:inset 0 -6px 0 #DCCBF5;transition:transform .15s}
 .sp-ders[hidden]{display:none}.sp-ders:hover{transform:translateY(-2px)}.sp-ders:active{transform:translateY(2px)}
 .sp-ders-ik{flex:none;width:64px;height:64px;border-radius:18px;background:#EDE3FA;display:grid;place-items:center;font-size:2rem}
 .sp-ders-ic{flex:1;min-width:0}.sp-ders-ic small{display:block;font-weight:800;font-size:.95rem;color:#7B4FA8}.sp-ders-ic b{display:block;font:800 1.35rem/1.2 'Baloo 2',cursive;text-wrap:balance}
 .sp-ders-ac{flex:none;background:#FFD453;color:#5C4600;border-radius:999px;padding:12px 24px 15px;font:800 1.2rem/1 'Baloo 2',cursive;box-shadow:inset 0 -5px 0 #C98A00}
 @media (max-width:640px){.sp-ders{flex-wrap:wrap;gap:12px;padding:12px 14px 18px}.sp-ders-ik{width:52px;height:52px;font-size:1.6rem}.sp-ders-ic b{font-size:1.15rem}.sp-ders-ac{width:100%;text-align:center}}
+.ana-lila .sp-sec p.sp-mat-yok{color:#14523D}
