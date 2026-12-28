@@ -115,6 +115,15 @@
     </section>`;
   }
 
+  // Sınıf Modu kartı: haftanın konusuyla, tahtada bu sınıf açık başlar
+  function dersKart() {
+    const T = thisWeek(), u = typeof Auth !== 'undefined' && Auth.current();
+    const konu = T && T.w.konu ? T.w.konu.split('\n').map(k => k.replace(/^M\.\d+\.\d+\.\d+\.\s*/, '')).join(' · ') : 'Dersi tahtada aç';
+    return `<a class="sp-ders" id="sinifModuKart" href="sinif-modu.html?sinif=${g}${T ? `&hafta=${T.w.no}` : ''}"${u && u.role !== 'ogretmen' ? ' hidden' : ''}>
+      <span class="sp-ders-ik" aria-hidden="true">🏫</span>
+      <span class="sp-ders-ic"><small>${T && T.next ? 'Sıradaki haftanın dersi' : 'Bu haftanın dersi'}${T && T.w.tarih ? ` · ${esc(T.w.tarih)}` : ''}</small><b>${esc(konu)}</b></span>
+      <span class="sp-ders-ac">▶ Tahtada aç</span></a>`;
+  }
   function render() {
     const gs = games(), ss = sheets();
     const units = UNITS[g] || [];
@@ -129,6 +138,7 @@
       </div>
       <div class="wrap sp-main">
         ${bolum ? `<a class="sp-geri" href="sinif.html?s=${g}">‹ ${g}. Sınıf kategorileri</a>` : ''}
+        ${bolum ? '' : dersKart()}
         <div class="sp-kat" role="group" aria-label="Kategoriler"${bolum ? ' hidden' : ''}>
           ${KAT.map(k => `<a class="sp-kat-k ${k.id}" href="${k.href || `sinif.html?s=${g}&b=${k.id}`}"><span class="sp-kat-ik" aria-hidden="true">${k.ik}</span><b>${k.ad}</b><small>${k.alt()}</small></a>`).join('')}
         </div>
