@@ -224,7 +224,7 @@ initPage();
     const sinir = innerWidth >= 1050 ? 9 : innerWidth >= 700 ? 8 : 6, hepsi = acik.has(no) || os.length <= sinir + 1;
     return `<div class="oa2-liste">${(hepsi ? os : os.slice(0, sinir)).map(({ o }, i) => { const y = yd[o.slug] || 0; return `
       <a class="oa2-oge" href="${o.href}"><span class="oa2-kr" style="background:${RENK[(i + no) % RENK.length]}">${karakter(o, y)}</span>
-        <span class="oa2-ad"><b>${o.title}</b>${y ? yildizlar(y) : `<small>${o.etkinlik ? 'Etkinlik' : 'Henüz oynamadın'}</small>`}</span><span class="oa2-ok" aria-hidden="true">▶</span></a>`; }).join('')}
+        <span class="oa2-ad"><b>${o.title}</b>${y ? yildizlar(y) : o.etkinlik ? '<small>Etkinlik</small>' : ''}</span><span class="oa2-ok" aria-hidden="true">▶</span></a>`; }).join('')}
     </div>${hepsi ? '' : `<button class="oa2-daha" data-daha="${no}">＋ ${os.length - sinir} oyun daha</button>`}`;
   }
   function raflarCiz() {
