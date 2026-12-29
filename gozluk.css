@@ -1,0 +1,59 @@
+/* Matematik Gözlüğü: selamlamanın yanındaki play tuşu ve video akışı */
+.gz-play::after{content:"";border-style:solid;border-color:transparent transparent transparent #2D2440;border-width:14px 0 14px 23px;margin-left:6px}
+.gz-ac{width:84px;height:84px;flex:none;margin-left:auto;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.gz-ac svg{display:block;width:100%;height:100%}
+.gz-ac:hover{transform:scale(1.07)}
+.gz-ac:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.gz-ac.yeni svg{animation:gznabiz .7s ease-in-out .8s 2}
+@keyframes gznabiz{50%{transform:scale(1.13)}}
+.selam-kart>div{min-width:0}
+@media (max-width:560px){.selam-kart{gap:12px}.gz-ac{width:72px;height:72px}}
+@media (prefers-reduced-motion:reduce){.gz-ac.yeni svg{animation:none}}
+.gz-acik,.gz-acik body{overflow:hidden}
+.gz{position:fixed;inset:0;z-index:9999;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#3B2263;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.gz-ust,.gz-alt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;width:min(100%,560px);margin:0 auto}
+.gz-ad{font:800 1.25rem 'Baloo 2',cursive}
+.gz-dugme{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:800 1.2rem 'Nunito',sans-serif;cursor:pointer}
+.gz-dugme:disabled{opacity:.3;cursor:default}
+.gz-dugme:focus-visible{outline:3px solid #FFD453}
+.gz-akis{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0;container-type:size}
+.gz-akis::-webkit-scrollbar{display:none}
+.gz .gz-sayfa{height:100%;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin:0;padding:0;margin:0;display:grid;place-items:center}
+.gz-kutu{position:relative;width:min(100cqw,56.25cqh);aspect-ratio:9/16;overflow:hidden;border-radius:18px;background:#6E4AA3}
+.gz-kutu video{display:block;width:100%;height:100%;object-fit:cover}
+.gz-dokun{position:absolute;inset:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.gz-play{width:92px;height:92px;border-radius:50%;background:rgba(255,212,83,.95);display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.gz-play::after{border-width:20px 0 20px 32px;margin-left:9px}
+.oynuyor .gz-play{opacity:0}
+.gz-son,.gz-cevap{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:#3B2263}
+.gz-son[hidden],.gz-cevap[hidden]{display:none}
+.gz-son b{font:800 1.8rem/1.2 'Baloo 2',cursive}.gz-son p{margin:0;font-weight:700}
+.gz-yazi{border:0;background:none;color:#fff;font:800 1.05rem 'Nunito',sans-serif;padding:10px;cursor:pointer;text-decoration:underline}
+.gz-cevap{background:#3B2263;padding:0;align-content:stretch}
+.gz-cevap img{width:100%;height:100%;object-fit:contain}
+.gz-cevap .btn{position:absolute;bottom:16px}
+.gz-balon{position:absolute;right:14px;bottom:18px;z-index:2;width:54px;height:54px;border:0;border-radius:50%;background:#fff;font-size:1.6rem;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.gz-balon:focus-visible{outline:4px solid #FFD453}
+.gz-cevap{z-index:3}
+.gz-yorum{position:absolute;inset:0;z-index:5;background:#FBF8FF;color:#2D2440;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow-y:auto}
+.gz-yorum>*{width:min(100%,560px);flex:none}.gz-yorum>.btn{width:auto}
+.gz-y-ust{display:flex;align-items:center;justify-content:space-between}.gz-y-ust b{font:800 1.5rem 'Baloo 2',cursive}
+.gz-y-ust .gz-dugme{background:#E7DAF8;color:#2D2440}
+.gz-y-bilgi{font-weight:700;font-size:1.1rem;line-height:1.5;text-align:center;margin:30px 0 6px}
+.gz-yorum textarea{width:100%;box-sizing:border-box;resize:none;border:3px solid #C9B2EA;border-radius:16px;padding:10px 14px;font:700 1.05rem/1.4 'Nunito',sans-serif;color:#2D2440;background:#fff}
+.gz-yorum textarea:focus{outline:0;border-color:#7B4FA8}
+.gz-yorum form div{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.gz-yorum small{color:#5E5670;font-weight:700}
+.gz-y-hata{margin:0;color:#B3261E;font-weight:800;text-align:center}.gz-y-hata:empty{display:none}
+.gz-yorum ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gz-yorum li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px 10px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 2px 0 #E2D4F4}
+.gz-yorum li.gizli{background:#FFE9E7}.gz-yorum li.bos{display:block;text-align:center;font-weight:700;color:#5E5670;padding:20px}
+.gz-yorum li .avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#E7DAF8;color:#4A2E78;font:800 1.2rem 'Baloo 2',cursive}
+.gz-yorum li p{margin:0}.gz-metin{font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.gz-is{grid-column:2;display:flex;align-items:center;gap:8px}
+.gz-is button{border:0;border-radius:12px;background:#F1E9FB;color:#4A2E78;font:800 .95rem 'Nunito',sans-serif;padding:8px 12px;min-height:40px;cursor:pointer}
+.gz-is button[aria-pressed=true]{background:#FFE28A}
+.gz-is button[data-y=sil],.gz-is button[data-y=bildir]{background:none;color:#5E5670;margin-left:auto}
+.gz-is small{margin-left:auto}
+.gz-sure{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.25);pointer-events:none}
+.gz-sure i{display:block;height:100%;width:0;background:#FFD453}
+.gz-nokta{display:flex;gap:8px}.gz-nokta i{width:10px;height:10px;border-radius:9px;background:rgba(255,255,255,.35);transition:width .2s}.gz-nokta i.acik{width:28px;background:#FFD453}
